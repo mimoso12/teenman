@@ -23,7 +23,7 @@ function ArtistModal({artist,user,onClose,onComment}:{artist:MusicArtist|null;us
  function close(){if(!lock.current)onClose();}
  async function publish(){if(!shown||!supabase||lock.current||posted)return;lock.current=true;setBusy(true);setMessage('');try{
   const {data}=await supabase.auth.getUser();if(!data.user)throw new Error('session');postId.current??=crypto.randomUUID();
-  const result=await supabase.from('posts').insert({id:postId.current,author_id:data.user.id,author_name:String(data.user.user_metadata?.display_name||'Membro Teenman'),content:artistPostContent(shown)});
+  const result=await supabase.from('posts').insert({id:postId.current,author_id:data.user.id,author_name:String(data.user.user_metadata?.display_name||'Membro Apollux'),content:artistPostContent(shown)});
   if(result.error){if(result.error.code!=='23505')throw result.error;const existing=await supabase.from('posts').select('id').eq('id',postId.current).eq('author_id',data.user.id).maybeSingle();if(existing.error||!existing.data)throw result.error;}
   setPosted(true);window.dispatchEvent(new Event('teenman-post-created'));
  }catch{setMessage('Não foi possível publicar. Tente novamente.');}finally{lock.current=false;setBusy(false);}}

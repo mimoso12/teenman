@@ -1,4 +1,4 @@
-# Web Push do Teenman
+# Web Push do Apollux
 
 O código envia notificações nativas em navegadores compatíveis no Android/PWA e Windows. O Service Worker recebe push sem uma aba aberta; a entrega ainda depende da conexão, das permissões do navegador/sistema e das restrições de bateria. Fechar uma aba é compatível; forçar a parada do navegador ou desativá-lo em segundo plano pode impedir a entrega.
 
@@ -6,13 +6,13 @@ O código envia notificações nativas em navegadores compatíveis no Android/PW
 
 As chaves VAPID e um segredo separado de webhook foram gerados uma única vez no `.env.local`. Preserve o mesmo par em todos os deploys: trocar o par exige reativar os dispositivos.
 
-Em Vercel → projeto Teenman → Settings → Environment Variables, copie os valores locais de:
+Em Vercel → projeto Apollux → Settings → Environment Variables, copie os valores locais de:
 
 - `NEXT_PUBLIC_VAPID_PUBLIC_KEY`: chave pública; entra na build do navegador.
 - `VAPID_PRIVATE_KEY`: chave privada, somente servidor.
 - `PUSH_WEBHOOK_SECRET`: segredo aleatório, somente servidor e cabeçalho do webhook.
 - `SUPABASE_SERVICE_ROLE_KEY`: no Supabase **covuebkkltmteqtopppa**, abra Settings → API Keys e copie a chave de servidor `service_role` (Legacy API Keys) ou uma chave secreta `sb_secret_...` para esta variável. Nunca use prefixo `NEXT_PUBLIC_` nela. Cole também no `.env.local` para testes locais.
-- `VAPID_SUBJECT` opcional: URL HTTPS pública do Teenman ou `mailto:` de contato real. O padrão é `https://teenman.vercel.app`.
+- `VAPID_SUBJECT` opcional: URL HTTPS pública do Apollux ou `mailto:` de contato real. O padrão é `https://apollux.com.br`.
 
 Não envie a chave de servidor pelo chat. Depois de salvar as variáveis, faça **Redeploy** na Vercel: a chave pública é incorporada durante o build. Para desenvolvimento local, reinicie o Next.js.
 
@@ -29,7 +29,7 @@ No Supabase, abra Database → Webhooks → Create a new hook:
 1. Nome: `teenman-native-push`.
 2. Tabela: `public.notifications`; evento: **INSERT** apenas.
 3. Método: **POST**.
-4. URL: `https://SEU-DOMINIO-DO-TEENMAN/api/push/send` (use o domínio de produção estável da Vercel).
+4. URL: `https://SEU-DOMINIO-DO-APOLLUX/api/push/send` (use o domínio de produção estável da Vercel).
 5. Headers: `Content-Type: application/json` e `x-push-secret: VALOR_DE_PUSH_WEBHOOK_SECRET`.
 6. Não coloque a chave `service_role` no webhook. Se o formulário preencher Authorization automaticamente, remova esse cabeçalho e use apenas o segredo específico acima.
 

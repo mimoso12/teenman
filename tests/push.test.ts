@@ -28,8 +28,8 @@ test('push valida provedores e chaves e bloqueia SSRF/URLs externas no clique', 
 });
 test('web-push instalado gera uma requisição VAPID criptografada sem acessar a rede', () => {
   const vapid = webpush.generateVAPIDKeys(), device = webpush.generateVAPIDKeys();
-  const request = webpush.generateRequestDetails({endpoint: subscription.endpoint, keys: {p256dh: device.publicKey, auth: Buffer.alloc(16, 1).toString('base64url')}}, JSON.stringify({title: 'Teenman'}), {vapidDetails: {subject: 'https://teenman.vercel.app', publicKey: vapid.publicKey, privateKey: vapid.privateKey}, TTL: 3600});
-  assert.equal(request.method, 'POST'); assert.equal(request.headers['Content-Encoding'], 'aes128gcm'); assert.match(String(request.headers.Authorization), /^vapid /); assert.ok(Buffer.isBuffer(request.body)); assert.ok(!request.body!.toString().includes('Teenman'));
+  const request = webpush.generateRequestDetails({endpoint: subscription.endpoint, keys: {p256dh: device.publicKey, auth: Buffer.alloc(16, 1).toString('base64url')}}, JSON.stringify({title: 'Apollux'}), {vapidDetails: {subject: 'https://apollux.com.br', publicKey: vapid.publicKey, privateKey: vapid.privateKey}, TTL: 3600});
+  assert.equal(request.method, 'POST'); assert.equal(request.headers['Content-Encoding'], 'aes128gcm'); assert.match(String(request.headers.Authorization), /^vapid /); assert.ok(Buffer.isBuffer(request.body)); assert.ok(!request.body!.toString().includes('Apollux'));
 });
 test('envio usa ação persistida, privacidade na prévia e claim por dispositivo', async () => {
   const mock = admin(); let payload: any, options: any;
@@ -53,17 +53,17 @@ test('410/404 removem inscrição; falha transitória preserva dispositivo para 
 function worker() {
   const handlers = new Map<string, (event: any) => void>(), shown: any[] = [], opened: string[] = [], messages: any[] = [];
   let windows: any[] = [];
-  vm.runInNewContext(readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8'), {URL, self: {location: {origin: 'https://teenman.vercel.app'}, addEventListener: (name: string, handler: any) => handlers.set(name, handler), registration: {showNotification: async (...args: any[]) => {shown.push(args);}}, clients: {matchAll: async () => windows, openWindow: async (url: string) => {opened.push(url);}}}});
+  vm.runInNewContext(readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8'), {URL, self: {location: {origin: 'https://apollux.com.br'}, addEventListener: (name: string, handler: any) => handlers.set(name, handler), registration: {showNotification: async (...args: any[]) => {shown.push(args);}}, clients: {matchAll: async () => windows, openWindow: async (url: string) => {opened.push(url);}}}});
   return {shown, opened, messages, setWindows(value: any[]) {windows = value;}, async run(name: string, event: any) {let pending: Promise<any> | undefined; handlers.get(name)!({...event, waitUntil: (promise: Promise<any>) => {pending = promise;}}); await pending;}};
 }
 test('Service Worker mostra push com ícone, tolera JSON inválido e não abre domínio externo', async () => {
-  const h = worker(); await h.run('push', {data: {json: () => ({title: 'Teenman', body: 'Alerta', url: '//evil.test', tag: '123'})}});
+  const h = worker(); await h.run('push', {data: {json: () => ({title: 'Apollux', body: 'Alerta', url: '//evil.test', tag: '123'})}});
   assert.equal(h.shown[0][1].icon, '/icon-192.png'); assert.equal(h.shown[0][1].data.url, '/notifications');
   await h.run('push', {data: {json() {throw new Error();}}}); assert.equal(h.shown.length, 2);
   let closed = false;
   await h.run('notificationclick', {notification: {data: {url: 'https://evil.test'}, close() {closed = true;}}});
-  assert.equal(closed, true); assert.deepEqual(h.opened, ['https://teenman.vercel.app/notifications']);
-  let focused = false; h.setWindows([{url: 'https://teenman.vercel.app/feed', postMessage: (message: any) => h.messages.push(message), focus: async () => {focused = true;}}]);
+  assert.equal(closed, true); assert.deepEqual(h.opened, ['https://apollux.com.br/notifications']);
+  let focused = false; h.setWindows([{url: 'https://apollux.com.br/feed', postMessage: (message: any) => h.messages.push(message), focus: async () => {focused = true;}}]);
   await h.run('notificationclick', {notification: {data: {url: '/profile/actor'}, close() {}}});
   assert.equal(focused, true); assert.equal(h.messages[0].url, '/profile/actor'); assert.equal(h.opened.length, 1);
 });

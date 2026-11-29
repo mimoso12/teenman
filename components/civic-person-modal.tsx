@@ -14,7 +14,7 @@ export function CivicModal({person,user,onClose}:{person:CivicPerson|null;user:U
  useEffect(()=>{if(person){setMessage('');setPublished([]);postIds.current.clear();dialog.current?.showModal();}else dialog.current?.close();},[person?.id,person?.casa]);
  async function debate(project?:CivicProject){if(!details.data||!supabase||lock.current)return;const key=project?.id||'profile';if(published.includes(key))return;lock.current=true;setBusy(true);setMessage('');try{
   const {data}=await supabase.auth.getUser();if(!data.user)throw new Error('session');const id=postIds.current.get(key)||crypto.randomUUID();postIds.current.set(key,id);
-  const result=await supabase.from('posts').insert({id,author_id:data.user.id,author_name:String(data.user.user_metadata?.display_name||'Membro Teenman'),content:civicPostContent(details.data,project)});
+  const result=await supabase.from('posts').insert({id,author_id:data.user.id,author_name:String(data.user.user_metadata?.display_name||'Membro Apollux'),content:civicPostContent(details.data,project)});
   if(result.error){if(result.error.code!=='23505')throw result.error;const existing=await supabase.from('posts').select('id').eq('id',id).eq('author_id',data.user.id).maybeSingle();if(existing.error||!existing.data)throw result.error;}
   setPublished(value=>[...value,key]);setMessage('Debate publicado no feed com a fonte oficial.');window.dispatchEvent(new Event('teenman-post-created'));
  }catch{setMessage('Não foi possível publicar. Tente novamente.');}finally{lock.current=false;setBusy(false);}}

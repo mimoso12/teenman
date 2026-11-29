@@ -22,7 +22,7 @@ export async function createLiveToken(client: SupabaseClient, user: User, roomId
   if (room.error) throw new LiveTokenError(503, 'Não foi possível verificar esta sala. Tente novamente.');
   if (!room.data) throw new LiveTokenError(404, 'Esta sala não está disponível para sua conta.');
   const profile = await client.from('profiles').select('display_name,avatar_url').eq('id', user.id).maybeSingle();
-  const name = String(profile.data?.display_name || user.user_metadata?.display_name || 'Membro Teenman').replace(/[\x00-\x1f]/g, '').trim().slice(0, 80) || 'Membro Teenman';
+  const name = String(profile.data?.display_name || user.user_metadata?.display_name || 'Membro Apollux').replace(/[\x00-\x1f]/g, '').trim().slice(0, 80) || 'Membro Apollux';
   const isHost = room.data.created_by === user.id;
   const token = new AccessToken(config.apiKey, config.apiSecret, {
     identity: user.id, name, ttl: '15m', metadata: JSON.stringify({avatar: profileImage(profile.data?.avatar_url), isHost}),

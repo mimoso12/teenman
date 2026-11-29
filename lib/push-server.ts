@@ -15,7 +15,7 @@ export async function deliverNotification(admin: SupabaseClient, notification: S
   if (notification.actor_id === notification.user_id || notification.is_read) return {sent: 0, skipped: true};
   const result = await admin.from('push_subscriptions').select('id,endpoint,p256dh,auth').eq('user_id', notification.user_id);
   if (result.error) throw new Error('subscriptions_unavailable');
-  const payload = JSON.stringify({title: 'Teenman', body: `Alguém ${notificationLabels[notification.type]}.`, url: notificationHref(notification), tag: notification.id});
+  const payload = JSON.stringify({title: 'Apollux', body: `Alguém ${notificationLabels[notification.type]}.`, url: notificationHref(notification), tag: notification.id});
   let sent = 0, failed = 0;
   const subscriptions: Subscription[] = result.data || [];
   // Small batches limit outbound connections; every device gets its own claim.
@@ -28,7 +28,7 @@ export async function deliverNotification(admin: SupabaseClient, notification: S
       try {
         await send({endpoint: subscription.endpoint, keys: {p256dh: subscription.p256dh, auth: subscription.auth}}, payload, {
           TTL: 3600, urgency: 'normal', timeout: 8000,
-          vapidDetails: {subject: process.env.VAPID_SUBJECT || 'https://teenman.vercel.app', publicKey: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!, privateKey: process.env.VAPID_PRIVATE_KEY!},
+          vapidDetails: {subject: process.env.VAPID_SUBJECT || 'https://apollux.com.br', publicKey: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!, privateKey: process.env.VAPID_PRIVATE_KEY!},
         });
         sent++;
         const update = await admin.from('push_deliveries').update({status: 'sent'}).eq('notification_id', notification.id).eq('subscription_id', subscription.id);

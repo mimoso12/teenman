@@ -18,7 +18,7 @@ export default function MovieDetails({movie,onClose,user,onPerson}:{onPerson:(pe
     try{
       const auth=await supabase.auth.getUser();if(!auth.data.user)throw new Error('session');
       postId.current??=crypto.randomUUID();
-      const payload={id:postId.current,author_id:auth.data.user.id,author_name:String(auth.data.user.user_metadata?.display_name||'Membro Teenman'),content:moviePostContent(movie,opinion)};
+      const payload={id:postId.current,author_id:auth.data.user.id,author_name:String(auth.data.user.user_metadata?.display_name||'Membro Apollux'),content:moviePostContent(movie,opinion)};
       const result=await supabase.from('posts').insert(payload);
       if(result.error){
         if(result.error.code!=='23505')throw result.error;

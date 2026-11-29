@@ -53,7 +53,7 @@ export default function ProfileScreen({initialProfile,viewerId}:{initialProfile:
     async function load(){
       if(!supabase){setNotice('Não foi possível conectar ao perfil.');setLoading(false);return;}
       try{
-        if((tab==='likes'||tab==='replies')&&!userId){setItems([]);setNotice('Entre no Teenman para ver esta atividade.');return;}
+        if((tab==='likes'||tab==='replies')&&!userId){setItems([]);setNotice('Entre no Apollux para ver esta atividade.');return;}
         if(tab==='replies'){
           const result=await supabase.from('post_comments').select('*').eq('author_id',profile.id).order('created_at',{ascending:false}).limit(50);
           if(result.error)throw result.error;

@@ -25,7 +25,7 @@ Sair do palco, voltar ao diretório, mudar de sala ou navegar para outra aba des
 
 ## Teste entre dois dispositivos
 
-1. Entre em duas contas do Teenman, em navegadores/dispositivos diferentes, usando HTTPS ou localhost.
+1. Entre em duas contas do Apollux, em navegadores/dispositivos diferentes, usando HTTPS ou localhost.
 2. Abra a mesma sala e entre no palco nos dois dispositivos.
 3. Ative o microfone em um e confirme áudio no outro. Ative as câmeras e depois compartilhe uma janela no computador.
 4. Encerre o compartilhamento pelo navegador e confirme que a tela desaparece. Teste também negar câmera/microfone e continue usando o chat.

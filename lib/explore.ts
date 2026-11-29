@@ -1,3 +1,4 @@
+import {displayMemberName} from './brand';
 import {sendSocialNotification,removeSocialNotification} from './notifications';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import {profileImage} from './profile';
@@ -7,7 +8,7 @@ export type ExplorePerson={id:string;name:string;username:string;bio:string;avat
 export type ExploreTopic={id:string;name:string;count:number;kind:'hashtag'|'word'|'category';value:string};
 export const normalizeSearch=(value:string)=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');
 export function searchTerm(value:string){return value.trim().replace(/^@/,'').replace(/[^\p{L}\p{N}\s_#@'-]/gu,' ').replace(/\s+/g,' ').trim().slice(0,120);}
-export function explorePerson(row:any):ExplorePerson{const name=String(row.full_name||row.display_name||'Membro Teenman');return {id:row.id,name,username:row.username?'@'+String(row.username).replace(/^@/,''):userHandle(name,row.id),bio:typeof row.bio==='string'?row.bio:'',avatar:profileImage(row.avatar_url),listening:typeof row.current_spotify_track_id==='string'&&/^[a-zA-Z0-9]{22}$/.test(row.current_spotify_track_id)};}
+export function explorePerson(row:any):ExplorePerson{const name=displayMemberName(String(row.full_name||row.display_name||'Membro Apollux'));return {id:row.id,name,username:row.username?'@'+String(row.username).replace(/^@/,''):userHandle(name,row.id),bio:typeof row.bio==='string'?row.bio:'',avatar:profileImage(row.avatar_url),listening:typeof row.current_spotify_track_id==='string'&&/^[a-zA-Z0-9]{22}$/.test(row.current_spotify_track_id)};}
 export async function searchPeople(client:SupabaseClient,userId:string,query:string,page=0){
  const term=searchTerm(query);
  for(const fields of ['id,full_name,display_name,username,bio,avatar_url,current_spotify_track_id','id,display_name,username,bio,avatar_url,current_spotify_track_id','id,full_name,username,bio,avatar_url,current_spotify_track_id','id,display_name']){

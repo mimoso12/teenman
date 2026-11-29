@@ -1,4 +1,4 @@
-# Teenman
+# Apollux
 
 Rede social local em Next.js, TypeScript e Supabase, com fundo preto. O projeto usa a pasta app/ existente, sem uma segunda árvore src/app.
 
@@ -115,7 +115,7 @@ Debater no Feed publica nome, Casa, partido/UF e, quando escolhido, título e em
 
 /api/games/details?source=rawg|steam|cheapshark&id=...&title=... consulta os detalhes e compara ofertas. source=cheapshark suporta ofertas sem Steam App ID. A identidade vem do título canônico da fonte; preços Steam e resultados CheapShark exigem correspondência de ID ou título exato para evitar confusão com sequências/edições. Ausência de preço não é interpretada como gratuidade. Os preços da Steam exigem currency=BRL, usam centavos convertidos para reais e cc=BR. CheapShark informa USD; a interface usa US$ sem converter ou apresentar como preço regional. Jogos grátis recebem o selo correspondente apenas quando a fonte retorna preço zero.
 
-Consultas externas têm cache de uma hora, timeout e deduplicação; CheapShark recebe User-Agent descritivo Teenman/0.1. Falhas são tratadas com HTTP 200 e estado de indisponibilidade, sem retry automático ou recarregar página. O comparador preserva os resultados das fontes que responderam. Botões de console são buscas nas lojas oficiais, sem sugerir preços que não foram consultados. Comentar no Feed usa posts existente e anexa a capa; Chamar Squad abre as Salas ao Vivo via Link.
+Consultas externas têm cache de uma hora, timeout e deduplicação; CheapShark recebe User-Agent descritivo Apollux/0.1. Falhas são tratadas com HTTP 200 e estado de indisponibilidade, sem retry automático ou recarregar página. O comparador preserva os resultados das fontes que responderam. Botões de console são buscas nas lojas oficiais, sem sugerir preços que não foram consultados. Comentar no Feed usa posts existente e anexa a capa; Chamar Squad abre as Salas ao Vivo via Link.
 
 ### Partidos no Radar Cívico
 
@@ -192,7 +192,7 @@ O prompt considera título e artista em conjunto; o fallback reconhece artistas 
 
 ### Álbuns, playlists e descobertas pessoais
 
-Em Músicas, o modal do artista mostra até 12 álbuns/singles (páginas de 10 + 2 para compatibilidade com Development Mode). `/api/spotify/albums/[id]?offset=0` lista faixas em ordem e permite carregar as páginas seguintes. A nova aba Playlists usa `/api/spotify/playlists?query=...` e o modal consulta `/api/spotify/playlists/[id]?offset=0`. As rotas exigem sessão do Teenman, mantêm credenciais apenas no servidor e compartilham cache e solicitações pendentes. As listas ignoram itens nulos, episódios, arquivos locais e faixas indisponíveis.
+Em Músicas, o modal do artista mostra até 12 álbuns/singles (páginas de 10 + 2 para compatibilidade com Development Mode). `/api/spotify/albums/[id]?offset=0` lista faixas em ordem e permite carregar as páginas seguintes. A nova aba Playlists usa `/api/spotify/playlists?query=...` e o modal consulta `/api/spotify/playlists/[id]?offset=0`. As rotas exigem sessão do Apollux, mantêm credenciais apenas no servidor e compartilham cache e solicitações pendentes. As listas ignoram itens nulos, episódios, arquivos locais e faixas indisponíveis.
 
 A seção Para Você combina gêneros, termos pesquisados, artistas visitados e faixas enviadas ao Disco Voador. O contexto global registra até 80 eventos recentes, por até 90 dias, no localStorage separado pelo ID do usuário; não envia o histórico ao Supabase. Buscas têm debounce de 500 ms; recomendações usam até duas consultas, intercalando sugestões de gênero e artista, sem APIs de recomendação restritas. Reproduzir uma faixa continua usando o player global e a análise de vibe existente.
 

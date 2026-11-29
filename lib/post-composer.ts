@@ -1,3 +1,4 @@
+import {displayMemberName} from './brand';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import {profileImage} from './profile';
 import {splitPost,type Media} from './post-media';
@@ -9,7 +10,7 @@ export type FeedPost={id:string;author_id:string;author_name:string;content:stri
 export function characterCount(text:string){return Array.from(text).length;}
 export function insertEmoji(text:string,emoji:string,start:number,end=start){const next=text.slice(0,start)+emoji+text.slice(end);return {text:next,cursor:start+emoji.length,allowed:characterCount(next)<=500};}
 export function postPresentation(post:Pick<FeedPost,'content'|'media_url'|'media_type'>){const legacy=splitPost(post.content);const url=profileImage(post.media_url);const attached:Media|null=url&&(post.media_type==='image'||post.media_type==='video')?{url,kind:post.media_type}:null;return {text:attached?(legacy.media?.url===url?legacy.text:post.content):legacy.text,media:attached||legacy.media};}
-export function normalizeAuthor(row:any):PostAuthor{return {id:String(row.id),name:String(row.full_name||row.display_name||'Membro Teenman'),username:typeof row.username==='string'?row.username.replace(/^@/,''):null,avatar:profileImage(row.avatar_url)};}
+export function normalizeAuthor(row:any):PostAuthor{return {id:String(row.id),name:displayMemberName(String(row.full_name||row.display_name||'Membro Apollux')),username:typeof row.username==='string'?row.username.replace(/^@/,''):null,avatar:profileImage(row.avatar_url)};}
 export async function loadPostAuthors(client:SupabaseClient,ids:string[]):Promise<Record<string,PostAuthor>>{
  const unique=[...new Set(ids)].filter(Boolean);if(!unique.length)return {};
  // Posts reference auth.users, not profiles. A secondary query avoids relying on a FK join.
@@ -40,7 +41,7 @@ export async function publishComposedPost(client:SupabaseClient,input:{text:stri
   if(upload.error)throw new Error('Não foi possível enviar a mídia. Confira a configuração do bucket post-media e tente novamente; seu rascunho foi mantido.');
   const {data}=client.storage.from('post-media').getPublicUrl(path);media={file:input.file,path,url:data.publicUrl,kind:type.kind};input.attempt.uploaded=media;
  }
- const payload={id:input.attempt.id,author_id:user.id,author_name:String(user.user_metadata?.display_name||'Membro Teenman'),content:text,category:input.category,media_url:media?.url||null,media_type:media?.kind||null};
+ const payload={id:input.attempt.id,author_id:user.id,author_name:String(user.user_metadata?.display_name||'Membro Apollux'),content:text,category:input.category,media_url:media?.url||null,media_type:media?.kind||null};
  const result=await client.from('posts').insert(payload).select('*').single();if(!result.error&&result.data)return result.data as FeedPost;
  // A network timeout may follow a successful insert. Verify the UUID before retrying.
  const confirmed=await client.from('posts').select('*').eq('id',input.attempt.id).eq('author_id',user.id).maybeSingle();if(confirmed.data)return confirmed.data as FeedPost;

@@ -6,7 +6,7 @@ import {localMusicVibe,validateMusicVibe,stageDirection} from '../lib/music-vibe
 import {directionEnums,sceneCombinationCount,validateDirection} from '../lib/cinematic-schema';
 const record={id:1,trackName:'Luz da Serra',artistName:'Banda Teste',plainLyrics:'Texto fictício criado para o teste. '.repeat(100)};
 test('LRCLIB consulta assinatura, limita letra a 1400 caracteres e compartilha cache/solicitações',async()=>{
- let calls=0;const service=createLyricsService(async(url,options)=>{calls++;const parsed=new URL(String(url));assert.equal(parsed.pathname,'/api/get');assert.equal(parsed.searchParams.get('artist_name'),record.artistName);assert.equal(options?.signal?.aborted,false);assert.ok(new Headers(options?.headers).get('User-Agent')?.includes('Teenman'));return Response.json(record);});
+ let calls=0;const service=createLyricsService(async(url,options)=>{calls++;const parsed=new URL(String(url));assert.equal(parsed.pathname,'/api/get');assert.equal(parsed.searchParams.get('artist_name'),record.artistName);assert.equal(options?.signal?.aborted,false);assert.ok(new Headers(options?.headers).get('User-Agent')?.includes('Apollux'));return Response.json(record);});
  const [a,b]=await Promise.all([service.find(record.trackName,record.artistName),service.find(record.trackName,record.artistName)]);assert.equal(calls,1);assert.deepEqual(a,b);assert.equal(a.lyrics?.length,1400);assert.equal(a.status,'found');await service.find(record.trackName,record.artistName);assert.equal(calls,1);
 });
 test('busca alternativa não confunde músicas homônimas, instrumental e falha de rede',async()=>{

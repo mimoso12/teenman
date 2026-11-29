@@ -1,3 +1,4 @@
+import {displayMemberName} from './brand';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { profileColumns, type Profile } from './vibe';
 import { validateMusicVibe, type VibeResult } from './music-vibe';
@@ -5,7 +6,7 @@ export type ProfileData = Profile & { username: string | null; bio: string; cate
 export const fullProfileColumns = `${profileColumns},username,bio,category,avatar_url,banner_url,created_at,current_ai_vibe`;
 export function normalizeProfile(value: Partial<ProfileData> & { id: string }): ProfileData {
   const valid = validateMusicVibe(value.current_ai_vibe);
-  return { display_name:'Membro Teenman',current_spotify_track_id:null,current_track_name:null,current_artist_name:null,current_album_cover:null,current_atmosphere:'normal',updated_at:'',username:null,bio:'',category:'',avatar_url:null,banner_url:null,created_at:'',...value,current_ai_vibe: valid ? {...valid,source:value.current_ai_vibe?.source === 'gemini' ? 'gemini':'fallback'}:null };
+  return { current_spotify_track_id:null,current_track_name:null,current_artist_name:null,current_album_cover:null,current_atmosphere:'normal',updated_at:'',username:null,bio:'',category:'',avatar_url:null,banner_url:null,created_at:'',...value,display_name:displayMemberName(value.display_name||'Membro Apollux'),current_ai_vibe: valid ? {...valid,source:value.current_ai_vibe?.source === 'gemini' ? 'gemini':'fallback'}:null };
 }
 export async function fetchProfile(client: SupabaseClient, id: string) {
   const full = await client.from('profiles').select(fullProfileColumns).eq('id',id).maybeSingle();

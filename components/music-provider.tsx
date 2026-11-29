@@ -63,7 +63,7 @@ export default function MusicProvider({children}:{children:ReactNode}){
   },[user?.id,refreshOwner]);
   function persist(selected:Track,vibe:VibeResult|null){
     if(!user||!supabase)return;
-    const owner=user.id,name=ownerProfile?.display_name||String(user.user_metadata?.display_name||'Membro Teenman');
+    const owner=user.id,name=ownerProfile?.display_name||String(user.user_metadata?.display_name||'Membro Apollux');
     const version=++revision.current;
     setStatus('saving');setMessage('');
     queue.current=queue.current.catch(()=>{}).then(async()=>{

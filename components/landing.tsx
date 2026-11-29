@@ -73,30 +73,30 @@ export default function Landing() {
     } catch { notify('Sem conexão no momento. Tente novamente.'); }
     finally { setBusy(false); }
   }
-  if (checking) return <div className="auth-loading" role="status"><span className="wordmark">teenman</span><span>Preparando seu espaço…</span></div>;
+  if (checking) return <div className="auth-loading" role="status"><span className="wordmark">apollux</span><span>Preparando seu espaço…</span></div>;
   return <main className="landing">
     <section className="landing-copy" aria-labelledby="welcome-title">
-      <a className="wordmark landing-brand" href="/" aria-label="Teenman início">teenman</a>
+      <a className="wordmark landing-brand" href="/" aria-label="Apollux início">apollux</a>
       <h1 id="welcome-title">Acontecendo<br/>agora.</h1>
-      <p className="landing-subtitle">Entre no Teenman. Conecte-se, converse ao vivo e descubra filmes e histórias.</p>
+      <p className="landing-subtitle">Entre no Apollux. Conecte-se, converse ao vivo e descubra filmes e histórias.</p>
       <div className="entry-controls">
         <button className="pill solid" onClick={() => { setSignupMessage(''); dialog.current?.showModal(); }}>Criar conta</button>
         <div className="divider"><span/>ou<span/></div>
-        <form onSubmit={event => authenticate(event)} aria-label="Entrar no Teenman">
+        <form onSubmit={event => authenticate(event)} aria-label="Entrar no Apollux">
           <label className="sr-only" htmlFor="email">E-mail</label><input id="email" type="email" placeholder="E-mail" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} disabled={busy}/>
           <label className="sr-only" htmlFor="password">Senha</label><input id="password" type="password" placeholder="Senha" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} disabled={busy}/>
           <button className="pill outline" disabled={busy || !supabase}>{busy ? 'Entrando…' : 'Entrar'}</button>
           {message && <p className="form-message" role="status">{message}</p>}
           {!supabase && <p className="form-message" role="status">A conexão está temporariamente indisponível.</p>}
         </form>
-        <p className="legal">Ao criar sua conta, lembre-se: respeito, privacidade e cuidado com a comunidade fazem parte do Teenman.</p>
+        <p className="legal">Ao criar sua conta, lembre-se: respeito, privacidade e cuidado com a comunidade fazem parte do Apollux.</p>
       </div>
     </section>
     <div className="landing-emblem"><Mark className="giant-mark"/><span className="emblem-caption">SUAS IDEIAS ENCONTRAM COMPANHIA.</span></div>
-    <footer className="landing-footer"><span>Teenman © {new Date().getFullYear()}</span><span>Conecte-se. Compartilhe. Faça parte.</span></footer>
+    <footer className="landing-footer"><span>Apollux © {new Date().getFullYear()}</span><span><a href="/privacidade">Privacidade</a> · <a href="/termos">Termos</a></span></footer>
     <dialog ref={dialog} className="signup-dialog" aria-labelledby="signup-title" onClick={e => { if (e.target === dialog.current && !busy) dialog.current.close(); }} onCancel={e => { if (busy) e.preventDefault(); }}>
       <button type="button" className="close-dialog" aria-label="Fechar cadastro" disabled={busy} onClick={() => dialog.current?.close()}>×</button>
-      <span className="wordmark">teenman</span><h2 id="signup-title">Crie seu espaço.</h2><p className="muted">Sua próxima conversa começa aqui.</p>
+      <span className="wordmark">apollux</span><h2 id="signup-title">Crie seu espaço.</h2><p className="muted">Sua próxima conversa começa aqui.</p>
       <form onSubmit={event => authenticate(event, true)}>
         <label htmlFor="signup-name">Nome</label><input id="signup-name" value={name} onChange={e => setName(e.target.value)} required maxLength={60} autoComplete="nickname" disabled={busy}/>
         <label htmlFor="signup-email">E-mail</label><input id="signup-email" type="email" value={signupEmail} onChange={e => setSignupEmail(e.target.value)} required autoComplete="email" disabled={busy}/>

@@ -15,7 +15,7 @@ test('Steam e CheapShark são independentes da chave RAWG',async()=>{
  let calls=0;const service=createGamesService({key:()=>undefined,fetcher:async()=>{calls++;return Response.json({});}});await assert.rejects(service.list('trending','',''));assert.equal(calls,0);
 });
 test('CheapShark identifica cliente, informa lojas e mantém USD explícito',async()=>{
- const service=createGamesService({key:()=>undefined,fetcher:async(input,options)=>{assert.ok(new Headers(options?.headers).get('User-Agent')?.includes('Teenman'));return Response.json(String(input).endsWith('stores')?[{storeID:'7',storeName:'GOG'}]:[{dealID:'test%2Bid',gameID:'5',title:'Jogo',storeID:'7',salePrice:'2.99',savings:'80'}]);}});
+ const service=createGamesService({key:()=>undefined,fetcher:async(input,options)=>{assert.ok(new Headers(options?.headers).get('User-Agent')?.includes('Apollux'));return Response.json(String(input).endsWith('stores')?[{storeID:'7',storeName:'GOG'}]:[{dealID:'test%2Bid',gameID:'5',title:'Jogo',storeID:'7',salePrice:'2.99',savings:'80'}]);}});
  const data=await service.list('deals','','');assert.equal(data.results[0].storeName,'GOG');assert.equal(data.results[0].priceFormatted,price(2.99,'USD'));assert.equal(data.results[0].offerUrl,dealUrl('test+id'));
 });
 test('comparador recusa preço de sequência com nome parecido',async()=>{

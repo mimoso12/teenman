@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Teenman",
-  "short_name": "Teenman",
+  "name": "Apollux",
+  "short_name": "Apollux",
   "description": "Cultura pop, música viva com IA, games, cinema e debates",
   "lang": "pt-BR",
   "start_url": "/feed",
@@ -18,7 +18,7 @@
       "name": "Novo Post",
       "short_name": "Postar",
       "url": "/feed?compose=1",
-      "description": "Criar uma nova publicação no Teenman",
+      "description": "Criar uma nova publicação no Apollux",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" }]
     },
     {

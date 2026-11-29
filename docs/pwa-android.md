@@ -1,8 +1,8 @@
-# Teenman como PWA e pacote Android
+# Apollux como PWA e pacote Android
 
 A base web está preparada para instalação e para análise no PWABuilder:
 
-- Manifesto: `https://teenman.vercel.app/manifest.json`, com início em `/feed`, escopo `/`, modo standalone e tema preto.
+- Manifesto: `https://apollux.com.br/manifest.json`, com início em `/feed`, escopo `/`, modo standalone e tema preto.
 - Ícones PNG opacos 192/512 e Apple 180, com o T da plataforma dentro da área segura para recortes maskable. Regenerar com `node scripts/generate-pwa-icons.mjs`.
 - Service Worker `/sw.js`, registrado após o carregamento nas builds de produção, via HTTPS ou localhost seguro. Testar com `npm run build` e `npm run start`.
 - Navegações usam a rede. Sem conexão, mostram `/offline.html`. Só manifesto, ícones e tela offline são armazenados; posts, perfis, tokens, respostas RSC, APIs e mídia nunca entram no cache do worker. A instalação não torna o feed ou o Spotify disponíveis offline.

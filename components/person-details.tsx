@@ -18,7 +18,7 @@ export default function PersonDetails({person,onClose,onMovie,user}:{person:Pers
     try{
       const {data}=await supabase.auth.getUser();if(!data.user)throw new Error('session');
       postId.current??=crypto.randomUUID();
-      const result=await supabase.from('posts').insert({id:postId.current,author_id:data.user.id,author_name:String(data.user.user_metadata?.display_name||'Membro Teenman'),content:personPostContent(person,opinion)});
+      const result=await supabase.from('posts').insert({id:postId.current,author_id:data.user.id,author_name:String(data.user.user_metadata?.display_name||'Membro Apollux'),content:personPostContent(person,opinion)});
       if(result.error){if(result.error.code!=='23505')throw result.error;const existing=await supabase.from('posts').select('id').eq('id',postId.current).eq('author_id',data.user.id).maybeSingle();if(existing.error||!existing.data)throw result.error;}
       setPosted(true);window.dispatchEvent(new Event('teenman-post-created'));
     }catch{setError('Não foi possível publicar. Sua opinião foi mantida.');}finally{lock.current=false;setBusy(false);}

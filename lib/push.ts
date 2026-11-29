@@ -15,7 +15,7 @@ export function validPushKeys(p256dh: unknown, auth: unknown) {
 }
 export function safePushUrl(value: unknown) {
   if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') || /[\\\x00-\x20]/.test(value)) return '/notifications';
-  try { const parsed = new URL(value, 'https://teenman.invalid'); return parsed.origin === 'https://teenman.invalid' ? parsed.pathname + parsed.search : '/notifications'; }
+  try { const parsed = new URL(value, 'https://apollux.invalid'); return parsed.origin === 'https://apollux.invalid' ? parsed.pathname + parsed.search : '/notifications'; }
   catch { return '/notifications'; }
 }
 export function vapidBytes(key: string) {

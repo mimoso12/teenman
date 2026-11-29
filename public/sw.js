@@ -1,11 +1,11 @@
 /* Public installation assets only. Never cache pages, credentials, APIs or media. */
-const CACHE = 'teenman-pwa-v1';
+const CACHE = 'apollux-pwa-v1';
 const ASSETS = ['/offline.html', '/manifest.json', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('teenman-pwa-') && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => (key.startsWith('teenman-pwa-') || key.startsWith('apollux-pwa-')) && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', event => {
   const request = event.request;
@@ -33,7 +33,7 @@ self.addEventListener('push', event => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch { /* A malformed payload still gets a safe visible alert. */ }
   if (!data || typeof data !== 'object') data = {};
-  const title = typeof data.title === 'string' ? data.title.slice(0, 80) : 'Teenman';
+  const title = typeof data.title === 'string' ? data.title.slice(0, 80) : 'Apollux';
   const body = typeof data.body === 'string' ? data.body.slice(0, 240) : 'Você recebeu uma nova notificação.';
   event.waitUntil(self.registration.showNotification(title, {
     body, icon: '/icon-192.png', badge: '/icon-192.png',
@@ -50,7 +50,7 @@ self.addEventListener('notificationclick', event => {
     for (const client of windows) {
       if (new URL(client.url).origin !== self.location.origin) continue;
       // Client navigation preserves the global Spotify player.
-      if (client.url !== target) client.postMessage({type: 'TEENMAN_PUSH_NAVIGATE', url: path});
+      if (client.url !== target) client.postMessage({type: 'APOLLUX_PUSH_NAVIGATE', url: path});
       await client.focus(); return;
     }
     await self.clients.openWindow(target);

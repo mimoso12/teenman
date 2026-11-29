@@ -28,7 +28,7 @@ export function createArtistsService(get:(path:string)=>Promise<any>,fetcher=fet
   const artists:MusicArtist[]=rows.map(formatArtist).filter((a:MusicArtist|null):a is MusicArtist=>Boolean(a));return [...new Map(artists.map(a=>[a.id,remember(a)])).values()].slice(0,18);
  });}
  async function summary(name:string){
-  try{const response=await fetcher('https://pt.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(name),{headers:{Accept:'application/json','User-Agent':'Teenman/0.1 (artist biographies; https://github.com/mimoso12/teenman)'},next:{revalidate:3600},signal:AbortSignal.timeout(4500)});if(!response.ok)return null;const data=await response.json();
+  try{const response=await fetcher('https://pt.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(name),{headers:{Accept:'application/json','User-Agent':'Apollux/0.1 (artist biographies; https://github.com/mimoso12/teenman)'},next:{revalidate:3600},signal:AbortSignal.timeout(4500)});if(!response.ok)return null;const data=await response.json();
    // Do not use disambiguation pages or unrelated namesakes as an artist biography.
    if(data.type==='disambiguation'||typeof data.extract!=='string'||!/(cantor|cantora|banda|musical|músic|rapper|compositor|compositora|produtor|dupla|singer|disc.jockey)/i.test(data.description+' '+data.extract))return null;
    const title=typeof data.title==='string'?data.title:name;

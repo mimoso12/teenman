@@ -9,7 +9,7 @@ function StageTile({track}: {track: TrackReferenceOrPlaceholder}) {
   const {name, metadata} = useParticipantInfo({participant: track.participant});
   let avatar: string | null = null;
   try {avatar = profileImage(JSON.parse(metadata || '{}').avatar);} catch { /* Optional profile metadata. */ }
-  const label = name || 'Membro Teenman';
+  const label = name || 'Membro Apollux';
   return <ParticipantTile trackRef={track} className={track.source === Track.Source.ScreenShare ? 'live-tile live-screen' : 'live-tile'}>
     {isTrackReference(track) && <VideoTrack trackRef={track}/>}
     <div className="lk-participant-placeholder"><span className="live-avatar">{label.slice(0, 1).toUpperCase()}{avatar && <img src={avatar} alt="" onError={event => {event.currentTarget.style.display = 'none';}}/>}</span></div>
@@ -45,7 +45,7 @@ export default function LiveStage({roomId}: {roomId: string}) {
   useEffect(() => {mounted.current = true; return () => {mounted.current = false; request.current?.abort();};}, []);
   async function join() {
     if (joining || session) return;
-    if (!window.isSecureContext || !('RTCPeerConnection' in window)) {setError('Abra o Teenman em HTTPS num navegador compatível para participar do palco.'); return;}
+    if (!window.isSecureContext || !('RTCPeerConnection' in window)) {setError('Abra o Apollux em HTTPS num navegador compatível para participar do palco.'); return;}
     setJoining(true); setError('');
     const controller = new AbortController(); request.current = controller;
     const timeout = setTimeout(() => controller.abort(), 15000);
