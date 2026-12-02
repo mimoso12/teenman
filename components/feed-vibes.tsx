@@ -38,20 +38,20 @@ export default function FeedVibes({topic, onTopic}: {topic: PostCategory | null;
 
   return <section className="feed-vibes" aria-labelledby="feed-vibes-title">
     <div className="feed-vibes-heading">
-      <h2 id="feed-vibes-title">Vibes &amp; Ao Vivo Agora</h2>
+      <h2 id="feed-vibes-title">Vibes &amp; ao vivo</h2>
       <Link href="/rooms">Ver salas <span aria-hidden="true">↗</span></Link>
     </div>
     <div className="feed-vibes-rail">
       <button className="vibe-tile vibe-tile-vinyl" type="button" onClick={openPlayer}>
         <span className="vibe-tile-icon">{track?.cover ? <img src={track.cover} alt=""/> : <Disc3 size={26}/>}</span>
-        <span className="vibe-tile-copy"><small>{playing ? <><AudioLines size={14}/> Tocando agora</> : 'Disco Voador'}</small><strong>{track?.name || 'Escolha sua trilha'}</strong>{track?.artist && <span>{track.artist}</span>}</span>
+        <span className="vibe-tile-copy"><small>{playing ? <><AudioLines size={14}/> No ar agora</> : 'Disco Voador'}</small><strong>{track?.name || 'Solta o som'}</strong>{track?.artist && <span>{track.artist}</span>}</span>
       </button>
       {rooms.length ? rooms.map(room => <Link className="vibe-tile vibe-tile-room" key={room.id} href={`/rooms?room=${encodeURIComponent(room.id)}`}>
         <span className="vibe-tile-icon"><Radio size={23}/></span>
         <span className="vibe-tile-copy"><small><i/> Ao vivo</small><strong>{room.name}</strong><span>{room.count} {room.count === 1 ? 'pessoa' : 'pessoas'} no palco</span></span>
       </Link>) : <Link className="vibe-tile vibe-tile-room" href="/rooms">
         <span className="vibe-tile-icon"><Radio size={23}/></span>
-        <span className="vibe-tile-copy"><small>Salas da comunidade</small><strong>{status === 'loading' ? 'Buscando salas ao vivo…' : status === 'ready' ? 'Nenhum palco ativo' : 'Ver salas disponíveis'}</strong><span>Explorar conversas ↗</span></span>
+        <span className="vibe-tile-copy"><small>Salas da comunidade</small><strong>{status === 'loading' ? 'Buscando salas…' : status === 'ready' ? 'Sem palco agora' : 'Ver salas'}</strong><span>Explorar conversas ↗</span></span>
       </Link>}
     </div>
     <div className="feed-topic-rail" role="group" aria-label="Filtrar publicações por assunto">

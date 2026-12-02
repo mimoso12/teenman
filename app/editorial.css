@@ -1,0 +1,84 @@
+body {
+  background: #000;
+  color: #fff;
+  font-family: var(--font-jakarta), system-ui, sans-serif;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: url('/grain.png') repeat;
+  opacity: .03;
+  z-index: 1;
+}
+
+.social-shell { font-family: inherit; }
+h1, h2, h3, .wordmark, .apollux-home .feed-title {
+  font-family: var(--font-space), system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -.045em;
+}
+.apollux-home .feed-title { font-size: clamp(36px, 5vw, 60px); }
+.feed-vibes-heading h2 { font-size: clamp(18px, 3vw, 23px); }
+.feed-vibes-heading a { font-weight: 700; }
+.feed-composer textarea { line-height: 1.6; }
+.social-post-text { line-height: 1.65; }
+
+/* Keep the interface surfaces matte while the music scene remains a separate layer. */
+html :is(.social-header, .music-page-header, .explore-header, .profile-topbar, .notifications-header, .catalog-header, .live-stage [data-lk-theme]) {
+  background: #0c0c0e;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.apollux-home .social-header { background: transparent; }
+html :is(.discovery-card, .music-card, .game-card, .artist-card, .explore-person, .profile-music-card,
+  .book-card, .news-card, .sports-event, .team-card, .civic-card, .party-card, .original-card, .chat-message) {
+  background: #0c0c0e;
+  border: 1px solid #27272a;
+  border-radius: 24px;
+  box-shadow: none;
+}
+.social-discovery :is(.discovery-card, .discovery-search) { background: #0c0c0e; border: 1px solid #27272a; }
+.social-discovery .discovery-search { border-radius: 999px; }
+
+:is(.signup-dialog, .post-composer-dialog, .report-dialog, .catalog-dialog, .profile-edit-dialog, .composer-popup, .push-controls, .post-published-toast) {
+  background: #141417;
+  border-color: #27272a;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+:is(.signup-dialog, .post-composer-dialog, .report-dialog, .catalog-dialog, .profile-edit-dialog)::backdrop {
+  background: #000c;
+  backdrop-filter: none;
+}
+.post-menu > div { background: #141417; box-shadow: none; }
+.profile-edit-dialog form > header { background: #141417; backdrop-filter: none; }
+.flying-vinyl-panel { background: #0c0c0e; border-radius: 24px; }
+html :is(.flying-vinyl-panel, .flying-vinyl-launcher, .turntable) {
+  border-color: #27272a;
+  box-shadow: none;
+}
+.turntable { background: #141417; }
+.flying-mini-record::before, .record-label { background: #343438; color: #fff; }
+.turntable-led.on { background: #d4ff00; box-shadow: none; }
+
+:is(.post-category-badge, .gemini-vibe-badge, .vibe-play-state, .music-label) {
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px 11px;
+  border: 1px solid #3f3f46;
+  border-radius: 999px;
+  background: #141417;
+  color: #fff;
+  overflow-wrap: anywhere;
+  transition: transform .18s ease, border-color .18s ease;
+}
+.vibe-play-state[data-playing="true"] { color: #d4ff00; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.post-category-badge, .gemini-vibe-badge, .vibe-play-state, .music-label):hover {
+    transform: rotate(-2deg);
+    border-color: #73737a;
+  }
+}

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import {Plus_Jakarta_Sans, Space_Grotesk} from 'next/font/google';
 import './globals.css';
 import './feed.css';
 import './vibe.css';
@@ -24,10 +25,13 @@ import './live-stage.css';
 import './music-queue.css';
 import './moderation.css';
 import './feed-redesign.css';
+import './editorial.css';
+const jakarta = Plus_Jakarta_Sans({subsets: ['latin'], variable: '--font-jakarta', display: 'swap'});
+const space = Space_Grotesk({subsets: ['latin'], variable: '--font-space', display: 'swap'});
 const title = 'Apollux — seu espaço, sua galera';
 const description = 'Cultura pop, música viva com IA, games, cinema e debates';
 export const metadata: Metadata = { metadataBase: new URL('https://apollux.com.br'), title, description, openGraph: {title, description, siteName: 'Apollux', locale: 'pt_BR', type: 'website'}, applicationName:'Apollux', manifest:'/manifest.json', icons:{icon:[{url:'/favicon.ico'},{url:'/icon-192.png',sizes:'192x192',type:'image/png'},{url:'/icon-512.png',sizes:'512x512',type:'image/png'}],apple:[{url:'/apple-touch-icon.png',sizes:'180x180',type:'image/png'}]}, appleWebApp:{capable:true,title:'Apollux',statusBarStyle:'black'} };
 export const viewport: Viewport = {themeColor:'#000000',colorScheme:'dark',width:'device-width',initialScale:1};
 export default function Layout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="pt-BR"><body><PwaRegistration/><MusicProvider><NotificationsProvider><PushProvider>{children}</PushProvider></NotificationsProvider></MusicProvider></body></html>;
+  return <html lang="pt-BR" className={`${jakarta.variable} ${space.variable}`}><body><PwaRegistration/><MusicProvider><NotificationsProvider><PushProvider>{children}</PushProvider></NotificationsProvider></MusicProvider></body></html>;
 }
