@@ -2,7 +2,8 @@
 import {useEffect, useRef, useState} from 'react';
 import {createPlaybackMonitor, type SpotifyPlayback} from '../lib/music-queue';
 type PlaybackEvent = {data: SpotifyPlayback};
-type Controller = {addListener(name: string, callback: (event: PlaybackEvent) => void): void; play(): void; seek(seconds: number): void; loadUri(uri: string): void; destroy(): void};
+type Controller = {addListener(name: string, callback: (event: PlaybackEvent) => void): void; play(): void; pause(): void; seek(seconds: number): void; loadUri(uri: string): void; destroy(): void};
+type PlaybackControl = (pause: boolean) => void;
 type IframeAPI = {createController(element: HTMLElement, options: {url: string; width: string; height: number}, callback: (controller: Controller) => void): void};
 declare global {interface Window {onSpotifyIframeApiReady?: (api: IframeAPI) => void}}
 let api: IframeAPI | null = null, apiPromise: Promise<IframeAPI> | null = null;
@@ -18,18 +19,25 @@ function loadAPI(): Promise<IframeAPI> {
   });
   return apiPromise;
 }
-export default function SpotifyPlayer({trackId, onPlaying, onProgress, onEnded, playRequest = 0}: {trackId: string; onPlaying: (value: boolean) => void; onProgress?: (position: number) => void; onEnded?: () => void; playRequest?: number}) {
+export default function SpotifyPlayer({trackId, onPlaying, onProgress, onEnded, playRequest = 0, registerPlaybackControl}: {trackId: string; onPlaying: (value: boolean) => void; onProgress?: (position: number) => void; onEnded?: () => void; playRequest?: number; registerPlaybackControl?: (control: PlaybackControl | null) => void}) {
   const latest = useRef({trackId, onPlaying, onProgress, onEnded, playRequest}); latest.current = {trackId, onPlaying, onProgress, onEnded, playRequest};
   const container = useRef<HTMLDivElement>(null), controller = useRef<Controller | null>(null), loaded = useRef(''), consumed = useRef(0), ready = useRef(false), ended = useRef(false), monitor = useRef(createPlaybackMonitor(trackId));
   const [fallback, setFallback] = useState(false), [loading, setLoading] = useState(true);
+  function play(current: Controller) {
+    if (ended.current) {
+      current.seek(0);
+      monitor.current = createPlaybackMonitor(loaded.current);
+      ended.current = false;
+    }
+    current.play();
+  }
   function sync() {
     const current = controller.current, next = latest.current; if (!current || !ready.current) return;
     try {
       if (loaded.current !== next.trackId) {loaded.current = next.trackId; monitor.current = createPlaybackMonitor(next.trackId); ended.current = false; current.loadUri('spotify:track:' + next.trackId); next.onPlaying(false);}
       if (next.playRequest > consumed.current) {
         consumed.current = next.playRequest;
-        if (ended.current) {current.seek(0); monitor.current = createPlaybackMonitor(next.trackId); ended.current = false;}
-        current.play();
+        play(current);
       }
     } catch { /* The official player remains available for a manual tap. */ }
   }
@@ -45,7 +53,19 @@ export default function SpotifyPlayer({trackId, onPlaying, onProgress, onEnded, 
       value.createController(target, {url: `https://open.spotify.com/track/${loaded.current}?utm_source=generator&theme=0`, width: '100%', height: 152}, result => {
         if (disposed || failed) {result.destroy(); return;}
         created = result; controller.current = result;
-        result.addListener('ready', () => {clearTimeout(readyTimeout); if (!disposed && !failed) {ready.current = true; setLoading(false); sync();}});
+        result.addListener('ready', () => {
+          clearTimeout(readyTimeout);
+          if (disposed || failed) return;
+          ready.current = true;
+          setLoading(false);
+          sync();
+          registerPlaybackControl?.(pause => {
+            try {
+              if (pause) result.pause();
+              else play(result);
+            } catch { /* The official player remains available for a manual tap. */ }
+          });
+        });
         result.addListener('playback_update', event => {
           if (disposed || failed || !ready.current) return;
           const playback = monitor.current.update(event.data); if (playback.ignore) return;
@@ -54,7 +74,7 @@ export default function SpotifyPlayer({trackId, onPlaying, onProgress, onEnded, 
         });
       });
     }).catch(() => {if (!disposed) {setFallback(true); setLoading(false);}});
-    return () => {disposed = true; ready.current = false; controller.current = null; clearTimeout(readyTimeout); created?.destroy(); target.remove(); latest.current.onPlaying(false);};
-  }, []);
+    return () => {disposed = true; ready.current = false; controller.current = null; registerPlaybackControl?.(null); clearTimeout(readyTimeout); created?.destroy(); target.remove(); latest.current.onPlaying(false);};
+  }, [registerPlaybackControl]);
   return <div className="spotify-player">{loading && <span className="spotify-loading" role="status">Carregando player…</span>}<div ref={container} style={{display: fallback ? 'none' : undefined}}/>{fallback && <><iframe title="Player oficial do Spotify" src={`https://open.spotify.com/embed/track/${trackId}?utm_source=generator&theme=0`} width="100%" height="152" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"/><small>Player simples ativo. Use Próxima para avançar na fila.</small></>}</div>;
 }

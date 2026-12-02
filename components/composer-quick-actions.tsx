@@ -1,5 +1,5 @@
 'use client';
-import {useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {Disc3, Plus, Sparkles, X} from 'lucide-react';
 import {type Track} from '../lib/vibe';
 import {postCategories, type PostCategory} from '../lib/post-composer';
@@ -17,6 +17,11 @@ export default function ComposerQuickActions({draft, category, track, onTrack, o
   const [idea, setIdea] = useState<{text: string; local: boolean} | null>(null);
   const [loading, setLoading] = useState(false);
   const [chooseTrack, setChooseTrack] = useState(false);
+  const aiButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (window.location.hash === '#apollux-ai') aiButton.current?.focus();
+  }, []);
 
   async function suggest() {
     setIdea(null);
@@ -45,7 +50,7 @@ export default function ComposerQuickActions({draft, category, track, onTrack, o
     <button type="button" className="composer-chip" disabled={disabled} aria-expanded={chooseTrack} onClick={() => setChooseTrack(!chooseTrack)}>
       <Disc3 size={16}/> Música
     </button>
-    <button type="button" className="composer-chip composer-ai" disabled={disabled || loading} onClick={() => void suggest()}>
+    <button ref={aiButton} type="button" id="apollux-ai" className="composer-chip composer-ai" disabled={disabled || loading} onClick={() => void suggest()}>
       <Sparkles size={16}/> {loading ? 'Pensando…' : 'Apollux AI'}
     </button>
     {track && <div className="composer-extra-panel">

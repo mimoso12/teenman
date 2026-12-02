@@ -41,6 +41,18 @@
 .social-shell .social-sidebar nav a svg { width: 19px; height: 19px; }
 .social-shell .social-sidebar nav a:hover { background: #ffffff12; color: #fff; }
 .social-shell .social-sidebar nav a.active { background: #fff; color: #09090b; font-weight: 700; }
+.social-shell .social-sidebar nav a > .nav-icon { display: flex; position: relative; }
+.live-nav-badge {
+  position: absolute;
+  top: -2px;
+  right: -5px;
+  width: 8px;
+  height: 8px;
+  background: var(--apollux-lime);
+  border: 1px solid #0c0c0e;
+  border-radius: 50%;
+}
+.mobile-dock .live-nav-badge { top: 5px; right: 5px; }
 .social-shell .social-sidebar nav a:active,
 .mobile-dock :is(a, summary, button):active,
 .apollux-home :is(.vibe-tile, .composer-chip, .feed-topic-rail button):active { transform: scale(.96); }
@@ -108,6 +120,78 @@
 }
 .vibe-tile-vinyl, .vibe-tile-room { background: #141417; }
 .vibe-tile:hover { border-color: #ffffff45; }
+.vibe-tile-vinyl {
+  position: relative;
+  isolation: isolate;
+  flex-basis: min(90%, 290px);
+  overflow: hidden;
+  gap: 8px;
+  padding: 12px;
+  cursor: default;
+}
+.vibe-tile-vinyl[data-playing="true"] { border-color: #d4ff0055; }
+.vibe-vinyl-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(12px) brightness(.55);
+  transform: scale(1.15);
+  pointer-events: none;
+}
+.vibe-tile-vinyl::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(100deg, #000b, #0c0c0e94 50%, #09090bdf);
+  pointer-events: none;
+}
+.vibe-vinyl-open {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.vibe-tile-vinyl .vibe-tile-icon { position: relative; flex-basis: 48px; height: 48px; border-radius: 12px; }
+.vibe-tile-vinyl .vibe-tile-icon img { position: absolute; inset: 0; }
+.vibe-vinyl-play {
+  display: grid;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--apollux-lime);
+  color: #121702;
+  cursor: pointer;
+}
+.vibe-vinyl-play:hover { background: #e2ff5c; }
+.vibe-tile-vinyl :is(button:focus-visible) { outline: 2px solid #fff; outline-offset: 3px; }
+.vibe-tile-vinyl[data-playing="true"] small { color: var(--apollux-lime); }
+.vibe-vinyl-wave { display: inline-flex; align-items: center; gap: 2px; height: 12px; }
+.vibe-vinyl-wave b { width: 2px; height: 10px; border-radius: 4px; background: currentColor; animation: vibe-wave .7s ease-in-out infinite alternate; }
+.vibe-vinyl-wave b:nth-child(2) { animation-delay: -.45s; }
+.vibe-vinyl-wave b:nth-child(3) { animation-delay: -.2s; }
+@keyframes vibe-wave { from { transform: scaleY(.3); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .vibe-vinyl-wave b { animation: none; }
+  .vibe-vinyl-wave b:nth-child(2) { transform: scaleY(.5); }
+}
+#apollux-ai { scroll-margin-top: 24px; }
+#apollux-ai:target { outline: 1px solid var(--apollux-lime); outline-offset: 2px; }
 .vibe-tile-icon {
   flex: 0 0 46px;
   height: 46px;
@@ -232,6 +316,13 @@
   .social-shell > .social-sidebar { padding-inline: 8px; }
   .social-shell .social-sidebar nav a { padding-inline: 0; }
   .social-sidebar > .social-logo { margin-inline: 0; }
+}
+@media (max-height: 530px) and (min-width: 761px) {
+  .social-shell > .social-sidebar { padding-block: 10px; }
+  .social-sidebar > .social-logo { flex-shrink: 0; width: 38px; height: 38px; margin-bottom: 6px; }
+  .social-shell .social-sidebar nav { overflow-y: auto; }
+  .social-shell .social-sidebar > .sidebar-post { flex-shrink: 0; height: 38px; margin-top: 8px; }
+  .social-shell .social-account { padding-block: 6px; gap: 6px; }
 }
 @media (max-width: 880px) {
   .social-shell { grid-template-columns: 72px minmax(0, 1fr); }
