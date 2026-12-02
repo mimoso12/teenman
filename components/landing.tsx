@@ -67,6 +67,14 @@ export default function Landing() {
         ? await supabase.auth.signUp({ email: signupEmail.trim(), password: signupPassword, options: { data: { display_name: name.trim() }, emailRedirectTo: `${window.location.origin}/auth/callback` } })
         : await supabase.auth.signInWithPassword({ email: email.trim(), password });
       if (error) { notify(authMessage(error.code)); return; }
+      if (signup && data.session) {
+        void fetch('/api/emails/welcome', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({email: signupEmail.trim(), name: name.trim()}),
+          keepalive: true,
+        }).catch(() => {});
+      }
       setPassword(''); setSignupPassword('');
       if (data.session) { router.replace('/feed'); }
       else notify('Confira seu e-mail para confirmar o cadastro. Depois, entre com sua senha.');
