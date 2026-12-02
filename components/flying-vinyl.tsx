@@ -4,7 +4,10 @@ import { createPortal } from 'react-dom';
 import { Grip, X } from 'lucide-react';
 type Point = { x: number; y: number };
 const size = 72;
-function clampPoint(point: Point): Point { return { x: Math.max(8, Math.min(window.innerWidth - size - 8, point.x)), y: Math.max(8, Math.min(window.innerHeight - size - 8, point.y)) }; }
+function clampPoint(point: Point): Point {
+  const dockClearance = window.innerWidth <= 760 ? 112 : 8;
+  return { x: Math.max(8, Math.min(window.innerWidth - size - 8, point.x)), y: Math.max(8, Math.min(window.innerHeight - size - dockClearance, point.y)) };
+}
 export default function FlyingVinyl({ children, playing, cover, trackName, openSignal=0 }: { children: ReactNode; playing: boolean; cover: string | null; trackName: string; openSignal?:number }) {
   const [point, setPoint] = useState<Point | null>(null);
   const [viewport, setViewport] = useState({ width: 0, height: 0 });

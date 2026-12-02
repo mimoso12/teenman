@@ -22,6 +22,7 @@ type MusicContextValue = {
   pinTrack:()=>void; status:'idle'|'saving'|'saved'|'error'; message:string;
   vibe:VibeResult|null; analyzing:boolean; effects:boolean; toggleEffects:()=>void; openSignal:number;
   refreshOwner:()=>Promise<void>;
+  openPlayer:()=>void;
 };
 const MusicContext=createContext<MusicContextValue|null>(null);
 export function useMusic(){const context=useContext(MusicContext);if(!context)throw new Error('MusicProvider ausente');return context;}
@@ -100,7 +101,7 @@ export default function MusicProvider({children}:{children:ReactNode}){
   function pinTrack(){if(!track)return;setAutoPin(true);if(user&&analysis.vibe)lastSaved.current=JSON.stringify([user.id,track.id,analysis.vibe]);persist(track,analysis.vibe);}
   function toggleEffects(){setEffects(previous=>{const next=!previous;try{localStorage.setItem('teenman-auto-effects-v2',next?'on':'off');}catch{}return next;});}
   const visible=ready&&(Boolean(user)||(pathname!=='/'&&Boolean(track)));
-  return <MusicContext.Provider value={{taste:taste.history,recordTaste:taste.record,user,ready,ownerProfile,track,playing,setPlaying,selectTrack,playTrack,playRequest,queue:upNext,addToQueue,playNext,removeFromQueue,clearQueue,offerTrack,pinTrack,status,message,vibe:analysis.vibe,analyzing:analysis.loading,effects,toggleEffects,openSignal,refreshOwner}}>
+  return <MusicContext.Provider value={{taste:taste.history,recordTaste:taste.record,user,ready,ownerProfile,track,playing,setPlaying,selectTrack,playTrack,playRequest,queue:upNext,addToQueue,playNext,removeFromQueue,clearQueue,offerTrack,pinTrack,status,message,vibe:analysis.vibe,analyzing:analysis.loading,effects,toggleEffects,openSignal,refreshOwner,openPlayer:()=>setOpenSignal(value=>value+1)}}>
     {children}
     {visible&&<VibeWidget/>}
     <GlobalVibePalette active={visible&&Boolean(track)&&effects} vibe={analysis.vibe}/>

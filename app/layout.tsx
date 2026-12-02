@@ -23,6 +23,7 @@ import '@livekit/components-styles';
 import './live-stage.css';
 import './music-queue.css';
 import './moderation.css';
+import './feed-redesign.css';
 const title = 'Apollux — seu espaço, sua galera';
 const description = 'Cultura pop, música viva com IA, games, cinema e debates';
 export const metadata: Metadata = { metadataBase: new URL('https://apollux.com.br'), title, description, openGraph: {title, description, siteName: 'Apollux', locale: 'pt_BR', type: 'website'}, applicationName:'Apollux', manifest:'/manifest.json', icons:{icon:[{url:'/favicon.ico'},{url:'/icon-192.png',sizes:'192x192',type:'image/png'},{url:'/icon-512.png',sizes:'512x512',type:'image/png'}],apple:[{url:'/apple-touch-icon.png',sizes:'180x180',type:'image/png'}]}, appleWebApp:{capable:true,title:'Apollux',statusBarStyle:'black'} };

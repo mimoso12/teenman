@@ -2,6 +2,7 @@ import {displayMemberName} from './brand';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import {profileImage} from './profile';
 import {splitPost,type Media} from './post-media';
+import {validTrackId} from './vibe';
 import {assertNotBanned} from './moderation';
 export const postCategories=[{id:'general',label:'Geral'},{id:'cinema',label:'🎬 Cinema & Séries'},{id:'music',label:'🎵 Música'},{id:'games',label:'🎮 Games'},{id:'books',label:'📚 Livros'},{id:'sports',label:'⚽ Esportes'},{id:'civic',label:'🏛️ Debate Cívico'}] as const;
 export type PostCategory=typeof postCategories[number]['id'];
@@ -28,8 +29,10 @@ export async function validatePostFile(file:Pick<File,'type'|'size'|'slice'>){
  if(!signature)throw new Error('O conteúdo do arquivo não corresponde ao formato informado. Escolha outro arquivo.');return type;
 }
 export type PostAttempt={id:string;uploaded?:{file:File;path:string;url:string;kind:'image'|'video'}};
-export async function publishComposedPost(client:SupabaseClient,input:{text:string;category:PostCategory;file:File|null;attempt:PostAttempt}){
- const text=input.text.trim();if(characterCount(input.text)>500||(!text&&!input.file))throw new Error('Escreva até 500 caracteres ou anexe uma mídia.');
+export async function publishComposedPost(client:SupabaseClient,input:{text:string;category:PostCategory;file:File|null;attempt:PostAttempt;trackId?:string}){
+ const text=input.text.trim();
+ const spotifyUrl=validTrackId(input.trackId)?`https://open.spotify.com/track/${input.trackId}`:'';
+ if(characterCount(input.text)>500||(!text&&!input.file&&!spotifyUrl))throw new Error('Escreva até 500 caracteres ou anexe uma mídia.');
  if(!postCategories.some(c=>c.id===input.category))throw new Error('Categoria inválida.');
  const auth=await client.auth.getUser(),user=auth.data.user;if(!user)throw new Error('Entre novamente para publicar.');
  await assertNotBanned(client,user.id);
@@ -41,7 +44,7 @@ export async function publishComposedPost(client:SupabaseClient,input:{text:stri
   if(upload.error)throw new Error('Não foi possível enviar a mídia. Confira a configuração do bucket post-media e tente novamente; seu rascunho foi mantido.');
   const {data}=client.storage.from('post-media').getPublicUrl(path);media={file:input.file,path,url:data.publicUrl,kind:type.kind};input.attempt.uploaded=media;
  }
- const payload={id:input.attempt.id,author_id:user.id,author_name:String(user.user_metadata?.display_name||'Membro Apollux'),content:text,category:input.category,media_url:media?.url||null,media_type:media?.kind||null};
+ const payload={id:input.attempt.id,author_id:user.id,author_name:String(user.user_metadata?.display_name||'Membro Apollux'),content:[text,spotifyUrl].filter(Boolean).join('\n'),category:input.category,media_url:media?.url||null,media_type:media?.kind||null};
  const result=await client.from('posts').insert(payload).select('*').single();if(!result.error&&result.data)return result.data as FeedPost;
  // A network timeout may follow a successful insert. Verify the UUID before retrying.
  const confirmed=await client.from('posts').select('*').eq('id',input.attempt.id).eq('author_id',user.id).maybeSingle();if(confirmed.data)return confirmed.data as FeedPost;

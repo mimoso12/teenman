@@ -42,3 +42,15 @@ test('publicação vazia ou longa é bloqueada antes de qualquer upload',async()
 test('conta banida não publica nem envia mídia ao Storage',async()=>{
  const {client,calls}=fakeClient(true);await assert.rejects(()=>publishComposedPost(client,{text:'Teste',category:'general',file:png(),attempt:{id:'post-id'}}),/impedida/);assert.deepEqual(calls,{uploads:0,inserts:0});
 });
+
+test('faixa do Disco Voador pode ser publicada sozinha ou junto de uma foto', async () => {
+ const trackId = 'a'.repeat(22);
+ const trackUrl = 'https://open.spotify.com/track/' + trackId;
+ const {client, calls} = fakeClient();
+ const post = await publishComposedPost(client, {text: '', category: 'music', file: null, trackId, attempt: {id: 'song'}});
+ assert.equal(post.content, trackUrl);
+ assert.equal(calls.uploads, 0);
+ const withPhoto = await publishComposedPost(fakeClient().client, {text: 'Minha trilha', category: 'music', file: png(), trackId, attempt: {id: 'photo'}});
+ assert.equal(withPhoto.content, 'Minha trilha\n' + trackUrl);
+ assert.equal(withPhoto.media_type, 'image');
+});
