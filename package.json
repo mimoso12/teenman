@@ -19,6 +19,7 @@
     "livekit-client": "^2.25.0",
     "livekit-server-sdk": "^2.20.1",
     "lucide-react": "^1.78.0",
+    "motion": "^14.14.0",
     "next": "latest",
     "react": "latest",
     "react-dom": "latest",
