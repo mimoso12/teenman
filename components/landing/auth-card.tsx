@@ -19,17 +19,33 @@ export default function AuthCard() {
 
   useEffect(() => {
     if (!supabase) { setChecking(false); return; }
-    // O link de "Esqueci minha senha" volta para a home (?code=… ou #type=recovery, ou ?error_code=… se expirou).
-    // O cliente troca o código pela sessão de recuperação; aqui só encaminhamos para a tela de nova senha.
+    // Links de e-mail do Supabase voltam para a home: ?code=… (PKCE), #access_token=… (implícito) ou ?error_code=… (expirado).
+    // O cliente troca o código sozinho e avisa o tipo pelo evento: PASSWORD_RECOVERY vai para /redefinir-senha, SIGNED_IN para o feed.
     const query = new URLSearchParams(window.location.search), hash = new URLSearchParams(window.location.hash.slice(1));
-    if (query.get('error_code') || hash.get('error_code')) { router.replace('/redefinir-senha?link=invalido'); return; }
-    if (query.get('code') || hash.get('type') === 'recovery') { router.replace('/redefinir-senha'); return; }
-    let alive = true;
+    const callback = Boolean(query.get('code') || hash.get('access_token'));
+    const linkFailed = Boolean(query.get('error_code') || hash.get('error_code'));
+    if (linkFailed) {
+      setMessage('Esse link expirou ou já foi usado. Para redefinir a senha, peça um novo em "Esqueci minha senha"; se era a confirmação do cadastro, tente entrar com sua senha.');
+      window.history.replaceState(window.history.state, '', window.location.pathname);
+    }
+    let alive = true, routed = false;
+    const go = (path: string) => { if (routed) return; routed = true; router.replace(path); };
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') go('/redefinir-senha');
+      // Durante a troca do código, a sessão inicial ainda não diz se é recuperação: espera o evento definitivo.
+      else if (session && (!callback || event === 'SIGNED_IN')) go('/feed');
+    });
     // Preserva sessões criadas pelo cliente antigo baseado em localStorage.
     async function restore() {
       try {
         const { data } = await supabase!.auth.getSession();
-        if (data.session) { router.replace('/feed'); return; }
+        if (callback) {
+          if (!data.session) { if (alive) setMessage('Esse link expirou, já foi usado ou foi aberto em outro navegador. Peça um novo e abra o e-mail neste navegador.'); return; }
+          // O evento chega logo após a troca; se a assinatura perdeu o evento, segue para o feed.
+          setTimeout(() => { if (alive) go('/feed'); }, 2500);
+          return;
+        }
+        if (data.session) { go('/feed'); return; }
         const project = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).hostname.split('.')[0];
         const key = `sb-${project}-auth-token`;
         const legacy = localStorage.getItem(key);
@@ -37,18 +53,14 @@ export default function AuthCard() {
           const tokens = JSON.parse(legacy);
           if (tokens.access_token && tokens.refresh_token) {
             const { error } = await supabase!.auth.setSession(tokens);
-            if (!error) { localStorage.removeItem(key); router.replace('/feed'); return; }
+            if (!error) { localStorage.removeItem(key); go('/feed'); return; }
           }
         }
       } catch { /* Armazenamento legado indisponível não pode impedir o login. */ }
       finally { if (alive) setChecking(false); }
     }
     void restore();
-    const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'PASSWORD_RECOVERY') router.replace('/redefinir-senha');
-      else if (session) router.replace('/feed');
-    });
-    if (new URLSearchParams(window.location.search).get('auth_error')) setMessage('O link de confirmação expirou ou não é válido. Tente entrar ou solicite um novo cadastro.');
+    if (query.get('auth_error')) setMessage('Não deu para concluir a confirmação neste navegador. Se você abriu o link em outro aparelho, seu e-mail provavelmente já foi confirmado: entre com sua senha.');
     return () => { alive = false; data.subscription.unsubscribe(); };
   }, [router]);
 
@@ -58,7 +70,7 @@ export default function AuthCard() {
     setBusy(true); setMessage('');
     try {
       const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-      if (error) { setMessage(authMessage(error.code)); return; }
+      if (error) { setMessage(error.name === 'AuthRetryableFetchError' || error.status === 0 ? 'Sem conexão com o servidor de contas. Confira sua internet e tente novamente.' : authMessage(error.code)); return; }
       setPassword('');
       if (data.session) router.replace('/feed');
     } catch { setMessage('Sem conexão no momento. Tente novamente.'); }

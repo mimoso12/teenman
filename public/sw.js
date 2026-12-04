@@ -1,5 +1,5 @@
 /* Public installation assets only. Never cache pages, credentials, APIs or media. */
-const CACHE = 'apollux-pwa-v1';
+const CACHE = 'apollux-pwa-v2';
 const ASSETS = ['/offline.html', '/manifest.json', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -7,10 +7,17 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => (key.startsWith('teenman-pwa-') || key.startsWith('apollux-pwa-')) && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });
+/* Fluxos de autenticação nunca passam pelo SW: rotas de auth, redefinição de senha e retornos de e-mail com ?code / ?error_code. */
+const AUTH_PATHS = ['/auth/', '/redefinir-senha'];
+const AUTH_PARAMS = ['code', 'token_hash', 'error', 'error_code', 'auth_error'];
+function isAuthTraffic(url) {
+  return AUTH_PATHS.some(path => url.pathname === path.replace(/\/$/, '') || url.pathname.startsWith(path)) || AUTH_PARAMS.some(param => url.searchParams.has(param));
+}
 self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/')) return;
+  // Supabase e qualquer outra origem seguem direto para a rede, sem respondWith.
+  if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/') || isAuthTraffic(url)) return;
   if (request.mode === 'navigate') {
     event.respondWith(fetch(request).catch(async () => (await caches.open(CACHE)).match('/offline.html').then(response => response || new Response('Sem conexão. Conecte-se à internet e tente novamente.', {status: 503, headers: {'Content-Type': 'text/plain; charset=utf-8'}}))));
     return;

@@ -63,7 +63,7 @@ export async function saveProfileMedia(client: SupabaseClient, userId: string, i
 /** Aplica um perfil pendente quando o mesmo e-mail entra pela primeira vez. */
 export async function applyPendingProfile(client: SupabaseClient, user: User) {
   const pending = readPending();
-  if (!pending || !user.email || pending.email.toLowerCase() !== user.email.toLowerCase()) return;
+  if (!pending || !user.email || pending.email.toLowerCase() !== user.email.toLowerCase()) return applyMetadataUsername(client, user);
   const result = await saveProfileMedia(client, user.id, {
     displayName: pending.displayName,
     username: pending.username,
@@ -71,4 +71,17 @@ export async function applyPendingProfile(client: SupabaseClient, user: User) {
     banner: pending.banner ? await dataUrlToBlob(pending.banner) : null,
   });
   if (result.ok) { try { localStorage.removeItem(KEY); } catch { /* nada */ } }
+}
+
+/** Confirmou o cadastro em outro aparelho: o @username escolhido continua nos metadados da conta. */
+async function applyMetadataUsername(client: SupabaseClient, user: User) {
+  const username = cleanUsername(String(user.user_metadata?.username || ''));
+  if (!usernamePattern.test(username)) return;
+  try {
+    const {data, error} = await client.from('profiles').select('username').eq('id', user.id).maybeSingle();
+    if (error || data?.username) return;
+    const name = String(user.user_metadata?.full_name || user.user_metadata?.display_name || '').trim().slice(0, 100);
+    // Conflito de username (23505) ou perfil ausente apenas deixam o ajuste para Editar perfil.
+    await client.from('profiles').upsert({id: user.id, username, ...(!data && name ? {display_name: name} : {})}, {onConflict: 'id'});
+  } catch { /* Sincronização opcional. */ }
 }

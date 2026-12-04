@@ -8,7 +8,7 @@ import {isAllowedProfileImage} from '../../lib/profile';
 import {blobToDataUrl,cleanUsername,saveProfileMedia,savePendingProfile,usernamePattern,usernameTaken} from '../../lib/pending-profile';
 import CropFrame,{initialCrop,renderCrop,type Crop} from './crop-frame';
 import {spring} from './stagger';
-import {signupError} from './auth-messages';
+import {authMessage,signupError} from './auth-messages';
 
 type Picked = {file: File; src: string; crop: Crop} | null;
 class StepError extends Error {}
@@ -78,7 +78,7 @@ export default function SignupModal({open, onClose}: {open: boolean; onClose: ()
 
       let signup;
       try {
-        signup = await supabase.auth.signUp({email: address, password, options: {data: {display_name: displayName, username: handle}, emailRedirectTo: `${window.location.origin}/auth/callback`}});
+        signup = await supabase.auth.signUp({email: address, password, options: {data: {full_name: displayName, display_name: displayName, username: handle}, emailRedirectTo: `${window.location.origin}/auth/callback`}});
       } catch { throw new StepError('Sem conexão com o servidor de contas. Confira sua internet e tente novamente.'); }
       const {data, error} = signup;
       if (error) {
@@ -87,6 +87,8 @@ export default function SignupModal({open, onClose}: {open: boolean; onClose: ()
         else setMessage(text);
         return;
       }
+      // Com confirmação de e-mail ligada, o Supabase responde sem erro para um e-mail já cadastrado, mas sem identidades.
+      if (data.user && !data.session && data.user.identities?.length === 0) { go(1, authMessage('user_already_exists')); return; }
 
       if (data.session && data.user) {
         void fetch('/api/emails/welcome', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({email: address, name: displayName}), keepalive: true}).catch(() => {});
