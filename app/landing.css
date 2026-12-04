@@ -1,0 +1,86 @@
+/* Tela de entrada Apollux — ver DESIGN.md */
+.ax-landing{--ax-lime:#d4ff00;--ax-surface:#0c0c0e;--ax-surface-2:#141417;--ax-edge:#ffffff1a;position:relative;z-index:2;display:flex;flex-direction:column;min-height:100svh;max-width:1280px;margin:0 auto;padding:24px clamp(18px,4vw,48px);background:#000;color:#fafafa}
+.ax-top{display:flex;align-items:center}
+.ax-brand{display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
+.ax-brand svg{width:28px;height:32px}
+.ax-brand svg path{stroke-width:3.6;stroke-linecap:round}
+.ax-brand span{font-family:var(--font-space),system-ui,sans-serif;font-size:22px;font-weight:700;letter-spacing:-.05em}
+.ax-stage{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(28px,5vw,72px);align-items:center;padding:clamp(28px,5vh,56px) 0}
+.ax-copy{display:flex;flex-direction:column;gap:20px;max-width:540px}
+.ax-copy h1{margin:0;font-size:clamp(40px,5.4vw,72px);line-height:.98;letter-spacing:-.055em;text-wrap:balance}
+.ax-sub{margin:0;max-width:46ch;color:#b4b2bc;font-size:clamp(15px,1.3vw,17px);line-height:1.6}
+
+/* Cartão de acesso */
+.auth-card{margin-top:6px;padding:20px;border:1px solid var(--ax-edge);border-radius:28px;background:var(--ax-surface)}
+.auth-switch{display:flex;gap:4px;padding:4px;margin-bottom:16px;border-radius:999px;background:#000;border:1px solid var(--ax-edge)}
+.auth-switch button{position:relative;flex:1;min-height:42px;border:0;border-radius:999px;background:transparent;color:#a3a3ad;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.auth-switch button>span:not(.auth-pill){position:relative;z-index:1}
+.auth-switch button[aria-selected="true"]{color:#0a0d00}
+.auth-pill{position:absolute;inset:0;border-radius:999px;background:#fafafa}
+.auth-switch button:focus-visible,.auth-submit:focus-visible,.auth-card input:focus-visible,.auth-legal a:focus-visible,.ax-brand:focus-visible,.ax-footer a:focus-visible{outline:2px solid var(--ax-lime);outline-offset:2px}
+.auth-panel form{display:flex;flex-direction:column;gap:6px}
+.auth-panel label{margin-top:6px;color:#c9c7d0;font-size:12px;font-weight:600}
+.auth-card input{width:100%;min-height:48px;padding:0 18px;border:1px solid var(--ax-edge);border-radius:999px;background:var(--ax-surface-2);color:#fff;font:inherit;font-size:15px;outline:none;transition:border-color .2s}
+.auth-card input::placeholder{color:#6f6d78}
+.auth-card input:hover{border-color:#ffffff33}
+.auth-card input:focus{border-color:#d4ff0099}
+.auth-card input:-webkit-autofill,.auth-card input:-webkit-autofill:hover,.auth-card input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 1000px #141417 inset;box-shadow:0 0 0 1000px #141417 inset;-webkit-text-fill-color:#fff;caret-color:#fff;transition:background-color 9999s ease-out 0s}
+.auth-submit{margin-top:12px;min-height:50px;border:0;border-radius:999px;background:var(--ax-lime);color:#0a0d00;font:inherit;font-size:15px;font-weight:800;cursor:pointer;transition:background-color .2s}
+.auth-submit:hover:not(:disabled){background:#e2ff5c}
+.auth-submit:disabled{opacity:.55;cursor:default}
+.auth-card .form-message{margin:8px 0 0;color:#e8e6ee;font-size:13px;line-height:1.45}
+.auth-legal{margin:14px 4px 0;color:#86848f;font-size:12px;line-height:1.5}
+.auth-legal a{color:#d6d4de;text-decoration:underline;text-underline-offset:2px}
+
+/* Bento */
+.bento-grid{display:grid;grid-template-columns:1.05fr 1fr;grid-template-rows:auto auto;gap:14px}
+.bento{position:relative;display:flex;flex-direction:column;gap:16px;min-width:0;padding:20px;border:1px solid var(--ax-edge);border-radius:28px;background:var(--ax-surface);overflow:hidden}
+.bento header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bento footer{display:grid;gap:4px;margin-top:auto}
+.bento footer strong{font-family:var(--font-space),system-ui,sans-serif;font-size:17px;letter-spacing:-.03em}
+.bento footer span{color:#9d9ba6;font-size:13px;line-height:1.45}
+.bento-chip{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:var(--ax-surface-2);border:1px solid var(--ax-edge);color:#e4e2ea;font-size:12px;font-weight:700}
+
+.bento-disco{grid-row:span 2;min-height:440px}
+.bento-disc-stage{position:relative;display:grid;place-items:center;flex:1;min-height:220px}
+.bento-vinyl{position:relative;width:min(230px,70%);aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#060606 0 2px,#17171a 3px 4px);border:2px solid #000;box-shadow:0 0 0 1px #ffffff12,0 24px 60px #000}
+.bento-vinyl-label{position:absolute;inset:33%;border-radius:50%;background:var(--ax-lime);display:grid;place-items:center}
+.bento-vinyl-label::after{content:'';position:absolute;inset:18%;border-radius:50%;border:1px solid #0a0d0033}
+.bento-vinyl-label i{width:10px;height:10px;border-radius:50%;background:#000}
+.bento-tonearm{position:absolute;top:8%;right:14%;width:6px;height:44%;border-radius:6px;background:linear-gradient(#3a3a40,#9a99a3);transform:rotate(24deg);transform-origin:top center}
+.bento-tonearm::before{content:'';position:absolute;top:-8px;left:-7px;width:20px;height:20px;border-radius:50%;background:#2a2a30;border:2px solid #4a4a52}
+.bento-eq{display:flex;align-items:flex-end;gap:5px;height:44px}
+.bento-eq b{flex:1;height:100%;border-radius:999px;background:var(--ax-lime)}
+.bento-eq b:nth-child(even){background:#f5f5f0}
+
+.bento-rooms{min-height:210px}
+.bento-live{white-space:nowrap;position:relative;display:inline-flex;align-items:center;gap:8px;padding:6px 11px 6px 22px;border-radius:999px;background:#d4ff0014;border:1px solid #d4ff0055;color:var(--ax-lime);font-size:12px;font-weight:800}
+.bento-live i{position:absolute;left:10px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--ax-lime)}
+.bento-avatars{display:flex;align-items:center;padding:6px 2px}
+.bento-avatars span{display:grid;place-items:center;width:52px;height:52px;margin-left:-10px;border-radius:50%;border:3px solid var(--ax-surface);font-family:var(--font-space),system-ui,sans-serif;font-size:19px;font-weight:700}
+.bento-avatars span:first-child{margin-left:0}
+
+.bento-culture{min-height:250px;perspective:900px}
+.bento-stack{position:relative;display:grid;place-items:center;flex:1;min-height:120px;transform-style:preserve-3d}
+.bento-cover{grid-area:1/1;display:flex;flex-direction:column;justify-content:space-between;width:84px;height:112px;padding:10px;border-radius:20px;border:1px solid #ffffff1f;box-shadow:0 14px 30px #000c;cursor:default}
+.bento-cover span{font-family:var(--font-space),system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:-.03em}
+.cover-cinema{background:var(--ax-lime);color:#0a0d00}
+.cover-music{background:#f5f5f0;color:#0c0c0e}
+.cover-books{background:#1d1d22;color:#fafafa}
+
+.ax-footer{display:flex;justify-content:space-between;gap:12px;padding-top:12px;color:#7a7884;font-size:12px}
+.ax-footer nav{display:flex;gap:16px}
+.ax-footer a{color:#a3a1ab;text-decoration:none}
+.ax-footer a:hover{color:#fff}
+
+@media(max-width:1180px){
+  .ax-stage{grid-template-columns:1fr;align-items:start}
+  .ax-copy{max-width:600px}
+}
+@media(max-width:600px){
+  .ax-landing{padding:18px 16px}
+  .ax-copy h1{font-size:clamp(36px,11vw,48px)}
+  .bento-grid{grid-template-columns:1fr}
+  .bento-disco{grid-row:auto;min-height:380px}
+  .auth-card{padding:16px}
+}
