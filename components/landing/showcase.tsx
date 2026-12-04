@@ -3,6 +3,7 @@ import type {PointerEvent} from 'react';
 import {MotionConfig,motion,useMotionValue,useReducedMotion,useSpring,useTransform,type Variants} from 'motion/react';
 import {BookOpen,Clapperboard,Music2,Radio} from 'lucide-react';
 import {spring} from './stagger';
+import type {CultureArt} from '../../lib/landing-art';
 
 const grid: Variants = {hidden: {}, show: {transition: {staggerChildren: .12, delayChildren: .25}}};
 const tile: Variants = {hidden: {opacity: 0, y: 28, scale: .97}, show: {opacity: 1, y: 0, scale: 1, transition: spring}};
@@ -40,13 +41,8 @@ function DiscoModule() {
   </motion.article>;
 }
 
-const people = [
-  {initial: 'L', tone: '#d4ff00', ink: '#0a0d00'},
-  {initial: 'M', tone: '#f5f5f0', ink: '#0c0c0e'},
-  {initial: 'R', tone: '#ff6b3d', ink: '#140600'},
-  {initial: 'J', tone: '#2a2a30', ink: '#fafafa'},
-  {initial: 'B', tone: '#3ddc97', ink: '#02140b'},
-];
+// Retratos de banco de imagem (Wikimedia Commons, CC0 e CC BY-SA). Créditos no rodapé da página.
+const people = [1, 2, 3, 4, 5].map(n => `/landing/avatar-${n}.webp`);
 function RoomsModule() {
   const calm = useReducedMotion();
   return <motion.article className="bento bento-rooms" variants={tile} whileHover={{y: -3}} transition={spring}>
@@ -55,35 +51,37 @@ function RoomsModule() {
       <span className="bento-live"><motion.i animate={calm ? undefined : {scale: [1, 1.9, 1], opacity: [1, 0, 1]}} transition={{repeat: Infinity, duration: 1.6, ease: 'easeOut'}}/><i/>No ar agora</span>
     </header>
     <div className="bento-avatars" aria-hidden="true">
-      {people.map((person, index) => <motion.span key={person.initial} style={{background: person.tone, color: person.ink}} animate={calm ? undefined : {y: [0, -7, 0]}} transition={{repeat: Infinity, duration: 2.6 + index * .35, ease: 'easeInOut', delay: index * .2}}>{person.initial}</motion.span>)}
+      {people.map((src, index) => <motion.span key={src} animate={calm ? undefined : {y: [0, -7, 0]}} transition={{repeat: Infinity, duration: 2.6 + index * .35, ease: 'easeInOut', delay: index * .2}}><img src={src} alt="" width={52} height={52} loading="lazy" decoding="async"/></motion.span>)}
+      <span className="bento-avatars-more">+28</span>
     </div>
     <footer><strong>Estreias da semana</strong><span>Voz e vídeo com a galera, direto do palco.</span></footer>
   </motion.article>;
 }
 
 const covers = [
-  {label: 'Cinema', icon: Clapperboard, className: 'cover-cinema'},
-  {label: 'Música', icon: Music2, className: 'cover-music'},
-  {label: 'Livros', icon: BookOpen, className: 'cover-books'},
-];
-function CultureModule() {
+  {key: 'cinema', label: 'Cinema', icon: Clapperboard, className: 'cover-cinema'},
+  {key: 'music', label: 'Música', icon: Music2, className: 'cover-music'},
+  {key: 'books', label: 'Livros', icon: BookOpen, className: 'cover-books'},
+] as const;
+function CultureModule({art}: {art: CultureArt}) {
   const {sx, sy, move, leave} = usePointer();
   const rotateY = useTransform(sx, v => v * 14), rotateX = useTransform(sy, v => v * -12);
   return <motion.article className="bento bento-culture" variants={tile} onPointerMove={move} onPointerLeave={leave}>
     <header><span className="bento-chip"><Clapperboard size={14}/> Cultura pop</span></header>
     <motion.div className="bento-stack" style={{rotateX, rotateY}}>
-      {covers.map(({label, icon: Icon, className}, index) => <motion.div key={label} className={`bento-cover ${className}`} style={{zIndex: index + 1}} initial={false} animate={{rotate: (index - 1) * 8, x: (index - 1) * 70, y: index === 1 ? -6 : 4}} whileHover={{y: -14, rotate: 0, scale: 1.04, zIndex: 9}} transition={spring}>
-        <Icon size={20}/><span>{label}</span>
-      </motion.div>)}
+      {covers.map(({key, label, icon: Icon, className}, index) => {const cover = art[key];
+        return <motion.div key={label} className={`bento-cover ${className}${cover ? ' has-art' : ''}`} style={{zIndex: index + 1}} initial={false} animate={{rotate: (index - 1) * 8, x: (index - 1) * 64, y: index === 1 ? -6 : 4}} whileHover={{y: -14, rotate: 0, scale: 1.04, zIndex: 9}} transition={spring}>
+        {cover ? <img src={cover.src} alt={`${label}: ${cover.title}`} loading="lazy" decoding="async" referrerPolicy="no-referrer"/> : <Icon size={20}/>}<span>{label}</span>
+      </motion.div>;})}
     </motion.div>
     <footer><strong>Filmes, discos e livros no mesmo papo</strong><span>Catálogos de verdade para comentar, salvar e indicar.</span></footer>
   </motion.article>;
 }
 
-export default function Showcase() {
+export default function Showcase({art}: {art: CultureArt}) {
   return <MotionConfig reducedMotion="user">
     <motion.div className="bento-grid" variants={grid} initial="hidden" animate="show" aria-label="O que rola no Apollux" role="group">
-      <DiscoModule/><RoomsModule/><CultureModule/>
+      <DiscoModule/><RoomsModule/><CultureModule art={art}/>
     </motion.div>
   </MotionConfig>;
 }

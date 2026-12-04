@@ -84,3 +84,25 @@
   .bento-disco{grid-row:auto;min-height:380px}
   .auth-card{padding:16px}
 }
+
+/* Ajustes finos: arte real, retratos e badge */
+.bento-rooms header{flex-wrap:wrap;row-gap:8px}
+.bento-rooms .bento-chip{flex-shrink:0}
+.bento-live{flex-shrink:0;white-space:nowrap;padding:5px 10px 5px 20px;font-size:11px}
+.bento-live i{left:9px}
+.bento-avatars span{overflow:hidden;background:#141417;border:0;box-shadow:0 0 0 2px var(--ax-surface)}
+.bento-avatars span+span{margin-left:-10px}
+.bento-avatars img{display:block;width:100%;height:100%;object-fit:cover}
+.bento-avatars .bento-avatars-more{display:grid;place-items:center;margin-left:-10px;width:52px;height:52px;border-radius:50%;background:var(--ax-surface-2);color:#d6d4de;font-family:inherit;font-size:13px;font-weight:700;box-shadow:0 0 0 2px var(--ax-surface)}
+.bento-cover.has-art{position:relative;overflow:hidden;padding:0;justify-content:flex-end;background:#141417}
+.bento-cover.has-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.bento-cover.has-art::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,#000000d9 0%,#00000055 38%,transparent 62%);pointer-events:none}
+.bento-cover.has-art span{position:relative;z-index:1;padding:0 10px 9px;color:#fff;font-size:13px}
+.bento-cover.cover-music.has-art{width:112px;height:112px;margin-top:-8px}
+.ax-footer{flex-wrap:wrap;align-items:baseline}
+.ax-credits{flex:1 1 100%;order:3;color:#5f5d68;font-size:11px;line-height:1.5}
+.ax-credits a{color:#86848f}
+.bento-stack{min-height:156px}
+.bento-cover.has-art{width:98px;height:144px;border-radius:18px}
+.bento-cover.cover-music.has-art{width:124px;height:124px;margin-top:0}
+.bento-cover.has-art span{font-size:13px;font-weight:700}
