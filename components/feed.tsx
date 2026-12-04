@@ -21,6 +21,7 @@ import {rankPostsForUser,followingTimeline,type FollowingRepost} from '../lib/fe
 import {loadPersonalizedFeed} from '../lib/feed-data';
 import Rooms, { type Room } from './rooms';
 import FeedVibes from './feed-vibes';
+import FeedTabs from './feed-tabs';
 import type {PostCategory} from '../lib/post-composer';
 import {spotifyTrackId} from '../lib/vibe';
 
@@ -178,10 +179,9 @@ export default function Feed({ initialUser }: { initialUser: User }) {
 
   return <>
     <main className={view==='home'?'social-main apollux-home':'social-main'} id="main-feed">
-      {view==='home'&&<><h1 className="feed-title">Seu feed</h1><FeedVibes topic={focusedPost?null:topic} onTopic={value=>{setTopic(value);if(focusedPost){const next=new URLSearchParams(params.toString());next.delete('post');next.delete('reply');router.replace('/feed?'+next.toString(),{scroll:false});}}}/></>}
+      <header className="social-header"><FeedTabs tabs={tabs} value={['home','catalog','rooms'].includes(view)?tab:('' as Tab)} onSelect={selectTab}/></header>
+      {view==='home'&&<FeedVibes/>}
       {view === 'home' && <PostComposerForm user={user} feed/>}
-      <header className="social-header"><div className="social-tabs" role="tablist" aria-label="Feed">{tabs.map(item => <button key={item.id} role="tab" aria-selected={tab === item.id && ['home', 'catalog', 'rooms'].includes(view)} onClick={() => selectTab(item.id)}>{item.label}</button>)}</div></header>
-      {view==='home'&&<div className="feed-order"><span>{tab==='following'?'Posts e republicações de quem você segue · ordem cronológica':tab==='latest'?'Publicações em ordem cronológica':'Descobertas da comunidade'}</span>{tab==='for-you'&&<div role="group" aria-label="Ordenação do feed"><button aria-pressed={sort==='algorithm'} onClick={()=>setSort('algorithm')}>Algoritmo</button><button aria-pressed={sort==='recent'} onClick={()=>setSort('recent')}>Recentes</button></div>}</div>}
       {message && <div className="social-message" role="status"><span>{message}</span><button aria-label="Fechar aviso" onClick={() => setMessage('')}><X size={18}/></button></div>}
       {['explore', 'profile', 'notifications'].includes(view) && <div className="section-title"><h1>{view === 'explore' ? 'Explorar' : view === 'profile' ? 'Seu perfil' : 'Notificações'}</h1></div>}
       {(view === 'explore' || query) && <form className="inline-search" onSubmit={e => e.preventDefault()}><Search size={19}/><input ref={search} aria-label="Buscar publicações" placeholder="Buscar pessoas e assuntos" value={query} onChange={e => setQuery(e.target.value)}/>{query && <button type="button" aria-label="Limpar busca" onClick={() => setQuery('')}><X size={17}/></button>}</form>}

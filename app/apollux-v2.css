@@ -1,0 +1,97 @@
+/* Apollux v2 — estúdio de cultura jovem. Ver DESIGN.md */
+.social-shell{--ax-lime:#d4ff00;--ax-surface:#0c0c0e;--ax-surface-2:#141417;--ax-edge:#27272a;grid-template-columns:232px minmax(0,680px) minmax(250px,320px)}
+
+/* ---------- Sidebar enxuta ---------- */
+.social-shell>.social-sidebar{display:flex;flex-direction:column;gap:0;padding:14px 12px;border-radius:28px;overflow:hidden}
+.social-shell .social-sidebar>.social-logo{flex:0 0 auto}
+.social-shell .social-sidebar nav{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:2px;scrollbar-width:none;margin-bottom:10px}
+.social-shell .social-sidebar nav::-webkit-scrollbar{display:none}
+.social-shell .social-sidebar nav a,.social-shell .social-sidebar nav .group-toggle{position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;height:auto;min-height:42px;padding:0;border:0;border-radius:999px;background:transparent;color:#b6b4bf;font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer;transition:color .2s,background-color .2s}
+.social-shell .social-sidebar nav a:hover,.social-shell .social-sidebar nav .group-toggle:hover{background:#ffffff0f;color:#fff}
+.social-shell .social-sidebar nav a.active{background:transparent;color:#fff;font-weight:700}
+.social-shell .social-sidebar nav .nav-pill{position:absolute;inset:0;border-radius:999px;background:var(--ax-surface-2);border:1px solid #3a3a40;z-index:0}
+.social-shell .social-sidebar nav .nav-row{position:relative;z-index:1;display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px}
+.social-shell .social-sidebar nav a.active .nav-icon svg,.social-shell .social-sidebar nav .group-toggle.has-active .nav-icon svg{color:var(--ax-lime)}
+.social-shell .social-sidebar nav .nav-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.social-shell .social-sidebar nav .group-toggle{padding-right:12px}
+.nav-chevron{flex:0 0 auto;transition:transform .25s}
+.nav-group[data-open="true"] .nav-chevron{transform:rotate(180deg)}
+.nav-sublist{overflow:hidden;margin-left:22px;padding-left:6px;border-left:1px solid var(--ax-edge)}
+.social-shell .social-sidebar nav a.nav-sub{min-height:36px;font-size:14px;font-weight:500}
+.social-shell .social-sidebar nav a.nav-sub .nav-row{padding:7px 12px;gap:10px}
+.social-shell .social-sidebar>.sidebar-post{flex:0 0 auto;height:48px;border-radius:999px;margin:0 0 10px}
+.social-shell .social-account{flex:0 0 auto;margin-top:0;min-height:52px;padding:8px;border:1px solid var(--ax-edge);border-radius:999px;background:var(--ax-surface-2)}
+.social-shell .social-account>div{min-width:0;flex:1}
+.social-shell .social-account strong,.social-shell .social-account>div>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+@media(max-width:1080px){
+  .social-shell{grid-template-columns:76px minmax(0,1fr) minmax(230px,280px)}
+  .social-shell>.social-sidebar{padding:12px 8px;align-items:stretch}
+  .social-shell .social-sidebar nav .nav-label,.social-shell .social-sidebar nav .nav-chevron{display:none}
+  .social-shell .social-sidebar nav .nav-row{justify-content:center;padding:11px 0}
+  .social-shell .social-sidebar nav .group-toggle{justify-content:center;padding-right:0}
+  .nav-sublist{margin-left:0;padding-left:0;border-left:0}
+  .social-shell .social-sidebar nav a.nav-sub .nav-row{padding:9px 0}
+  .social-shell .social-sidebar nav a>span,.social-shell .social-sidebar nav button>span{display:flex}
+  .social-shell .social-account{padding:4px;border-radius:50%;justify-content:center}
+  .social-shell .social-account>div{display:none}
+}
+@media(max-width:880px){.social-shell{grid-template-columns:76px minmax(0,1fr)}}
+
+/* ---------- Feed ---------- */
+.apollux-home{padding-top:14px}
+.apollux-home .social-header{margin:0 0 14px}
+.apollux-home .social-tabs{position:relative;gap:2px;padding:4px;border-radius:999px;background:var(--ax-surface);border:1px solid var(--ax-edge)}
+.apollux-home .social-tabs button{position:relative;border:0;background:transparent;min-height:38px;padding:6px 16px;border-radius:999px;font-size:13px;font-weight:700;color:#a3a3ad;cursor:pointer}
+.apollux-home .social-tabs button[aria-selected="true"]{background:transparent;color:#0a0d00}
+.apollux-home .social-tabs button .tab-text{position:relative;z-index:1}
+.social-tabs .tab-pill{position:absolute;inset:0;border-radius:999px;background:var(--ax-lime)}
+.social-shell .social-main:not(.apollux-home) .social-tabs button[aria-selected="true"]{color:#fff}
+.feed-vibes{margin-bottom:14px}
+.feed-vibes-rail{padding-bottom:4px}
+.vibe-tile-motion{display:flex;flex:0 0 min(70%,230px)}
+.vibe-tile-motion .vibe-tile{flex:1}
+.vibe-tile{border-radius:28px;min-height:116px}
+
+/* Disco Voador */
+.vibe-tile-vinyl{flex-basis:min(92%,330px);min-height:132px;padding:16px;gap:12px;border-radius:28px;background:#0c0c0e}
+.vibe-tile-vinyl::before{background:linear-gradient(100deg,#000000d9,#000000a0 55%,#000000d9)}
+.vibe-vinyl-backdrop{filter:blur(22px) brightness(.45) saturate(1.2);transform:scale(1.3)}
+.vinyl-disc-wrap{position:relative;flex:0 0 92px;width:92px;height:92px;display:grid;place-items:center}
+.vinyl-disc{position:relative;display:block;width:92px;height:92px;border-radius:50%;overflow:hidden;background:repeating-radial-gradient(circle,#050505 0 2px,#161618 3px 4px);border:2px solid #000;box-shadow:0 8px 24px #000a;will-change:transform}
+.vinyl-disc img{position:absolute;inset:27px;width:38px;height:38px;border-radius:50%;object-fit:cover}
+.vinyl-disc i{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:#000;border:2px solid var(--ax-lime)}
+.vibe-tile-vinyl .vibe-tile-copy strong{font-size:17px;letter-spacing:-.02em}
+.vibe-tile-vinyl[data-playing="true"] .vinyl-disc{box-shadow:0 0 0 2px #d4ff0066,0 8px 24px #000a}
+.vibe-vinyl-wave{gap:3px;height:14px}
+.vibe-vinyl-wave b{width:3px;height:12px}
+.vibe-vinyl-wave b:nth-child(4){animation-delay:-.6s}
+.vibe-vinyl-play{flex:0 0 46px;width:46px;height:46px}
+
+/* ---------- Coluna direita ---------- */
+.social-discovery .discovery-search{min-height:50px;padding:0 18px;border-radius:999px}
+.trending-cinema{padding:18px;border-radius:28px}
+.trending-cinema .trending-movie{display:grid;grid-template-rows:auto auto;gap:8px;margin:0;padding:0;border-radius:20px;background:transparent}
+.trending-cinema .trending-movie:hover{background:transparent}
+.trending-cinema .trending-movie:hover .mini-poster{border-color:var(--ax-lime)}
+.trending-cinema>.trending-movie{display:inline-grid;width:calc(50% - 6px);vertical-align:top;margin-bottom:14px}
+.trending-cinema>.trending-movie:nth-of-type(odd){margin-right:12px}
+.trending-cinema .mini-poster{display:block;width:100%;height:auto;aspect-ratio:2/3;flex:none;border-radius:20px;overflow:hidden;border:1px solid var(--ax-edge);transition:border-color .2s}
+.trending-cinema .mini-poster img{width:100%;height:100%;object-fit:cover}
+.trending-cinema .trending-movie strong{display:block;font-size:13px;line-height:1.25}
+
+/* ---------- Dock móvel: flutuante, vidro fosco ---------- */
+@media(max-width:760px){
+  .mobile-dock{bottom:max(14px,env(safe-area-inset-bottom));width:min(420px,calc(100% - 28px));padding:6px;border:1px solid #ffffff1f;border-radius:999px;background:rgba(12,12,14,.62);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4)}
+  .mobile-dock .dock-item{display:flex}
+  .mobile-dock .dock-item>a{position:relative;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;color:#d6d4de}
+  .mobile-dock .dock-pill{position:absolute;inset:0;border-radius:50%;background:#ffffff1f}
+  .mobile-dock .dock-item>a svg{position:relative;z-index:1}
+  .mobile-dock [aria-current="page"]{background:transparent;color:var(--ax-lime)}
+  .mobile-dock .mobile-post-button{background:var(--ax-lime);color:#0a0d00}
+  .dock-more-menu{display:block;border-radius:28px;background:rgba(20,20,23,.82);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
+  .dock-group{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:8px}
+  .dock-group p{grid-column:1/-1;margin:4px 8px 2px;color:#a3a3ad;font-size:12px;font-weight:700}
+  .dock-more-menu :is(a,button){border-radius:999px}
+}
+@media(prefers-reduced-motion:reduce){.vinyl-disc{animation:none}}
