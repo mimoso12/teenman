@@ -2,6 +2,10 @@
 
 @AGENTS.md
 
+## Idioma
+
+- Sempre responder ao usuário em português.
+
 ## Design
 
 - Fundo sempre preto puro `#000000`.
