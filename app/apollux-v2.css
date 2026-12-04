@@ -95,3 +95,38 @@
   .dock-more-menu :is(a,button){border-radius:999px}
 }
 @media(prefers-reduced-motion:reduce){.vinyl-disc{animation:none}}
+
+/* ---------- Ajustes finos ---------- */
+/* 1. Compositor compacto: uma barra até receber foco */
+.apollux-home .feed-composer{align-items:flex-start;transition:border-radius .25s,padding .25s}
+.apollux-home .feed-composer[data-open="false"]{align-items:center;gap:10px;padding:8px 10px;border-radius:999px;cursor:text}
+.feed-composer[data-open="false"] .post-avatar{width:36px!important;height:36px!important;flex:0 0 36px}
+.feed-composer[data-open="false"]>form{display:flex;align-items:center;gap:6px}
+.feed-composer[data-open="false"] textarea{flex:1;min-width:0;height:36px!important;min-height:0!important;max-height:36px;padding:7px 4px;overflow:hidden;resize:none;font-size:15px}
+.feed-composer[data-open="false"] :is(.post-category-row,.post-character-counter,.post-compose-toolbar>.pill,.media-tools button:nth-child(1),.media-tools button:nth-child(3)){display:none}
+.feed-composer[data-open="false"] .post-compose-toolbar{display:flex;flex:0 0 auto;flex-wrap:nowrap;gap:2px;margin:0;padding:0;border:0}
+.feed-composer[data-open="false"] .composer-picker-anchor{display:block;position:static}
+.feed-composer[data-open="false"] .media-tools{flex-wrap:nowrap;gap:0}
+.feed-composer[data-open="false"] :is(.media-tools button,.composer-chip){display:grid;place-items:center;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:transparent;color:#cfcdd6;font-size:0}
+.feed-composer[data-open="false"] :is(.media-tools button,.composer-chip):hover{background:#ffffff14;color:var(--ax-lime)}
+.feed-composer[data-open="false"] .media-tools button svg,.feed-composer[data-open="false"] .composer-chip svg{width:18px;height:18px}
+.feed-composer[data-open="true"] .post-category-row{animation:ax-open .22s ease-out}
+@keyframes ax-open{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+/* 2. Capa viva no Disco Voador */
+.vibe-vinyl-backdrop{opacity:.35;filter:blur(24px);transform:scale(1.25);object-fit:cover;animation:ax-cover-in .6s ease-out}
+.vibe-tile-vinyl::before{background:linear-gradient(100deg,#000000d1,#00000085 55%,#000000c4)}
+@keyframes ax-cover-in{from{opacity:0}to{opacity:.35}}
+
+/* 3. Atualizar publicações em pílula discreta */
+.apollux-home .show-posts{display:inline-flex;align-items:center;gap:6px;width:auto;margin:4px 0 10px;padding:7px 14px;border:1px solid #ffffff1a;border-radius:999px;background:#141417;color:#d4d4d8;font-size:12px;cursor:pointer;transition:border-color .2s}
+.apollux-home .show-posts:hover:not(:disabled){border-color:#d4ff0080}
+.apollux-home .show-posts:disabled{opacity:.6;cursor:default}
+
+/* 4. Monograma A sem caixa */
+.social-shell .social-sidebar>.social-logo{display:flex;align-items:center;gap:10px;width:auto;height:auto;margin:2px 0 14px 10px;padding:0;border:0;border-radius:0;background:transparent}
+.social-sidebar>.social-logo svg{width:30px;height:34px;flex:0 0 auto}
+.social-sidebar>.social-logo svg path{stroke-width:3.6;stroke-linecap:round}
+.social-sidebar>.social-logo .logo-word{color:#fff;font-size:22px;font-weight:800;letter-spacing:-.045em}
+@media(max-width:1080px){.social-shell .social-sidebar>.social-logo{margin-inline:auto}.social-sidebar>.social-logo .logo-word{display:none}}
+@media(prefers-reduced-motion:reduce){.vibe-vinyl-backdrop,.feed-composer[data-open="true"] .post-category-row{animation:none}}

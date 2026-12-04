@@ -13,7 +13,7 @@ export default function FeedVibes() {
   return <section className="feed-vibes" aria-label="Vibes e ao vivo">
     <div className="feed-vibes-rail">
       <div className="vibe-tile vibe-tile-vinyl" data-playing={playing}>
-        {track?.cover && <img className="vibe-vinyl-backdrop" src={track.cover} alt="" aria-hidden="true"/>}
+        {track?.cover && <img key={track.cover} className="vibe-vinyl-backdrop" src={track.cover} alt="" aria-hidden="true"/>}
         <button className="vibe-vinyl-open" type="button" onClick={openPlayer} aria-label="Abrir Disco Voador">
           <span className="vinyl-disc-wrap">
             <motion.span className="vinyl-disc" animate={calm ? undefined : {rotate: 360}} transition={calm ? undefined : {repeat: Infinity, ease: 'linear', duration: playing ? 3.2 : 14}}>

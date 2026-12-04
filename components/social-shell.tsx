@@ -52,7 +52,7 @@ function SocialShellContent({children,initialUser}:ShellProps){
   }
   return <PostComposerProvider user={user}><div className="social-shell">
     <aside className="social-sidebar">
-      <Link className="social-logo" href={user?'/feed':'/'} aria-label="Apollux início"><Mark/></Link>
+      <Link className="social-logo" href={user?'/feed':'/'} aria-label="Apollux início"><Mark/><span className="logo-word">Apollux</span></Link>
       <SidebarNav selected={selected} label={navLabel} badge={navBadge}/>
       <GlobalPostButton/>
       <div className="social-account"><span className="avatar">{profileImage(profile?.avatar_url)?<img src={profileImage(profile?.avatar_url)!} alt=""/>:name.slice(0,1).toUpperCase()}</span><div><strong>{name}</strong><span>{handle}</span></div>{user?<button aria-label="Sair da conta" title="Sair" onClick={logout} disabled={leaving}><LogOut size={20}/></button>:<Link href="/" aria-label="Entrar"><LogOut size={20}/></Link>}</div>
