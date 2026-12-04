@@ -71,7 +71,7 @@ function CultureModule({art}: {art: CultureArt}) {
     <motion.div className="bento-stack" style={{rotateX, rotateY}}>
       {covers.map(({key, label, icon: Icon, className}, index) => {const cover = art[key];
         return <motion.div key={label} className={`bento-cover ${className}${cover ? ' has-art' : ''}`} style={{zIndex: index + 1}} initial={false} animate={{rotate: (index - 1) * 8, x: (index - 1) * 64, y: index === 1 ? -6 : 4}} whileHover={{y: -14, rotate: 0, scale: 1.04, zIndex: 9}} transition={spring}>
-        {cover ? <img src={cover.src} alt={`${label}: ${cover.title}`} loading="lazy" decoding="async" referrerPolicy="no-referrer"/> : <Icon size={20}/>}<span>{label}</span>
+        {cover ? <img src={cover.src} alt={`${label}: ${cover.title}`} decoding="async" referrerPolicy="no-referrer"/> : <Icon size={20}/>}<span>{label}</span>
       </motion.div>;})}
     </motion.div>
     <footer><strong>Filmes, discos e livros no mesmo papo</strong><span>Catálogos de verdade para comentar, salvar e indicar.</span></footer>

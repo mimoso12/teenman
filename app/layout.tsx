@@ -18,6 +18,7 @@ import MusicProvider from '../components/music-provider';
 import PwaRegistration from '../components/pwa-registration';
 import NotificationsProvider from '../components/notifications-provider';
 import PushProvider from '../components/push-provider';
+import PendingProfileSync from '../components/pending-profile-sync';
 import './notifications.css';
 import './push.css';
 import '@livekit/components-styles';
@@ -34,5 +35,5 @@ const description = 'Cultura pop, música viva com IA, games, cinema e debates';
 export const metadata: Metadata = { metadataBase: new URL('https://apollux.com.br'), title, description, openGraph: {title, description, siteName: 'Apollux', locale: 'pt_BR', type: 'website'}, applicationName:'Apollux', manifest:'/manifest.json', icons:{icon:[{url:'/favicon.ico'},{url:'/icon-192.png',sizes:'192x192',type:'image/png'},{url:'/icon-512.png',sizes:'512x512',type:'image/png'}],apple:[{url:'/apple-touch-icon.png',sizes:'180x180',type:'image/png'}]}, appleWebApp:{capable:true,title:'Apollux',statusBarStyle:'black'} };
 export const viewport: Viewport = {themeColor:'#000000',colorScheme:'dark',width:'device-width',initialScale:1};
 export default function Layout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="pt-BR" className={`${jakarta.variable} ${space.variable}`}><body><PwaRegistration/><MusicProvider><NotificationsProvider><PushProvider>{children}</PushProvider></NotificationsProvider></MusicProvider></body></html>;
+  return <html lang="pt-BR" className={`${jakarta.variable} ${space.variable}`}><body><PwaRegistration/><PendingProfileSync/><MusicProvider><NotificationsProvider><PushProvider>{children}</PushProvider></NotificationsProvider></MusicProvider></body></html>;
 }

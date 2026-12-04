@@ -106,3 +106,102 @@
 .bento-cover.has-art{width:98px;height:144px;border-radius:18px}
 .bento-cover.cover-music.has-art{width:124px;height:124px;margin-top:0}
 .bento-cover.has-art span{font-size:13px;font-weight:700}
+
+/* ---------- Tela inicial em 100vh (lg+) ---------- */
+.auth-card form{display:flex;flex-direction:column;gap:6px}
+.auth-card label{margin-top:4px;color:#c9c7d0;font-size:12px;font-weight:600}
+.auth-or{display:flex;align-items:center;gap:10px;margin:14px 0 10px;color:#77757f;font-size:12px}
+.auth-or span{flex:1;height:1px;background:#ffffff14}
+.auth-secondary{width:100%;min-height:46px;border:1px solid #ffffff26;border-radius:999px;background:transparent;color:#fafafa;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:border-color .2s,background-color .2s}
+.auth-secondary:hover:not(:disabled){border-color:#d4ff0080;background:#ffffff08}
+.auth-secondary:focus-visible{outline:2px solid var(--ax-lime);outline-offset:2px}
+
+@media(min-width:1024px){
+  .ax-landing{height:100svh;min-height:0;overflow:hidden;padding-block:clamp(14px,2.6vh,24px)}
+  .ax-stage{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);min-height:0;padding:clamp(10px,2.4vh,28px) 0;align-items:stretch;gap:clamp(28px,4vw,64px)}
+  .ax-copy{justify-content:center;gap:clamp(10px,1.8vh,18px);min-height:0}
+  .ax-copy h1{font-size:36px;line-height:1.02}
+  .ax-sub{font-size:15px;line-height:1.55}
+  .auth-card{padding:clamp(14px,2.2vh,20px)}
+  .auth-card input{min-height:clamp(40px,5.4vh,48px)}
+  .auth-submit{min-height:clamp(42px,5.6vh,50px);margin-top:clamp(6px,1.2vh,12px)}
+  .auth-secondary{min-height:clamp(40px,5.2vh,46px)}
+  .auth-or{margin:clamp(8px,1.4vh,14px) 0 clamp(6px,1.2vh,10px)}
+  .bento-grid{height:100%;min-height:0;grid-template-rows:minmax(0,.9fr) minmax(0,1.1fr);align-self:stretch}
+  .bento{min-height:0;padding:clamp(14px,2.2vh,20px);gap:clamp(8px,1.4vh,16px)}
+  .bento-disco,.bento-rooms,.bento-culture{min-height:0}
+  .bento-disc-stage{min-height:0}
+  .bento-vinyl{width:auto;height:min(230px,26vh);max-width:80%}
+  .bento-eq{height:clamp(26px,4.4vh,44px)}
+  .bento-avatars span,.bento-avatars .bento-avatars-more{width:clamp(38px,5.6vh,52px);height:clamp(38px,5.6vh,52px)}
+  .bento-stack{min-height:0}
+  .bento-cover.has-art{height:clamp(96px,15vh,144px);width:clamp(66px,10.2vh,98px)}
+  .bento-cover.cover-music.has-art{width:clamp(84px,13vh,124px);height:clamp(84px,13vh,124px)}
+  .bento footer strong{font-size:clamp(14px,1.9vh,17px)}
+  .bento footer span{font-size:12px}
+  .ax-footer{padding-top:6px}
+  .ax-credits{order:0;flex:1 1 auto;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media(min-width:1280px){.ax-copy h1{font-size:48px}}
+@media(min-width:1024px) and (max-height:700px){.ax-sub{display:none}}
+
+/* ---------- Modal de cadastro ---------- */
+.signup-backdrop{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:#000000c7;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.signup-panel{display:flex;flex-direction:column;width:min(520px,100%);max-height:calc(100svh - 32px);border:1px solid #ffffff1a;border-radius:28px;background:#0c0c0e;color:#fafafa;overflow:hidden;box-shadow:0 30px 80px #000}
+.signup-head{display:grid;grid-template-columns:36px 1fr 36px;align-items:center;gap:10px;padding:18px 18px 12px}
+.signup-head h2{margin:0;font-size:22px;letter-spacing:-.04em}
+.signup-head p{margin:2px 0 0;color:#8b8994;font-size:12px}
+.signup-step-dot{width:10px;height:10px;margin-left:12px;border-radius:50%;background:var(--ax-lime,#d4ff00)}
+.signup-icon{display:grid;place-items:center;width:36px;height:36px;border:1px solid #ffffff1a;border-radius:50%;background:#141417;color:#e4e2ea;cursor:pointer}
+.signup-icon:focus-visible,.crop-pick:focus-within,.crop-frame:focus-visible,.crop-zoom:focus-visible,.signup-panel input:focus-visible{outline:2px solid #d4ff00;outline-offset:2px}
+.signup-progress{height:3px;margin:0 18px;border-radius:3px;background:#ffffff12;overflow:hidden}
+.signup-progress span{display:block;height:100%;border-radius:3px;background:#d4ff00}
+.signup-body{padding:16px 18px 20px;overflow-y:auto;overflow-x:hidden}
+.signup-fields{display:flex;flex-direction:column;gap:6px}
+.signup-fields label{margin-top:6px;color:#c9c7d0;font-size:12px;font-weight:600}
+.signup-panel input:not([type="range"]):not([type="file"]){width:100%;min-height:46px;padding:0 18px;border:1px solid #ffffff1a;border-radius:999px;background:#141417;color:#fff;font:inherit;font-size:15px;outline:none}
+.signup-panel input:not([type="range"]):not([type="file"]):focus{border-color:#d4ff0099}
+.signup-panel input:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #141417 inset;-webkit-text-fill-color:#fff;caret-color:#fff;transition:background-color 9999s}
+.signup-handle{position:relative}
+.signup-handle span{position:absolute;left:18px;top:50%;transform:translateY(-50%);color:#8b8994;font-weight:700}
+.signup-panel .signup-handle input{padding-left:34px}
+.signup-fields small{color:#7d7b86;font-size:11px;margin-left:6px}
+.signup-legal{margin:8px 4px 0;color:#86848f;font-size:12px;line-height:1.5}
+.signup-legal a{color:#d6d4de}
+.signup-panel .form-message{margin:6px 4px 0;color:#ffb4a1;font-size:13px}
+.signup-done{display:grid;gap:14px}
+.signup-done p{margin:0;color:#e4e2ea;line-height:1.55}
+
+/* Prévia do header com recorte */
+.profile-preview{position:relative;padding-bottom:58px;border:1px solid #ffffff14;border-radius:22px;background:#000;overflow:hidden}
+.crop-frame{position:relative;overflow:hidden;background:#141417;touch-action:none;user-select:none}
+.crop-frame.has-image{cursor:grab}
+.crop-frame.has-image:active{cursor:grabbing}
+.crop-frame img{position:absolute;left:0;top:0;max-width:none;pointer-events:none;will-change:transform}
+.crop-banner{width:100%;aspect-ratio:3/1;border-radius:22px 22px 0 0}
+.crop-avatar{position:absolute;left:18px;bottom:14px;width:92px;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 4px #000}
+.crop-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;color:#77757f;font-size:13px;font-weight:600}
+.crop-banner .crop-empty{background:repeating-linear-gradient(135deg,#141417 0 12px,#111114 12px 24px)}
+.profile-preview-name{position:absolute;left:124px;bottom:16px;display:grid;min-width:0;right:14px}
+.profile-preview-name strong{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-preview-name span{color:#8b8994;font-size:13px}
+.crop-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.crop-control{display:grid;gap:8px;min-width:0}
+.crop-pick{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 12px;border:1px solid #ffffff1f;border-radius:999px;background:#141417;color:#ebe9f0;font-size:13px;font-weight:700;cursor:pointer}
+.crop-pick:hover{border-color:#d4ff0080}
+.crop-pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.crop-zoom{width:100%;accent-color:#d4ff00}
+.crop-hint{margin:10px 4px 0;color:#86848f;font-size:12px}
+.signup-visual .auth-submit{width:100%;margin-top:14px}
+@media(max-width:600px){
+  .signup-backdrop{padding:0;place-items:end center}
+  .signup-panel{max-height:94svh;border-radius:28px 28px 0 0}
+  .crop-avatar{width:76px}
+  .profile-preview{padding-bottom:50px}
+  .profile-preview-name{left:106px}
+}
+.signup-panel .signup-handle input:not([type="range"]):not([type="file"]){padding-left:36px}
+.bento-avatars{flex:1;align-items:center}
+.profile-preview{padding-bottom:66px}
+.profile-preview-name{bottom:12px}
+@media(min-width:1024px) and (max-width:1180px){.bento-stack{scale:.84}}
