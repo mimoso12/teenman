@@ -8,9 +8,10 @@ import {isAllowedProfileImage} from '../../lib/profile';
 import {blobToDataUrl,cleanUsername,saveProfileMedia,savePendingProfile,usernamePattern,usernameTaken} from '../../lib/pending-profile';
 import CropFrame,{initialCrop,renderCrop,type Crop} from './crop-frame';
 import {spring} from './stagger';
-import {authMessage} from './auth-messages';
+import {signupError} from './auth-messages';
 
-type Picked = {src: string; crop: Crop} | null;
+type Picked = {file: File; src: string; crop: Crop} | null;
+class StepError extends Error {}
 const steps = {initial: (dir: number) => ({opacity: 0, x: dir * 36}), animate: {opacity: 1, x: 0}, exit: (dir: number) => ({opacity: 0, x: dir * -36})};
 
 export default function SignupModal({open, onClose}: {open: boolean; onClose: () => void}) {
@@ -20,7 +21,7 @@ export default function SignupModal({open, onClose}: {open: boolean; onClose: ()
   const [step, setStep] = useState<1 | 2>(1), [direction, setDirection] = useState(1);
   const [name, setName] = useState(''), [username, setUsername] = useState(''), [email, setEmail] = useState(''), [password, setPassword] = useState('');
   const [avatar, setAvatar] = useState<Picked>(null), [banner, setBanner] = useState<Picked>(null);
-  const [busy, setBusy] = useState(false), [checking, setChecking] = useState(false), [message, setMessage] = useState(''), [done, setDone] = useState('');
+  const [busy, setBusy] = useState(false), [checking, setChecking] = useState(false), [message, setMessage] = useState(''), [done, setDone] = useState(''), [goFeed, setGoFeed] = useState(false);
 
   const close = useCallback(() => { if (!busy) onClose(); }, [busy, onClose]);
   useEffect(() => {
@@ -32,10 +33,12 @@ export default function SignupModal({open, onClose}: {open: boolean; onClose: ()
     document.body.style.overflow = 'hidden';
     return () => { clearTimeout(timer); document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; previous?.focus?.(); };
   }, [open, close]);
-  useEffect(() => () => { if (avatar) URL.revokeObjectURL(avatar.src); }, [avatar]);
-  useEffect(() => () => { if (banner) URL.revokeObjectURL(banner.src); }, [banner]);
+  // Revoga a URL da prévia só quando a imagem é trocada ou o modal desmonta (não a cada ajuste de zoom/arraste).
+  const avatarSrc = avatar?.src, bannerSrc = banner?.src;
+  useEffect(() => () => { if (avatarSrc) URL.revokeObjectURL(avatarSrc); }, [avatarSrc]);
+  useEffect(() => () => { if (bannerSrc) URL.revokeObjectURL(bannerSrc); }, [bannerSrc]);
 
-  function go(next: 1 | 2) { setDirection(next > step ? 1 : -1); setStep(next); setMessage(''); }
+  function go(next: 1 | 2, notice = '') { setDirection(next > step ? 1 : -1); setStep(next); setMessage(notice); }
   async function nextStep(event: FormEvent) {
     event.preventDefault();
     const handle = cleanUsername(username);
@@ -53,36 +56,56 @@ export default function SignupModal({open, onClose}: {open: boolean; onClose: ()
     if (!file) return;
     if (!isAllowedProfileImage(file)) return setMessage('Escolha uma imagem JPG, PNG, WebP ou GIF de até 5 MB.');
     setMessage('');
-    const next = {src: URL.createObjectURL(file), crop: initialCrop};
+    const next = {file, src: URL.createObjectURL(file), crop: initialCrop};
     if (kind === 'avatar') setAvatar(next); else setBanner(next);
   }
   const setAvatarCrop = useCallback((crop: Crop) => setAvatar(value => value && {...value, crop}), []);
   const setBannerCrop = useCallback((crop: Crop) => setBanner(value => value && {...value, crop}), []);
+
+  async function crop(picked: Picked, out: {w: number; h: number}, label: string) {
+    if (!picked) return null;
+    try { return await renderCrop(picked.file, picked.crop, out); }
+    catch { throw new StepError(`Não foi possível preparar ${label}. Escolha outra imagem (JPG, PNG ou WebP) ou continue sem ela.`); }
+  }
 
   async function finish() {
     if (!supabase || busy) return;
     setBusy(true); setMessage('');
     const displayName = name.trim(), handle = cleanUsername(username), address = email.trim();
     try {
-      const [avatarBlob, bannerBlob] = await Promise.all([
-        avatar ? renderCrop(avatar.src, avatar.crop, {w: 400, h: 400}) : null,
-        banner ? renderCrop(banner.src, banner.crop, {w: 1500, h: 500}) : null,
-      ]);
-      const {data, error} = await supabase.auth.signUp({email: address, password, options: {data: {display_name: displayName, username: handle}, emailRedirectTo: `${window.location.origin}/auth/callback`}});
-      if (error) { setMessage(authMessage(error.code)); if (error.code === 'user_already_exists' || error.code === 'weak_password') go(1); return; }
+      const avatarBlob = await crop(avatar, {w: 400, h: 400}, 'a foto de perfil');
+      const bannerBlob = await crop(banner, {w: 1500, h: 500}, 'a capa');
+
+      let signup;
+      try {
+        signup = await supabase.auth.signUp({email: address, password, options: {data: {display_name: displayName, username: handle}, emailRedirectTo: `${window.location.origin}/auth/callback`}});
+      } catch { throw new StepError('Sem conexão com o servidor de contas. Confira sua internet e tente novamente.'); }
+      const {data, error} = signup;
+      if (error) {
+        const text = signupError(error);
+        if (['user_already_exists', 'email_exists', 'weak_password', 'email_address_invalid', 'validation_failed'].includes(error.code || '')) go(1, text);
+        else setMessage(text);
+        return;
+      }
+
       if (data.session && data.user) {
-        const saved = await saveProfileMedia(supabase, data.user.id, {displayName, username: handle, avatar: avatarBlob, banner: bannerBlob});
         void fetch('/api/emails/welcome', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({email: address, name: displayName}), keepalive: true}).catch(() => {});
         setPassword('');
-        if (!saved.ok) setDone('Conta criada. Não foi possível enviar as imagens agora; você pode trocá-las no seu perfil.');
+        const saved = await saveProfileMedia(supabase, data.user.id, {displayName, username: handle, avatar: avatarBlob, banner: bannerBlob});
+        if (!saved.ok) { setDone(`Sua conta foi criada, mas ${saved.message} Você pode ajustar isso depois em Editar perfil.`); setGoFeed(true); return; }
+        if (saved.usernameLost) { setDone(`Sua conta foi criada, mas @${handle} foi escolhido por outra pessoa agora há pouco. Defina outro @username em Editar perfil.`); setGoFeed(true); return; }
         router.replace('/feed');
         return;
       }
-      savePendingProfile({email: address, username: handle, displayName, avatar: avatarBlob ? await blobToDataUrl(avatarBlob) : null, banner: bannerBlob ? await blobToDataUrl(bannerBlob) : null});
+
+      const stored = savePendingProfile({email: address, username: handle, displayName, avatar: avatarBlob ? await blobToDataUrl(avatarBlob) : null, banner: bannerBlob ? await blobToDataUrl(bannerBlob) : null});
       setPassword('');
-      setDone('Confira seu e-mail para confirmar o cadastro. Depois, entre com sua senha: sua capa e sua foto entram no perfil nesse primeiro acesso, neste aparelho.');
-    } catch { setMessage('Sem conexão no momento. Tente novamente.'); }
-    finally { setBusy(false); }
+      setDone(stored || (!avatarBlob && !bannerBlob)
+        ? 'Confira seu e-mail para confirmar o cadastro (veja também o spam). Depois, entre com sua senha neste aparelho: seu @username, capa e foto entram no perfil nesse primeiro acesso.'
+        : 'Confira seu e-mail para confirmar o cadastro. Este navegador não deixou guardar a capa e a foto até a confirmação: escolha-as de novo em Editar perfil depois de entrar.');
+    } catch (error) {
+      setMessage(error instanceof StepError ? error.message : 'Algo deu errado ao criar a conta. Tente novamente; se continuar, recarregue a página.');
+    } finally { setBusy(false); }
   }
 
   return <AnimatePresence>{open && <motion.div className="signup-backdrop" initial={{opacity: 0}} animate={{opacity: 1}} exit={{opacity: 0}} onMouseDown={event => { if (event.target === event.currentTarget) close(); }}>
@@ -97,7 +120,8 @@ export default function SignupModal({open, onClose}: {open: boolean; onClose: ()
         <AnimatePresence mode="wait" initial={false} custom={direction}>
           {done ? <motion.div key="done" className="signup-done" variants={steps} custom={direction} initial="initial" animate="animate" exit="exit" transition={spring}>
               <p role="status">{done}</p>
-              <motion.button type="button" className="auth-submit" whileTap={{scale: .97}} onClick={onClose}>Voltar para o login</motion.button>
+              {goFeed ? <motion.button type="button" className="auth-submit" whileTap={{scale: .97}} onClick={() => router.replace('/feed')}>Ir para o feed</motion.button>
+                : <motion.button type="button" className="auth-submit" whileTap={{scale: .97}} onClick={onClose}>Voltar para o login</motion.button>}
             </motion.div>
           : step === 1 ? <motion.form key="step1" className="signup-fields" variants={steps} custom={direction} initial="initial" animate="animate" exit="exit" transition={spring} onSubmit={nextStep} noValidate>
               <label htmlFor={id + '-name'}>Nome completo</label>

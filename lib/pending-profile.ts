@@ -26,6 +26,15 @@ function readPending(): PendingProfile | null {
   try { const value = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!value || Date.now() - value.savedAt > MAX_AGE) { localStorage.removeItem(KEY); return null; } return value; } catch { return null; }
 }
 
+class MediaError extends Error {}
+function uploadMessage(kind: string, detail: string) {
+  const what = kind === 'avatar' ? 'a foto de perfil' : 'a capa';
+  if (/bucket not found/i.test(detail)) return `${what} não foi enviada: o bucket profile-media não existe no Supabase (rode supabase/profile-evolution.sql).`;
+  if (/row-level security|unauthorized|403/i.test(detail)) return `${what} não foi enviada: as políticas de Storage do bucket profile-media bloquearam o envio.`;
+  if (/too large|exceeded|413/i.test(detail)) return `${what} ficou grande demais para o bucket profile-media.`;
+  return `${what} não foi enviada (${detail}).`;
+}
+
 /** Envia as imagens recortadas para profile-media/<uid>/ e grava no perfil. Retorna o que não pôde ser salvo. */
 export async function saveProfileMedia(client: SupabaseClient, userId: string, input: {displayName: string; username: string; avatar: Blob | null; banner: Blob | null}) {
   const uploaded: string[] = [];
@@ -33,7 +42,7 @@ export async function saveProfileMedia(client: SupabaseClient, userId: string, i
     if (!blob) return undefined;
     const path = `${userId}/${kind}-${crypto.randomUUID()}.jpg`;
     const result = await client.storage.from('profile-media').upload(path, blob, {contentType: 'image/jpeg', upsert: false, cacheControl: '3600'});
-    if (result.error) throw new Error('upload');
+    if (result.error) throw new MediaError(uploadMessage(kind, result.error.message));
     uploaded.push(path);
     return client.storage.from('profile-media').getPublicUrl(path).data.publicUrl;
   }
@@ -43,11 +52,11 @@ export async function saveProfileMedia(client: SupabaseClient, userId: string, i
     let result = await client.from('profiles').upsert(row, {onConflict: 'id'});
     let usernameLost = false;
     if (result.error?.code === '23505') { usernameLost = true; const {username: _taken, ...rest} = row; result = await client.from('profiles').upsert(rest, {onConflict: 'id'}); }
-    if (result.error) throw new Error('profile');
+    if (result.error) throw new MediaError(`não foi possível salvar o perfil (${result.error.message}).`);
     return {ok: true as const, usernameLost};
   } catch (error) {
     if (uploaded.length) { try { await client.storage.from('profile-media').remove(uploaded); } catch { /* limpeza opcional */ } }
-    return {ok: false as const, reason: error instanceof Error ? error.message : 'profile'};
+    return {ok: false as const, message: error instanceof MediaError ? error.message : 'não foi possível enviar as imagens agora (falha de conexão).'};
   }
 }
 

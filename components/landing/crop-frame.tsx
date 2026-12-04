@@ -14,8 +14,10 @@ function clampCrop(crop: Crop, image: Size, frame: Size): Crop {
 }
 
 /** Recorta para um JPEG do tamanho pedido, usando o mesmo enquadramento da prévia. */
-export async function renderCrop(src: string, crop: Crop, out: Size): Promise<Blob> {
-  const image = new Image(); image.src = src; await image.decode();
+export async function renderCrop(file: Blob, crop: Crop, out: Size): Promise<Blob> {
+  const url = URL.createObjectURL(file);
+  const image = new Image();
+  try { image.src = url; await image.decode(); } finally { URL.revokeObjectURL(url); }
   const natural = {w: image.naturalWidth, h: image.naturalHeight};
   const safe = clampCrop(crop, natural, out);
   const scale = coverScale(natural, out, safe.zoom);
