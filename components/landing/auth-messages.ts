@@ -4,6 +4,8 @@ export function authMessage(code?: string) {
     case 'email_not_confirmed': return 'Confirme seu e-mail antes de entrar. Confira também a caixa de spam.';
     case 'user_already_exists': case 'email_exists': return 'Já existe uma conta com esse e-mail. Entre com sua senha.';
     case 'weak_password': return 'Escolha uma senha mais forte, com pelo menos 8 caracteres.';
+    case 'same_password': return 'A nova senha precisa ser diferente da atual.';
+    case 'session_not_found': case 'session_expired': return 'Seu link de redefinição expirou. Peça um novo em "Esqueci minha senha".';
     case 'over_email_send_rate_limit': case 'over_request_rate_limit': return 'Muitas tentativas. Aguarde alguns minutos e tente novamente.';
     case 'email_address_invalid': return 'Esse e-mail não foi aceito. Confira se está escrito certo ou use outro endereço.';
     case 'email_address_not_authorized': return 'O envio de e-mail de confirmação está restrito no Supabase para esse endereço. Configure um SMTP próprio ou use um e-mail autorizado.';

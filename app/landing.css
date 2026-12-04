@@ -205,3 +205,27 @@
 .profile-preview{padding-bottom:66px}
 .profile-preview-name{bottom:12px}
 @media(min-width:1024px) and (max-width:1180px){.bento-stack{scale:.84}}
+
+/* ---------- Esqueci minha senha ---------- */
+.auth-forgot{align-self:flex-end;margin:2px 6px 0;padding:2px 0;border:0;background:none;color:#8b8994;font:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:color .2s}
+.auth-forgot:hover:not(:disabled){color:var(--ax-lime)}
+.auth-forgot:focus-visible{outline:2px solid var(--ax-lime);outline-offset:3px;border-radius:6px}
+.auth-forgot:disabled{opacity:.5;cursor:default}
+.forgot-panel{width:min(440px,100%)}
+.forgot-panel .auth-submit{width:100%;margin-top:12px}
+.forgot-panel .signup-done .auth-submit{margin-top:0}
+.forgot-email{color:var(--ax-lime,#d4ff00);word-break:break-all}
+.forgot-resend{justify-self:center;padding:4px 8px;border:0;background:none;color:#8b8994;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.forgot-resend:hover{color:#fafafa}
+.forgot-resend:focus-visible{outline:2px solid var(--ax-lime,#d4ff00);outline-offset:2px;border-radius:6px}
+
+/* ---------- Redefinir senha ---------- */
+.reset-stage{flex:1;display:grid;place-items:center;padding:clamp(24px,6vh,64px) 0}
+.reset-card{width:min(440px,100%);margin:0;padding:24px}
+.reset-dot{display:block;margin:0 0 18px}
+.reset-card h1{margin:0;font-family:var(--font-space),system-ui,sans-serif;font-size:clamp(26px,4vw,32px);letter-spacing:-.05em;line-height:1.05}
+.reset-sub{margin:10px 0 18px;color:#a9a7b2;font-size:14px;line-height:1.55}
+.reset-sub strong{color:#fafafa}
+.reset-card .auth-submit{width:100%}
+.reset-back{display:grid;place-items:center;text-decoration:none}
+.reset-back:focus-visible{outline:2px solid var(--ax-lime);outline-offset:2px}

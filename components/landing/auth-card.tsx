@@ -5,10 +5,12 @@ import {motion} from 'motion/react';
 import {supabase} from '../../lib/supabase';
 import {authMessage} from './auth-messages';
 import SignupModal from './signup-modal';
+import ForgotPasswordModal from './forgot-password-modal';
 
 export default function AuthCard() {
   const router = useRouter();
   const [signupOpen, setSignupOpen] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -17,6 +19,11 @@ export default function AuthCard() {
 
   useEffect(() => {
     if (!supabase) { setChecking(false); return; }
+    // O link de "Esqueci minha senha" volta para a home (?code=… ou #type=recovery, ou ?error_code=… se expirou).
+    // O cliente troca o código pela sessão de recuperação; aqui só encaminhamos para a tela de nova senha.
+    const query = new URLSearchParams(window.location.search), hash = new URLSearchParams(window.location.hash.slice(1));
+    if (query.get('error_code') || hash.get('error_code')) { router.replace('/redefinir-senha?link=invalido'); return; }
+    if (query.get('code') || hash.get('type') === 'recovery') { router.replace('/redefinir-senha'); return; }
     let alive = true;
     // Preserva sessões criadas pelo cliente antigo baseado em localStorage.
     async function restore() {
@@ -37,8 +44,9 @@ export default function AuthCard() {
       finally { if (alive) setChecking(false); }
     }
     void restore();
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session) router.replace('/feed');
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') router.replace('/redefinir-senha');
+      else if (session) router.replace('/feed');
     });
     if (new URLSearchParams(window.location.search).get('auth_error')) setMessage('O link de confirmação expirou ou não é válido. Tente entrar ou solicite um novo cadastro.');
     return () => { alive = false; data.subscription.unsubscribe(); };
@@ -64,6 +72,7 @@ export default function AuthCard() {
       <input id="email" type="email" placeholder="voce@email.com" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} disabled={busy}/>
       <label htmlFor="password">Senha</label>
       <input id="password" type="password" placeholder="Sua senha" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} disabled={busy}/>
+      <button type="button" className="auth-forgot" onClick={() => setForgotOpen(true)} disabled={busy} aria-haspopup="dialog">Esqueci minha senha</button>
       <motion.button className="auth-submit" whileTap={{scale: .97}} disabled={locked || !supabase}>{checking ? 'Preparando seu espaço…' : busy ? 'Entrando…' : 'Entrar no Apollux'}</motion.button>
       {message && <p className="form-message" role="status">{message}</p>}
       {!supabase && <p className="form-message" role="status">A conexão está temporariamente indisponível.</p>}
@@ -71,5 +80,6 @@ export default function AuthCard() {
     <div className="auth-or" aria-hidden="true"><span/>novo por aqui?<span/></div>
     <motion.button type="button" className="auth-secondary" whileTap={{scale: .97}} disabled={busy} onClick={() => setSignupOpen(true)} aria-haspopup="dialog">Criar nova conta</motion.button>
     <SignupModal open={signupOpen} onClose={() => setSignupOpen(false)}/>
+    <ForgotPasswordModal open={forgotOpen} initialEmail={email} onClose={() => setForgotOpen(false)}/>
   </section>;
 }
