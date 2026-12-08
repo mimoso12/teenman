@@ -4,7 +4,7 @@ import {profileImage} from './profile';
 import {splitPost,type Media} from './post-media';
 import {validTrackId} from './vibe';
 import {assertNotBanned} from './moderation';
-export const postCategories=[{id:'general',label:'Geral'},{id:'cinema',label:'🎬 Cinema & Séries'},{id:'music',label:'🎵 Música'},{id:'games',label:'🎮 Games'},{id:'books',label:'📚 Livros'},{id:'sports',label:'⚽ Esportes'},{id:'civic',label:'🏛️ Debate Cívico'}] as const;
+export const postCategories=[{id:'general',label:'Geral'},{id:'cinema',label:'🎬 Cinema & Séries'},{id:'music',label:'🎵 Música'},{id:'games',label:'🎮 Games'},{id:'books',label:'📚 Livros'},{id:'sports',label:'⚽ Esportes'}] as const;
 export type PostCategory=typeof postCategories[number]['id'];
 export type PostAuthor={id:string;name:string;username:string|null;avatar:string|null};
 export type FeedPost={id:string;author_id:string;author_name:string;content:string;created_at:string;media_url?:string|null;media_type?:'image'|'video'|null;category?:PostCategory|null};

@@ -20,9 +20,11 @@ export function spotifyTrackId(value: string): string | null {
     return match?.[1] || null;
   } catch { return null; }
 }
+// O Spotify serve capas por i.scdn.co, mosaic.scdn.co (playlists) e image-cdn-*.spotifycdn.com (oEmbed de links colados).
+const spotifyImageHost = (host: string) => host === 'i.scdn.co' || host === 'mosaic.scdn.co' || /^image-cdn-[a-z]{2}\.spotifycdn\.com$/.test(host);
 export function safeCover(value: unknown): string | null {
   if (typeof value !== 'string' || value.length > 1024) return null;
-  try { const url = new URL(value); return url.protocol === 'https:' && url.hostname === 'i.scdn.co' && !url.username && !url.password ? url.href : null; } catch { return null; }
+  try { const url = new URL(value); return url.protocol === 'https:' && spotifyImageHost(url.hostname) && !url.username && !url.password && !url.port ? url.href : null; } catch { return null; }
 }
 export function trackFromProfile(profile: Profile | null): Track | null {
   if (!profile || typeof profile.current_spotify_track_id !== 'string' || !validTrackId(profile.current_spotify_track_id)) return null;

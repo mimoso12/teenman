@@ -229,3 +229,15 @@
 .reset-card .auth-submit{width:100%}
 .reset-back{display:grid;place-items:center;text-decoration:none}
 .reset-back:focus-visible{outline:2px solid var(--ax-lime);outline-offset:2px}
+
+/* Cards interativos da vitrine */
+.bento.is-interactive{cursor:pointer}
+.bento.is-interactive:focus-within{border-color:#d4ff0066}
+.bento-play{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px 0 11px;border:0;border-radius:999px;background:var(--ax-lime);color:#000;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.bento-disco[data-playing=true] .bento-play{background:#f5f5f0}
+.bento-play:focus-visible,.bento-cta:focus-visible,.bento-cover:focus-visible{outline:2px solid var(--ax-lime);outline-offset:3px}
+.bento-cta{justify-self:start;display:inline-flex;align-items:center;gap:6px;margin-top:6px;height:32px;padding:0 13px;border:1px solid var(--ax-edge);border-radius:999px;background:var(--ax-surface-2);color:#fafafa;font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:border-color .2s,color .2s}
+.bento-cta:hover,.bento-rooms:hover .bento-cta{border-color:#d4ff0088;color:var(--ax-lime)}
+button.bento-cover{font:inherit;color:#fff;background:var(--ax-surface-2);cursor:pointer}
+.bento-cover[aria-checked=true]{border-color:#d4ff00aa}
+@media(min-width:1024px) and (max-height:760px){.bento-cta{margin-top:2px;height:28px}}

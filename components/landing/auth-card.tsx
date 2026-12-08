@@ -6,6 +6,7 @@ import {supabase} from '../../lib/supabase';
 import {authMessage} from './auth-messages';
 import SignupModal from './signup-modal';
 import ForgotPasswordModal from './forgot-password-modal';
+import {SIGNUP_EVENT} from './signup-event';
 
 export default function AuthCard() {
   const router = useRouter();
@@ -63,6 +64,13 @@ export default function AuthCard() {
     if (query.get('auth_error')) setMessage('Não deu para concluir a confirmação neste navegador. Se você abriu o link em outro aparelho, seu e-mail provavelmente já foi confirmado: entre com sua senha.');
     return () => { alive = false; data.subscription.unsubscribe(); };
   }, [router]);
+
+  // Os cards da vitrine (Salas ao vivo, Cultura pop) abrem o cadastro por este evento.
+  useEffect(() => {
+    const open = () => setSignupOpen(true);
+    window.addEventListener(SIGNUP_EVENT, open);
+    return () => window.removeEventListener(SIGNUP_EVENT, open);
+  }, []);
 
   async function authenticate(event: FormEvent) {
     event.preventDefault();

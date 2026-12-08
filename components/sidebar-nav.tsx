@@ -2,7 +2,7 @@
 import {useState,type ReactNode} from 'react';
 import Link from 'next/link';
 import {AnimatePresence,LayoutGroup,motion} from 'motion/react';
-import {Bell,BookOpen,ChevronDown,Clapperboard,Film,Gamepad2,Home,Landmark,Music2,Newspaper,Radio,Search,Sparkles,Trophy,UserRound,Vote,type LucideIcon} from 'lucide-react';
+import {Bell,BookOpen,ChevronDown,Clapperboard,Film,Gamepad2,Home,Music2,Radio,Search,Sparkles,Trophy,UserRound,type LucideIcon} from 'lucide-react';
 
 export type NavLeaf={href:string;name:string;icon:LucideIcon;id:string};
 export type NavGroup={id:string;name:string;icon:LucideIcon;items:NavLeaf[]};
@@ -22,14 +22,10 @@ export const popGroup:NavGroup={id:'pop',name:'Cultura pop',icon:Clapperboard,it
   {href:'/games',name:'Games',icon:Gamepad2,id:'games'},
   {href:'/sports',name:'Esportes',icon:Trophy,id:'sports'},
 ]};
-export const civicGroup:NavGroup={id:'civic-group',name:'Cidadania',icon:Landmark,items:[
-  {href:'/civic',name:'Radar cívico',icon:Vote,id:'civic'},
-  {href:'/news',name:'Notícias',icon:Newspaper,id:'news'},
-]};
-// Exatamente 8 botões na sidebar.
-export const sidebarEntries:NavEntry[]=[home,explore,popGroup,civicGroup,rooms,notifications,ai,profile];
+// 7 botões: a Apollux é 100% cultura pop.
+export const sidebarEntries:NavEntry[]=[home,explore,popGroup,rooms,notifications,ai,profile];
 export const dockLinks:NavLeaf[]=[home,explore,rooms,notifications];
-export const moreEntries:NavEntry[]=[popGroup,civicGroup,ai,profile];
+export const moreEntries:NavEntry[]=[popGroup,ai,profile];
 
 type Props={selected:string;label:(name:string,id:string)=>string;badge:(id:string)=>ReactNode};
 

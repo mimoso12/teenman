@@ -3,7 +3,7 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import Link from 'next/link';
 import {useSearchParams} from 'next/navigation';
 import type {User} from '@supabase/supabase-js';
-import {Search,X,Users,Hash,MessageCircle,RefreshCw,Newspaper,Clapperboard,Music2,Gamepad2,BookOpen,Trophy,Landmark} from 'lucide-react';
+import {Search,X,Users,Hash,MessageCircle,RefreshCw,Clapperboard,Music2,Gamepad2,BookOpen,Trophy} from 'lucide-react';
 import {supabase} from '../lib/supabase';
 import {buildExploreTopics,normalizeSearch,saveExploreFollow,searchExplorePosts,searchPeople,topicMatches,type ExplorePerson,type ExploreTopic} from '../lib/explore';
 import {loadPostAuthors,postPresentation,type FeedPost,type PostAuthor} from '../lib/post-composer';
@@ -12,13 +12,11 @@ import PostAvatar from './post-avatar';
 import PostMedia from './post-media';
 const tabs=[{id:'for-you',name:'Para você'},{id:'people',name:'Pessoas'},{id:'topics',name:'Assuntos em Alta'},{id:'posts',name:'Posts'}] as const;
 const destinations = [
- {href:'/news', label:'Notícias', Icon:Newspaper},
  {href:'/feed?view=catalog', label:'Filmes', Icon:Clapperboard},
  {href:'/music', label:'Músicas', Icon:Music2},
  {href:'/games', label:'Games', Icon:Gamepad2},
  {href:'/books', label:'Livros', Icon:BookOpen},
  {href:'/sports', label:'Esportes', Icon:Trophy},
- {href:'/civic', label:'Radar Cívico', Icon:Landmark},
 ];
 type Tab=typeof tabs[number]['id'];
 const missingTable=(code?:string)=>['42P01','PGRST205'].includes(code||'');

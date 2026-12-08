@@ -22,9 +22,8 @@ Proibido: roxo, neon genérico, gradientes decorativos, glassmorphism por padrã
 Títulos em peso 800 com tracking negativo; corpo em sans do sistema. Sem rótulos em caixa-alta. Sem título redundante no feed: o conteúdo abre a tela.
 
 ## Navegação
-- Sidebar com 8 botões: Início, Explorar, Cultura pop, Cidadania, Salas, Notificações, Apollux AI, Perfil.
+- Sidebar com 7 botões: Início, Explorar, Cultura pop, Salas, Notificações, Apollux AI, Perfil. A Apollux é 100% cultura pop (sem Cidadania; /civic e /news redirecionam para o feed).
 - Cultura pop abre: Música, Séries e filmes, Livros, Games, Esportes.
-- Cidadania abre: Radar cívico, Notícias.
 - As categorias vivem só na sidebar; o feed não repete filtros.
 - Postar e o card do usuário nunca são cortados: a lista de navegação rola, os dois ficam fixos no rodapé.
 - Mobile: Dock flutuante `rounded-full` com vidro fosco; "Mais" abre os grupos.

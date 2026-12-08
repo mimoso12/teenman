@@ -8,7 +8,6 @@ import './ai-stage.css';
 import './profile.css';
 import './catalog.css';
 import './music.css';
-import './civic.css';
 import './games.css';
 import './culture.css';
 import './post-composer.css';

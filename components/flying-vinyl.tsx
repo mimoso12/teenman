@@ -56,6 +56,6 @@ export default function FlyingVinyl({ children, playing, cover, trackName, openS
       const direction = directions[event.key];
       if (direction) { event.preventDefault(); current.current = clampPoint({ x: current.current.x + direction.x, y: current.current.y + direction.y }); setPoint(current.current); persist(); }
       if (event.key === 'Escape') setOpen(false);
-    }}><span className={`flying-mini-record${playing ? ' is-playing' : ''}`}>{cover && <img src={cover} alt=""/>}<i/></span><span className="sr-only">{trackName || 'Escolher música'}. Arraste ou use as setas para mover.</span>{playing && <span className="flying-playing-light"/>}</button>
+    }}><span className={`flying-mini-record${playing ? ' is-playing' : ''}`}>{cover && <img key={cover} src={cover} alt="" referrerPolicy="no-referrer" onError={event => { event.currentTarget.hidden = true; }}/>}<i/></span><span className="sr-only">{trackName || 'Escolher música'}. Arraste ou use as setas para mover.</span>{playing && <span className="flying-playing-light"/>}</button>
   </div>, document.body);
 }

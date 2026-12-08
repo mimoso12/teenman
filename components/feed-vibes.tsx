@@ -1,23 +1,29 @@
 'use client';
+import {useState} from 'react';
 import Link from 'next/link';
-import {motion,useReducedMotion} from 'motion/react';
+import {motion} from 'motion/react';
 import {Pause,Play,Radio} from 'lucide-react';
 import {useMusic} from './music-provider';
 import {useLiveRooms} from './live-rooms-provider';
+import {useSpin} from './use-spin';
 
 export default function FeedVibes() {
   const {track, playing, openPlayer, togglePlayback} = useMusic();
   const {rooms, status} = useLiveRooms();
-  const calm = useReducedMotion();
+  const rotate = useSpin(playing);
+  // Capa que falhou ao carregar some do fundo e do selo, e volta a tentar quando a faixa muda.
+  const [brokenCover, setBrokenCover] = useState<string | null>(null);
+  const cover = track?.cover && track.cover !== brokenCover ? track.cover : null;
+  const hideCover = () => setBrokenCover(track?.cover ?? null);
 
   return <section className="feed-vibes" aria-label="Vibes e ao vivo">
     <div className="feed-vibes-rail">
       <div className="vibe-tile vibe-tile-vinyl" data-playing={playing}>
-        {track?.cover && <img key={track.cover} className="vibe-vinyl-backdrop" src={track.cover} alt="" aria-hidden="true"/>}
+        {cover && <img key={cover} className="vibe-vinyl-backdrop" src={cover} alt="" aria-hidden="true" referrerPolicy="no-referrer" onError={hideCover}/>}
         <button className="vibe-vinyl-open" type="button" onClick={openPlayer} aria-label="Abrir Disco Voador">
           <span className="vinyl-disc-wrap">
-            <motion.span className="vinyl-disc" animate={calm ? undefined : {rotate: 360}} transition={calm ? undefined : {repeat: Infinity, ease: 'linear', duration: playing ? 3.2 : 14}}>
-              {track?.cover && <img key={track.cover} src={track.cover} alt="" onError={event => {event.currentTarget.hidden = true;}}/>}
+            <motion.span className="vinyl-disc" style={{rotate}}>
+              {cover && <img key={cover} src={cover} alt="" referrerPolicy="no-referrer" onError={hideCover}/>}
               <i/>
             </motion.span>
           </span>

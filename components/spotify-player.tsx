@@ -21,7 +21,7 @@ function loadAPI(): Promise<IframeAPI> {
 }
 export default function SpotifyPlayer({trackId, onPlaying, onProgress, onEnded, playRequest = 0, registerPlaybackControl}: {trackId: string; onPlaying: (value: boolean) => void; onProgress?: (position: number) => void; onEnded?: () => void; playRequest?: number; registerPlaybackControl?: (control: PlaybackControl | null) => void}) {
   const latest = useRef({trackId, onPlaying, onProgress, onEnded, playRequest}); latest.current = {trackId, onPlaying, onProgress, onEnded, playRequest};
-  const container = useRef<HTMLDivElement>(null), controller = useRef<Controller | null>(null), loaded = useRef(''), consumed = useRef(0), ready = useRef(false), ended = useRef(false), monitor = useRef(createPlaybackMonitor(trackId));
+  const container = useRef<HTMLDivElement>(null), controller = useRef<Controller | null>(null), loaded = useRef(''), consumed = useRef(0), ready = useRef(false), ended = useRef(false), pendingPlay = useRef(0), monitor = useRef(createPlaybackMonitor(trackId));
   const [fallback, setFallback] = useState(false), [loading, setLoading] = useState(true);
   function play(current: Controller) {
     if (ended.current) {
@@ -31,13 +31,20 @@ export default function SpotifyPlayer({trackId, onPlaying, onProgress, onEnded, 
     }
     current.play();
   }
+  // Depois de loadUri o embed ainda está trocando de faixa: um play() imediato é ignorado ou toca a anterior.
+  // Espera o primeiro playback_update da faixa nova e, se ele não vier, tenta de novo após um curto intervalo.
+  function playWhenLoaded(current: Controller) {
+    clearTimeout(pendingPlay.current);
+    pendingPlay.current = window.setTimeout(() => {pendingPlay.current = 0; if (controller.current === current) {try {play(current);} catch { /* Toque manual no player oficial continua disponível. */ }}}, 900);
+  }
   function sync() {
     const current = controller.current, next = latest.current; if (!current || !ready.current) return;
     try {
-      if (loaded.current !== next.trackId) {loaded.current = next.trackId; monitor.current = createPlaybackMonitor(next.trackId); ended.current = false; current.loadUri('spotify:track:' + next.trackId); next.onPlaying(false);}
+      let switched = false;
+      if (loaded.current !== next.trackId) {switched = true; clearTimeout(pendingPlay.current); pendingPlay.current = 0; loaded.current = next.trackId; monitor.current = createPlaybackMonitor(next.trackId); ended.current = false; current.loadUri('spotify:track:' + next.trackId); next.onPlaying(false);}
       if (next.playRequest > consumed.current) {
         consumed.current = next.playRequest;
-        play(current);
+        if (switched) playWhenLoaded(current); else play(current);
       }
     } catch { /* The official player remains available for a manual tap. */ }
   }
@@ -61,7 +68,7 @@ export default function SpotifyPlayer({trackId, onPlaying, onProgress, onEnded, 
           sync();
           registerPlaybackControl?.(pause => {
             try {
-              if (pause) result.pause();
+              if (pause) {clearTimeout(pendingPlay.current); pendingPlay.current = 0; result.pause();}
               else play(result);
             } catch { /* The official player remains available for a manual tap. */ }
           });
@@ -69,12 +76,13 @@ export default function SpotifyPlayer({trackId, onPlaying, onProgress, onEnded, 
         result.addListener('playback_update', event => {
           if (disposed || failed || !ready.current) return;
           const playback = monitor.current.update(event.data); if (playback.ignore) return;
+          if (pendingPlay.current) {clearTimeout(pendingPlay.current); pendingPlay.current = 0; if (event.data.isPaused) {try {play(result);} catch { /* Toque manual continua disponível. */ }}}
           latest.current.onPlaying(playback.playing); latest.current.onProgress?.(Math.max(0, Number(event.data.position) || 0));
           if (playback.ended) {ended.current = true; latest.current.onEnded?.();}
         });
       });
     }).catch(() => {if (!disposed) {setFallback(true); setLoading(false);}});
-    return () => {disposed = true; ready.current = false; controller.current = null; registerPlaybackControl?.(null); clearTimeout(readyTimeout); created?.destroy(); target.remove(); latest.current.onPlaying(false);};
+    return () => {disposed = true; ready.current = false; clearTimeout(pendingPlay.current); pendingPlay.current = 0; controller.current = null; registerPlaybackControl?.(null); clearTimeout(readyTimeout); created?.destroy(); target.remove(); latest.current.onPlaying(false);};
   }, [registerPlaybackControl]);
   return <div className="spotify-player">{loading && <span className="spotify-loading" role="status">Carregando player…</span>}<div ref={container} style={{display: fallback ? 'none' : undefined}}/>{fallback && <><iframe title="Player oficial do Spotify" src={`https://open.spotify.com/embed/track/${trackId}?utm_source=generator&theme=0`} width="100%" height="152" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"/><small>Player simples ativo. Use Próxima para avançar na fila.</small></>}</div>;
 }

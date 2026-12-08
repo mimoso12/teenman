@@ -10,8 +10,8 @@ import './landing.css';
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: 'Apollux — onde ideias, sons e histórias ganham palco',
-  description: 'Comunidade de cultura pop: poste, ouça no Disco Voador, entre em Salas ao Vivo e crie com a Apollux AI.',
+  title: 'Apollux — a rede social em tempo real para viver cultura pop',
+  description: 'Ouça música junto no Disco Voador, comente filmes e séries e entre em salas ao vivo. A rede social de cultura pop em tempo real.',
 };
 
 export default async function Home() {
@@ -22,8 +22,8 @@ export default async function Home() {
     </header>
     <main className="ax-stage">
       <Stagger className="ax-copy">
-        <StaggerItem><h1>Onde suas ideias, sons e histórias ganham palco.</h1></StaggerItem>
-        <StaggerItem><p className="ax-sub">Uma comunidade para quem vive música, cinema, livros e games. Poste o que tá na cabeça, deixe o Disco Voador tocando, entre numa Sala ao Vivo e chame a Apollux AI quando faltar a ideia.</p></StaggerItem>
+        <StaggerItem><h1>A rede social em tempo real para viver cultura pop.</h1></StaggerItem>
+        <StaggerItem><p className="ax-sub">Ouça música junto no Disco Voador, comente filmes e séries com quem está assistindo agora e entre em salas ao vivo. Música, cinema, games e livros, tudo acontecendo ao mesmo tempo.</p></StaggerItem>
         <StaggerItem><AuthCard/></StaggerItem>
       </Stagger>
       <Showcase art={art}/>

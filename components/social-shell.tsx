@@ -37,7 +37,7 @@ function SocialShellContent({children,initialUser}:ShellProps){
   useEffect(() => {more.current?.removeAttribute('open');}, [pathname, params]);
   const name=profile?.display_name||String(user?.user_metadata?.display_name||'Visitante');
   const handle=profile?.username?`@${profile.username}`:user?userHandle(name,user.id):'Entre na comunidade';
-  const selected=['/books','/sports','/news','/explore','/notifications','/rooms'].includes(pathname)?pathname.slice(1):pathname==='/games'?'games':pathname==='/civic'?'civic':pathname==='/music'?'music':pathname.startsWith('/profile')?'profile':['following','latest'].includes(params.get('view')||'')?'home':params.get('view')||'home';
+  const selected=['/books','/sports','/explore','/notifications','/rooms'].includes(pathname)?pathname.slice(1):pathname==='/games'?'games':pathname==='/music'?'music':pathname.startsWith('/profile')?'profile':['following','latest'].includes(params.get('view')||'')?'home':params.get('view')||'home';
   async function logout(){if(!supabase)return;setLeaving(true);setMessage('');try{await disableDevicePush();const {error}=await supabase.auth.signOut();if(error)setMessage('Não foi possível sair. Tente novamente.');else{router.replace('/');}}catch{setMessage('Não foi possível concluir a saída e desativar as notificações. Tente novamente.');}finally{setLeaving(false);}}
   function search(event:FormEvent){event.preventDefault();router.push(`/explore?q=${encodeURIComponent(query.trim())}`);}
   function navLabel(name:string,id:string){
