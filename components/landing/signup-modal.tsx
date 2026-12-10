@@ -79,9 +79,14 @@ export default function SignupModal({open, onClose}: {open: boolean; onClose: ()
       let signup;
       try {
         signup = await supabase.auth.signUp({email: address, password, options: {data: {full_name: displayName, display_name: displayName, username: handle}, emailRedirectTo: `${window.location.origin}/auth/callback`}});
-      } catch { throw new StepError('Sem conexão com o servidor de contas. Confira sua internet e tente novamente.'); }
+      } catch (thrown) {
+        console.error('[cadastro] supabase.auth.signUp lançou exceção', thrown);
+        const raw = thrown instanceof Error ? `${thrown.name}: ${thrown.message}` : String(thrown);
+        throw new StepError(`Não foi possível falar com o servidor de contas. (${raw})`);
+      }
       const {data, error} = signup;
       if (error) {
+        console.error('[cadastro] supabase.auth.signUp retornou erro', {name: error.name, status: error.status, code: error.code, message: error.message});
         const text = signupError(error);
         if (['user_already_exists', 'email_exists', 'weak_password', 'email_address_invalid', 'validation_failed'].includes(error.code || '')) go(1, text);
         else setMessage(text);
@@ -106,7 +111,8 @@ export default function SignupModal({open, onClose}: {open: boolean; onClose: ()
         ? 'Confira seu e-mail para confirmar o cadastro (veja também o spam). Depois, entre com sua senha neste aparelho: seu @username, capa e foto entram no perfil nesse primeiro acesso.'
         : 'Confira seu e-mail para confirmar o cadastro. Este navegador não deixou guardar a capa e a foto até a confirmação: escolha-as de novo em Editar perfil depois de entrar.');
     } catch (error) {
-      setMessage(error instanceof StepError ? error.message : 'Algo deu errado ao criar a conta. Tente novamente; se continuar, recarregue a página.');
+      if (!(error instanceof StepError)) console.error('[cadastro] falha inesperada', error);
+      setMessage(error instanceof StepError ? error.message : `Algo deu errado ao criar a conta. (${error instanceof Error ? error.message : String(error)})`);
     } finally { setBusy(false); }
   }
 

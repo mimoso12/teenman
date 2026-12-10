@@ -15,11 +15,23 @@ export function authMessage(code?: string) {
   }
 }
 
-/** Erro do signUp com detalhe real quando o código não é conhecido. */
-export function signupError(error: {code?: string; status?: number; message?: string; name?: string}) {
-  if (error.name === 'AuthRetryableFetchError' || error.status === 0) return 'Sem conexão com o servidor de contas. Confira sua internet e tente novamente.';
+type AuthErrorLike = {code?: string; status?: number; message?: string; name?: string};
+
+/** Detalhe técnico curto para o usuário repassar ao suporte: status, código e mensagem crua do Supabase. */
+function detail(error: AuthErrorLike) {
+  return [error.status ? `HTTP ${error.status}` : '', error.code || '', error.message || ''].filter(Boolean).join(' · ');
+}
+
+/** Erro do signUp com a mensagem real do Supabase quando o código não é conhecido. */
+export function signupError(error: AuthErrorLike) {
+  const raw = detail(error);
+  if (/sending confirmation email/i.test(error.message || '')) {
+    return `O Supabase não conseguiu enviar o e-mail de confirmação, então a conta não foi criada. Confira o SMTP em Authentication → Emails no painel do Supabase. (${raw})`;
+  }
+  // AuthRetryableFetchError com status 0 é falha de rede de verdade; 502/503/504 são o gateway do Supabase.
+  if (error.name === 'AuthRetryableFetchError' && !error.status) return `Sem conexão com o servidor de contas. Confira sua internet e tente novamente. (${raw || 'falha de rede'})`;
   const known = authMessage(error.code);
   if (known !== authMessage()) return known;
-  if (error.status && error.status >= 500) return `O servidor de contas falhou (${error.status}). Tente de novo em instantes.`;
-  return error.message ? `Não foi possível criar a conta: ${error.message}` : known;
+  if (error.status && error.status >= 500) return `O servidor de contas falhou. Tente de novo em instantes. (${raw})`;
+  return raw ? `Não foi possível criar a conta: ${raw}` : known;
 }
