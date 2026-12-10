@@ -1,6 +1,6 @@
 /* Tela de entrada Apollux — ver DESIGN.md */
 .ax-landing{--ax-lime:#d4ff00;--ax-surface:#0c0c0e;--ax-surface-2:#141417;--ax-edge:#ffffff1a;position:relative;z-index:2;display:flex;flex-direction:column;min-height:100svh;max-width:1280px;margin:0 auto;padding:24px clamp(18px,4vw,48px);background:#000;color:#fafafa}
-.ax-top{display:flex;align-items:center}
+.ax-top{display:flex;align-items:center;flex-shrink:0}
 .ax-brand{display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
 .ax-brand svg{width:28px;height:32px}
 .ax-brand svg path{stroke-width:3.6;stroke-linecap:round}
@@ -118,9 +118,10 @@
 
 @media(min-width:1024px){
   .ax-landing{height:100svh;min-height:0;overflow:hidden;padding-block:clamp(14px,2.6vh,24px)}
-  .ax-stage{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);min-height:0;padding:clamp(10px,2.4vh,28px) 0;align-items:stretch;gap:clamp(28px,4vw,64px)}
-  .ax-copy{justify-content:center;gap:clamp(10px,1.8vh,18px);min-height:0}
-  .ax-copy h1{font-size:36px;line-height:1.02}
+  .ax-stage{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);min-height:0;padding:clamp(14px,2vh,28px) 0 clamp(8px,1.4vh,20px);align-items:stretch;gap:clamp(28px,4vw,64px)}
+  /* "safe center": se faltar altura, a coluna cresce para baixo em vez de subir por cima do logotipo. */
+  .ax-copy{justify-content:safe center;gap:clamp(10px,1.8vh,18px);min-height:0}
+  .ax-copy h1{font-size:clamp(28px,4.4vh,36px);line-height:1.02}
   .ax-sub{font-size:15px;line-height:1.55}
   .auth-card{padding:clamp(14px,2.2vh,20px)}
   .auth-card input{min-height:clamp(40px,5.4vh,48px)}
@@ -142,7 +143,9 @@
   .ax-footer{padding-top:6px}
   .ax-credits{order:0;flex:1 1 auto;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
-@media(min-width:1280px){.ax-copy h1{font-size:48px}}
+@media(min-width:1280px){.ax-copy h1{font-size:clamp(32px,5.6vh,48px)}}
+/* Telas baixas: o subtítulo fica em 2 linhas para o card de login caber sem rolagem. */
+@media(min-width:1024px) and (max-height:800px){.ax-sub{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;font-size:14px;line-height:1.5}}
 @media(min-width:1024px) and (max-height:700px){.ax-sub{display:none}}
 
 /* ---------- Modal de cadastro ---------- */
