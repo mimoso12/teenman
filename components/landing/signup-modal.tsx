@@ -1,6 +1,5 @@
 'use client';
 import {useCallback,useEffect,useId,useRef,useState,type ChangeEvent,type FormEvent} from 'react';
-import {useRouter} from 'next/navigation';
 import {AnimatePresence,motion} from 'motion/react';
 import {ArrowLeft,Camera,ImagePlus,X} from 'lucide-react';
 import {supabase} from '../../lib/supabase';
@@ -9,6 +8,7 @@ import {blobToDataUrl,cleanUsername,saveProfileMedia,savePendingProfile,username
 import CropFrame,{initialCrop,renderCrop,type Crop} from './crop-frame';
 import CodeStep from './code-step';
 import {spring} from './stagger';
+import {authMessage} from './auth-messages';
 
 type Picked = {file: File; src: string; crop: Crop} | null;
 type Step = 1 | 2 | 3;
@@ -18,7 +18,6 @@ const titles: Record<Step, string> = {1: 'Crie sua conta', 2: 'Monte seu perfil'
 const backToForm = ['email_exists', 'user_already_exists', 'weak_password', 'email_address_invalid', 'validation_failed'];
 
 export default function SignupModal({open, onClose}: {open: boolean; onClose: () => void}) {
-  const router = useRouter();
   const id = useId();
   const panel = useRef<HTMLDivElement>(null);
   const media = useRef<{avatar: Blob | null; banner: Blob | null}>({avatar: null, banner: null});
@@ -106,18 +105,18 @@ export default function SignupModal({open, onClose}: {open: boolean; onClose: ()
   async function verified() {
     if (!supabase) return;
     const displayName = name.trim(), handle = cleanUsername(username), {avatar: avatarBlob, banner: bannerBlob} = media.current;
-    const {data, error} = await supabase.auth.signInWithPassword({email, password}).catch(thrown => ({data: {user: null}, error: thrown as Error}));
+    const {data, error} = await supabase.auth.signInWithPassword({email, password}).catch(thrown => ({data: {user: null}, error: thrown as Error & {code?: string}}));
     if (error || !data.user) {
       const stored = savePendingProfile({email, username: handle, displayName, avatar: avatarBlob ? await blobToDataUrl(avatarBlob) : null, banner: bannerBlob ? await blobToDataUrl(bannerBlob) : null});
       setPassword('');
-      setDone(`E-mail confirmado! Não deu para entrar automaticamente agora: entre com sua senha na tela inicial${stored ? ' e seu perfil é montado nesse primeiro acesso.' : '.'}`);
+      setDone(`E-mail confirmado! Não deu para entrar automaticamente agora (${authMessage(error && 'code' in error ? error.code : undefined)}). Depois, entre com sua senha na tela inicial${stored ? ': seu perfil é montado nesse primeiro acesso.' : '.'}`);
       return;
     }
     setPassword('');
     const saved = await saveProfileMedia(supabase, data.user.id, {displayName, username: handle, avatar: avatarBlob, banner: bannerBlob});
     if (!saved.ok) { setDone(`Sua conta foi confirmada, mas ${saved.message} Você pode ajustar isso depois em Editar perfil.`); setGoFeed(true); return; }
     if (saved.usernameLost) { setDone(`Sua conta foi confirmada, mas @${handle} foi escolhido por outra pessoa agora há pouco. Defina outro @username em Editar perfil.`); setGoFeed(true); return; }
-    router.replace('/feed');
+    window.location.replace('/feed');
   }
 
   return <AnimatePresence>{open && <motion.div className="signup-backdrop" initial={{opacity: 0}} animate={{opacity: 1}} exit={{opacity: 0}} onMouseDown={event => { if (event.target === event.currentTarget) close(); }}>
@@ -132,7 +131,7 @@ export default function SignupModal({open, onClose}: {open: boolean; onClose: ()
         <AnimatePresence mode="wait" initial={false} custom={direction}>
           {done ? <motion.div key="done" className="signup-done" variants={steps} custom={direction} initial="initial" animate="animate" exit="exit" transition={spring}>
               <p role="status">{done}</p>
-              {goFeed ? <motion.button type="button" className="auth-submit" whileTap={{scale: .97}} onClick={() => router.replace('/feed')}>Ir para o feed</motion.button>
+              {goFeed ? <motion.button type="button" className="auth-submit" whileTap={{scale: .97}} onClick={() => window.location.replace('/feed')}>Ir para o feed</motion.button>
                 : <motion.button type="button" className="auth-submit" whileTap={{scale: .97}} onClick={onClose}>Voltar para o login</motion.button>}
             </motion.div>
           : step === 1 ? <motion.form key="step1" className="signup-fields" variants={steps} custom={direction} initial="initial" animate="animate" exit="exit" transition={spring} onSubmit={nextStep} noValidate>

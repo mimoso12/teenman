@@ -1,6 +1,5 @@
 'use client';
-import {useEffect,useState,type FormEvent} from 'react';
-import {useRouter} from 'next/navigation';
+import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {AnimatePresence,motion} from 'motion/react';
 import {X} from 'lucide-react';
 import {supabase} from '../../lib/supabase';
@@ -11,9 +10,15 @@ import {spring} from './stagger';
 import ForgotPasswordModal from './forgot-password-modal';
 import {SIGNUP_EVENT} from './signup-event';
 
+// Navegação completa ao entrar: o servidor renderiza o feed já com os cookies novos da sessão
+// (sem reaproveitar do cache do roteador um redirecionamento antigo de /feed para /).
+const enter = (path: string) => window.location.replace(path);
+
 export default function AuthCard() {
-  const router = useRouter();
   const [signupOpen, setSignupOpen] = useState(false);
+  // Com o cadastro aberto, quem leva ao feed é o modal (depois de salvar capa e foto), não o listener abaixo.
+  const signupActive = useRef(false);
+  useEffect(() => { signupActive.current = signupOpen; }, [signupOpen]);
   const [forgotOpen, setForgotOpen] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -34,11 +39,12 @@ export default function AuthCard() {
       window.history.replaceState(window.history.state, '', window.location.pathname);
     }
     let alive = true, routed = false;
-    const go = (path: string) => { if (routed) return; routed = true; router.replace(path); };
+    const go = (path: string) => { if (routed) return; routed = true; enter(path); };
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'PASSWORD_RECOVERY') go('/redefinir-senha');
-      // Durante a troca do código, a sessão inicial ainda não diz se é recuperação: espera o evento definitivo.
-      else if (session && (!callback || event === 'SIGNED_IN')) go('/feed');
+      // Só um login novo navega daqui. A sessão inicial (INITIAL_SESSION) é conferida no servidor em restore():
+      // um cookie vencido entrava aqui, o proxy devolvia para "/" e a trava `routed` impedia novas tentativas.
+      else if (session && event === 'SIGNED_IN' && !signupActive.current) go('/feed');
     });
     // Preserva sessões criadas pelo cliente antigo baseado em localStorage.
     async function restore() {
@@ -50,7 +56,12 @@ export default function AuthCard() {
           setTimeout(() => { if (alive) go('/feed'); }, 2500);
           return;
         }
-        if (data.session) { go('/feed'); return; }
+        if (data.session) {
+          // Confere a sessão com o Auth (como o proxy faz). Válida: feed. Vencida: limpa os cookies velhos para não ficar em vaivém.
+          const checked = await supabase!.auth.getUser();
+          if (checked.data.user) { go('/feed'); return; }
+          if (checked.error?.status && checked.error.status < 500) await supabase!.auth.signOut({ scope: 'local' });
+        }
         const project = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).hostname.split('.')[0];
         const key = `sb-${project}-auth-token`;
         const legacy = localStorage.getItem(key);
@@ -67,7 +78,7 @@ export default function AuthCard() {
     void restore();
     if (query.get('auth_error')) setMessage('Não deu para concluir a confirmação neste navegador. Se você abriu o link em outro aparelho, seu e-mail provavelmente já foi confirmado: entre com sua senha.');
     return () => { alive = false; data.subscription.unsubscribe(); };
-  }, [router]);
+  }, []);
 
   // Os cards da vitrine (Salas ao vivo, Cultura pop) abrem o cadastro por este evento.
   useEffect(() => {
@@ -91,16 +102,16 @@ export default function AuthCard() {
       }
       if (error) { setMessage(error.name === 'AuthRetryableFetchError' || error.status === 0 ? 'Sem conexão com o servidor de contas. Confira sua internet e tente novamente.' : authMessage(error.code)); return; }
       setPassword('');
-      if (data.session) router.replace('/feed');
+      if (data.session) enter('/feed');
     } catch { setMessage('Sem conexão no momento. Tente novamente.'); }
     finally { setBusy(false); }
   }
 
   async function afterVerified() {
     const { data, error } = await supabase!.auth.signInWithPassword({ email: email.trim(), password });
-    if (error || !data.session) { setVerifying(null); setMessage('E-mail confirmado! Entre com sua senha.'); return; }
+    if (error || !data.session) { setVerifying(null); setMessage(`E-mail confirmado! ${error ? authMessage(error.code) : 'Entre com sua senha.'}`); return; }
     setPassword('');
-    router.replace('/feed');
+    enter('/feed');
   }
 
   const locked = busy || checking;

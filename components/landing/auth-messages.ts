@@ -11,6 +11,8 @@ export function authMessage(code?: string) {
     case 'email_address_not_authorized': return 'O envio de e-mail de confirmação está restrito no Supabase para esse endereço. Configure um SMTP próprio ou use um e-mail autorizado.';
     case 'validation_failed': return 'Confira os dados: e-mail e senha precisam estar preenchidos corretamente.';
     case 'signup_disabled': return 'O cadastro está temporariamente indisponível.';
+    // Provedor "Email" desligado no painel do Supabase: nenhum login por senha funciona.
+    case 'email_provider_disabled': return 'O login por e-mail está desativado no servidor. Ative o provedor Email em Authentication → Sign In / Providers no painel do Supabase.';
     default: return 'Não foi possível concluir. Confira os dados e tente novamente.';
   }
 }
