@@ -256,13 +256,16 @@ button.bento-cover{font:inherit;color:#fff;background:var(--ax-surface-2);cursor
 .code-info{margin:0 4px;color:#d4ff00;font-size:13px}
 @media(max-width:380px){.code-boxes{gap:6px}.signup-panel input.code-box:not([type="range"]):not([type="file"]){height:54px;font-size:22px;border-radius:14px}}
 
-/* ---------- Continuar com Google ---------- */
-.auth-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;padding:0 18px;border:1px solid #ffffff1f;border-radius:999px;background:#141417;color:#fafafa;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:border-color .2s,background-color .2s}
-.auth-google:hover:not(:disabled){border-color:#ffffff40;background:#18181c}
-.auth-google:focus-visible{outline:2px solid var(--ax-lime,#d4ff00);outline-offset:2px}
-.auth-google:disabled{opacity:.55;cursor:default}
-.auth-google svg{flex-shrink:0}
+/* ---------- Continuar com Google / Discord ---------- */
+.auth-oauth{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;padding:0 18px;border:1px solid #ffffff1f;border-radius:999px;background:#141417;color:#fafafa;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:border-color .2s,background-color .2s}
+.auth-oauth:hover:not(:disabled){border-color:#ffffff40;background:#18181c}
+.auth-oauth:focus-visible{outline:2px solid var(--ax-lime,#d4ff00);outline-offset:2px}
+.auth-oauth:disabled{opacity:.55;cursor:default}
+.auth-oauth svg{flex-shrink:0}
+.auth-oauth-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px}
+.auth-discord:hover:not(:disabled){border-color:#5865f2;background:#5865f24d}
+.auth-discord:focus-visible{outline-color:#5865f2}
 .auth-card>.auth-or{margin-top:12px}
 .signup-fields>.auth-or{margin:12px 0 2px}
-@media(min-width:1024px) and (max-height:820px){.auth-google{min-height:clamp(40px,5.2vh,48px)}}
+@media(min-width:1024px) and (max-height:820px){.auth-oauth{min-height:clamp(40px,5.2vh,48px)}}
 .signup-fields>small.signup-google-hint{margin:4px 6px 0;color:#7d7b86;font-size:11px;line-height:1.45;text-align:center}

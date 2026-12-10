@@ -6,7 +6,7 @@ import {supabase} from '../../lib/supabase';
 import {authMessage} from './auth-messages';
 import SignupModal from './signup-modal';
 import CodeStep from './code-step';
-import GoogleButton from './google-button';
+import OAuthButton from './oauth-button';
 import {spring} from './stagger';
 import ForgotPasswordModal from './forgot-password-modal';
 import {SIGNUP_EVENT} from './signup-event';
@@ -123,7 +123,10 @@ export default function AuthCard() {
 
   const locked = busy || checking;
   return <section className="auth-card" aria-label="Entrar no Apollux">
-    <GoogleButton disabled={locked} onError={setMessage}/>
+    <div className="auth-oauth-row">
+      <OAuthButton provider="google" disabled={locked} onError={setMessage}/>
+      <OAuthButton provider="discord" disabled={locked} onError={setMessage}/>
+    </div>
     <div className="auth-or" aria-hidden="true"><span/>ou com e-mail<span/></div>
     <form onSubmit={authenticate} aria-label="Entrar no Apollux">
       <label htmlFor="email">E-mail</label>

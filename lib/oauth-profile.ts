@@ -46,31 +46,57 @@ async function claimUsername(client: SupabaseClient, userId: string, base: strin
 }
 
 const AVATAR_TYPES: Record<string, string> = {'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif'};
-const SEEDED = 'apollux_google_seeded';
+const SEEDED = 'apollux_oauth_seeded', LEGACY_SEEDED = 'apollux_google_seeded';
+export type OAuthProvider = 'google' | 'discord';
+
+function safeUrl(picture: string, host: RegExp) {
+  try {
+    const url = new URL(picture);
+    return url.protocol === 'https:' && host.test(url.hostname) && !url.username && !url.password ? url : null;
+  } catch { return null; }
+}
 
 /**
  * Foto do Google em 400px. Só aceita o CDN de fotos do Google: os metadados podem ser
  * alterados pela própria pessoa, então nunca buscamos uma URL arbitrária no servidor.
  */
 export function googleAvatarUrl(picture: string) {
-  try {
-    const url = new URL(picture);
-    if (url.protocol !== 'https:' || !/(^|\.)googleusercontent\.com$/.test(url.hostname) || url.username || url.password) return null;
-    url.pathname = url.pathname.replace(/=s\d+(-c)?$/, '=s400-c');
-    const href = url.href;
-    return href.length <= 2048 ? href : null;
-  } catch { return null; }
+  const url = safeUrl(picture, /(^|\.)googleusercontent\.com$/);
+  if (!url) return null;
+  url.pathname = url.pathname.replace(/=s\d+(-c)?$/, '=s400-c');
+  return url.href.length <= 2048 ? url.href : null;
 }
 
-/** Copia a foto do Google para profile-media/<uid>/ (as URLs do Google mudam quando a pessoa troca a foto lá). */
-async function importGoogleAvatar(client: SupabaseClient, userId: string, source: string) {
+/** Foto do Discord em 512px, só do CDN oficial do Discord. */
+export function discordAvatarUrl(picture: string) {
+  const url = safeUrl(picture, /^cdn\.discordapp\.com$/);
+  if (!url || !/^\/(embed\/)?avatars\//.test(url.pathname)) return null;
+  url.search = '?size=512';
+  return url.href.length <= 2048 ? url.href : null;
+}
+
+/** @ do Discord: o username da conta (nomes antigos "nome#1234" perdem o sufixo); sem ele, o e-mail. */
+export function discordUsernameBase(username: string, email: string, name: string) {
+  const handle = toUsername(username.replace(/#\d+$/, ''), 20);
+  return handle.length >= 3 ? handle : googleUsernameBase(email, name);
+}
+
+/** Qual provedor preencheu os metadados atuais (contas com Google e Discord ligados mostram o último login). */
+export function oauthSource(providers: string[], iss: string): OAuthProvider | null {
+  if (providers.includes('discord') && (/discord/i.test(iss) || !providers.includes('google'))) return 'discord';
+  if (providers.includes('google')) return 'google';
+  return null;
+}
+
+/** Copia a foto do provedor para profile-media/<uid>/ (as URLs externas mudam quando a pessoa troca a foto lá). */
+async function importAvatar(client: SupabaseClient, userId: string, source: string, provider: OAuthProvider) {
   try {
     const response = await fetch(source, {signal: AbortSignal.timeout(6000), redirect: 'error'});
     const type = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
     if (!response.ok || !AVATAR_TYPES[type]) return null;
     const blob = await response.blob();
     if (!blob.size || blob.size > 5 * 1024 * 1024) return null;
-    const path = `${userId}/avatar-google-${crypto.randomUUID()}.${AVATAR_TYPES[type]}`;
+    const path = `${userId}/avatar-${provider}-${crypto.randomUUID()}.${AVATAR_TYPES[type]}`;
     const upload = await client.storage.from('profile-media').upload(path, blob, {contentType: type, upsert: false, cacheControl: '3600'});
     if (upload.error) return null;
     return client.storage.from('profile-media').getPublicUrl(path).data.publicUrl;
@@ -78,16 +104,21 @@ async function importGoogleAvatar(client: SupabaseClient, userId: string, source
 }
 
 /**
- * Entrada pelo Google: nome, foto e @username vêm da conta Google na primeira vez e ficam até a pessoa mudar.
- * Depois disso (marca apollux_google_seeded nos metadados) nada é sobrescrito, nem se ela remover a foto ou o @.
+ * Entrada pelo Google ou Discord: nome, foto e @username vêm da conta na primeira vez e ficam até a pessoa mudar.
+ * Depois disso (marca apollux_oauth_seeded nos metadados) nada é sobrescrito, nem se ela remover a foto ou o @.
  * Também grava nome e @ nos metadados (as políticas de posts conferem user_metadata.display_name).
  */
 export async function ensureOAuthProfile(client: SupabaseClient, user: User) {
-  const providers = (user.app_metadata?.providers as string[] | undefined) || [user.app_metadata?.provider];
-  if (!providers.includes('google')) return;
   const meta = user.user_metadata || {};
-  const seeded = meta[SEEDED] === true;
-  const name = (text(meta.display_name) || text(meta.full_name) || text(meta.name) || (user.email || '').split('@')[0]).slice(0, 60);
+  const providers = ((user.app_metadata?.providers as string[] | undefined) || [user.app_metadata?.provider]).filter(Boolean) as string[];
+  const provider = oauthSource(providers, text(meta.iss));
+  if (!provider) return;
+  const seeded = meta[SEEDED] === true || meta[LEGACY_SEEDED] === true;
+  const claims = (meta.custom_claims || {}) as Record<string, unknown>;
+  const providerName = provider === 'discord'
+    ? text(claims.global_name) || text(meta.full_name) || text(meta.name).replace(/#\d+$/, '')
+    : text(meta.full_name) || text(meta.name);
+  const name = (text(meta.display_name) || providerName || (user.email || '').split('@')[0]).slice(0, 60);
 
   const read = await client.from('profiles').select('display_name,avatar_url,username').eq('id', user.id).maybeSingle();
   if (read.error) return;
@@ -95,15 +126,17 @@ export async function ensureOAuthProfile(client: SupabaseClient, user: User) {
   const patch: Record<string, string> = {};
   if (name && DEFAULT_NAMES.has(text(profile.display_name))) patch.display_name = name;
   if (!seeded && !profile.avatar_url) {
-    const google = googleAvatarUrl(text(meta.avatar_url) || text(meta.picture));
-    // Sem conseguir copiar (rede, tipo, tamanho), usa a própria URL do Google: melhor que ficar sem foto.
-    const avatar = google && (await importGoogleAvatar(client, user.id, google) || google);
+    const picture = text(meta.avatar_url) || text(meta.picture);
+    const remote = provider === 'discord' ? discordAvatarUrl(picture) : googleAvatarUrl(picture);
+    // Sem conseguir copiar (rede, tipo, tamanho), usa a própria URL do provedor: melhor que ficar sem foto.
+    const avatar = remote && (await importAvatar(client, user.id, remote, provider) || remote);
     if (avatar) patch.avatar_url = avatar;
   }
   if (!read.data) await client.from('profiles').upsert({id: user.id, display_name: name || 'Membro Apollux', ...patch}, {onConflict: 'id'});
   else if (Object.keys(patch).length) await client.from('profiles').update(patch).eq('id', user.id);
 
-  const username = profile.username || (seeded ? null : await claimUsername(client, user.id, googleUsernameBase(user.email || '', name)));
+  const base = provider === 'discord' ? discordUsernameBase(text(meta.name), user.email || '', name) : googleUsernameBase(user.email || '', name);
+  const username = profile.username || (seeded ? null : await claimUsername(client, user.id, base));
 
   const data: Record<string, string | boolean> = {};
   if (!text(meta.display_name) && name) Object.assign(data, {display_name: name, full_name: text(meta.full_name) || name});
