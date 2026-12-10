@@ -14,3 +14,13 @@ test('metadados antigos são compatíveis e JSON de vibe inválido não é rende
   assert.equal(profile.bio,'');assert.equal(profile.username,null);assert.equal(profile.current_ai_vibe,null);
   assert.equal(normalizeProfile({...profile,current_ai_vibe:{vibeName:'<script>'} as never}).current_ai_vibe,null);
 });
+import {normalizePinned,normalizeTags} from '../lib/profile-culture';
+test('afinidades e vibe fixada só aceitam valores conhecidos e capas https',()=>{
+  assert.deepEqual(normalizeTags(['musica','games','musica','<script>',3]),['musica','games']);
+  assert.equal(normalizeTags('musica').length,0);
+  assert.equal(normalizePinned({kind:'music',id:'curto',title:'X'}),null);
+  assert.equal(normalizePinned({kind:'podcast',id:'1',title:'X'}),null);
+  const book=normalizePinned({kind:'book',id:'OL1W',title:'  Torto   Arado ',subtitle:'Itamar Vieira Junior',cover:'javascript:alert(1)'});
+  assert.deepEqual(book,{kind:'book',id:'OL1W',title:'Torto Arado',subtitle:'Itamar Vieira Junior',cover:null});
+  assert.equal(normalizePinned({kind:'movie',id:'movie-1',title:'Duna',cover:'https://image.tmdb.org/t/p/w500/a.jpg'})?.cover,'https://image.tmdb.org/t/p/w500/a.jpg');
+});

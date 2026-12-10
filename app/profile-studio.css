@@ -1,0 +1,178 @@
+/* Perfil Apollux: mural cultural — ver DESIGN.md (preto puro, superfícies sólidas, lime como único destaque). */
+.pf{--pf-surface:#0c0c0e;--pf-surface-2:#141417;--pf-edge:#27272a;--pf-lime:#d4ff00;--pf-ink:#0a0d00;--pf-text:#fafafa;--pf-muted:#a3a3ad;background:#000;color:var(--pf-text);padding-bottom:120px}
+
+/* Barra superior */
+.pf-topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;height:56px;padding:0 16px;background:#000;border-bottom:1px solid #ffffff0f}
+.pf-topbar>a{display:grid;place-items:center;width:38px;height:38px;border-radius:999px;color:var(--pf-text);background:var(--pf-surface-2);border:1px solid var(--pf-edge);transition:border-color .2s}
+.pf-topbar>a:hover{border-color:#d4ff0080}
+.pf-topbar>a:focus-visible{outline:2px solid var(--pf-lime);outline-offset:2px}
+.pf-topbar div{min-width:0}
+.pf-topbar h1{margin:0;font-size:16px;font-weight:800;letter-spacing:-.02em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-topbar span{display:block;color:var(--pf-muted);font-size:12px}
+
+/* Mural: capa, avatar e identidade */
+.pf-hero{padding:14px 16px 0}
+.pf-banner{position:relative;aspect-ratio:3/1;min-height:132px;border-radius:28px;overflow:hidden;background:var(--pf-surface);border:1px solid var(--pf-edge)}
+.pf-banner img{display:block;width:100%;height:100%;object-fit:cover}
+.pf-banner::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0000 52%,#000000a6 100%);pointer-events:none}
+/* Sem capa: sulcos de vinil saindo do canto, no tom das superfícies. */
+.pf-banner-empty{position:absolute;inset:0;background:repeating-radial-gradient(circle at 88% 120%,#141417 0 2px,#0c0c0e 2px 9px)}
+.pf-id{position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:-58px;padding:0 18px}
+.pf-avatar{flex-shrink:0;width:120px;height:120px;padding:3px;border-radius:50%;background:var(--pf-lime)}
+.pf-avatar>img,.pf-avatar>span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;border:4px solid #000;background:var(--pf-surface-2);object-fit:cover;font-family:var(--font-space),system-ui,sans-serif;font-size:44px;font-weight:800;color:var(--pf-text)}
+.pf-actions{padding-bottom:6px}
+.pf-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 20px;border-radius:999px;font:inherit;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer;white-space:nowrap;transition:border-color .2s,background-color .2s}
+.pf-btn:focus-visible{outline:2px solid var(--pf-lime);outline-offset:3px}
+.pf-btn:disabled{opacity:.6;cursor:default}
+.pf-btn-ghost{background:var(--pf-surface-2);border:1px solid var(--pf-edge);color:var(--pf-text)}
+.pf-btn-ghost:hover:not(:disabled){border-color:#d4ff0080}
+.pf-btn-lime{background:var(--pf-lime);border:1px solid var(--pf-lime);color:var(--pf-ink)}
+.pf-btn-lime:hover:not(:disabled){background:#e0ff4d}
+
+.pf-info{padding:16px 4px 0}
+.pf-name{margin:0;font-family:var(--font-space),system-ui,sans-serif;font-size:clamp(26px,4.4vw,34px);font-weight:800;letter-spacing:-.045em;line-height:1.02;overflow-wrap:anywhere}
+.pf-handle{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:6px 0 0;color:var(--pf-muted);font-size:14px}
+.pf-category{display:inline-flex;align-items:center;gap:8px;color:#d6d4de}
+.pf-category::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--pf-lime)}
+.pf-bio{max-width:58ch;margin:14px 0 0;color:#e4e4e7;font-size:15px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4;overflow:hidden}
+
+/* Pílulas de afinidade */
+.pf-tags{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none}
+.pf-tags li{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px;border-radius:999px;background:var(--pf-surface-2);border:1px solid var(--pf-edge);font-size:13px;font-weight:600}
+.pf-tags svg{color:var(--pf-lime)}
+.pf-tags-add{margin-top:16px;height:32px;padding:0 14px;border-radius:999px;border:1px dashed #3f3f46;background:transparent;color:var(--pf-muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.pf-tags-add:hover{color:var(--pf-text);border-color:#d4ff0080}
+.pf-tags-add:focus-visible{outline:2px solid var(--pf-lime);outline-offset:2px}
+
+/* Números */
+.pf-stats{display:flex;flex-wrap:wrap;gap:8px 26px;margin:18px 0 0}
+.pf-stats>div{display:flex;flex-direction:column-reverse}
+.pf-stats dd{margin:0;font-family:var(--font-space),system-ui,sans-serif;font-size:20px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.pf-stats dt{color:var(--pf-muted);font-size:12px}
+.pf-stats .pf-stats-date{font-size:16px;line-height:1.5}
+
+/* Vibe / Tocando agora */
+.pf-vibe{position:relative;isolation:isolate;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;margin-top:20px;padding:14px 16px 14px 14px;border-radius:24px;background:var(--pf-surface);border:1px solid var(--pf-edge);overflow:hidden}
+.pf-vibe-backdrop{position:absolute;inset:-30%;z-index:-2;width:160%;height:160%;object-fit:cover;filter:blur(34px) saturate(1.3);opacity:.5}
+.pf-vibe::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#000000b3,#0000008c)}
+.pf-vibe-disc{position:relative;width:72px;height:72px;border-radius:50%;background:repeating-radial-gradient(circle,#050505 0 2px,#1f1f23 2.5px,#08080a 3px 4.5px);box-shadow:0 0 0 1px #ffffff14;display:grid;place-items:center}
+.pf-vibe-label{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;overflow:hidden;background:var(--pf-lime);color:var(--pf-ink)}
+.pf-vibe-label img{width:100%;height:100%;object-fit:cover}
+.pf-vibe-hole{position:absolute;width:6px;height:6px;border-radius:50%;background:#000}
+.pf-vibe-poster{display:grid;place-items:center;width:56px;aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:var(--pf-surface-2);color:var(--pf-muted);box-shadow:0 0 0 1px #ffffff1a}
+.pf-vibe-poster.is-book{border-radius:4px 12px 12px 4px}
+.pf-vibe-poster img{width:100%;height:100%;object-fit:cover}
+.pf-vibe-text{min-width:0}
+.pf-vibe-kicker{display:flex;align-items:center;gap:8px;color:var(--pf-lime);font-size:12px;font-weight:700}
+.pf-vibe-text strong{display:block;margin-top:4px;font-family:var(--font-space),system-ui,sans-serif;font-size:18px;font-weight:800;letter-spacing:-.03em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-vibe-text small{display:block;margin-top:2px;color:#c9c7d0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-vibe-play{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:0;background:var(--pf-lime);color:var(--pf-ink);cursor:pointer}
+.pf-vibe-play:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.pf-vibe-note{margin:8px 6px 0;color:var(--pf-muted);font-size:12px}
+.pf-eq{display:inline-flex;align-items:flex-end;gap:2px;height:11px}
+.pf-eq i{width:3px;height:4px;border-radius:2px;background:currentColor}
+.pf-eq.is-on i{animation:pf-eq 1s ease-in-out infinite}
+.pf-eq.is-on i:nth-child(2){animation-delay:-.35s}
+.pf-eq.is-on i:nth-child(3){animation-delay:-.7s}
+@keyframes pf-eq{0%,100%{height:3px}50%{height:11px}}
+.pf-vibe-empty{grid-template-columns:auto minmax(0,1fr);width:100%;text-align:left;font:inherit;color:var(--pf-text);border-style:dashed;border-color:#3f3f46;background:transparent;cursor:pointer}
+.pf-vibe-empty::before{display:none}
+.pf-vibe-empty:hover{border-color:#d4ff0080}
+.pf-vibe-empty:focus-visible{outline:2px solid var(--pf-lime);outline-offset:2px}
+.pf-vibe-empty-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--pf-lime);color:var(--pf-ink)}
+.pf-vibe-empty strong{display:block;font-size:15px}
+.pf-vibe-empty small{display:block;margin-top:2px;color:var(--pf-muted);font-size:13px}
+
+/* Abas com pílula deslizante */
+.pf-tabs{position:sticky;top:56px;z-index:15;display:flex;gap:4px;margin:22px 16px 12px;padding:4px;border-radius:999px;background:var(--pf-surface);border:1px solid var(--pf-edge);box-shadow:0 -12px 0 #000}
+.pf-tabs button{position:relative;flex:1 1 0;min-width:0;height:40px;padding:0 8px;border:0;border-radius:999px;background:transparent;color:var(--pf-muted);font:inherit;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer;transition:color .2s}
+.pf-tabs button:hover{color:var(--pf-text)}
+.pf-tabs button[aria-selected="true"]{color:var(--pf-ink)}
+.pf-tabs button:focus-visible{outline:2px solid var(--pf-lime);outline-offset:2px}
+.pf-tab-pill{position:absolute;inset:0;border-radius:999px;background:var(--pf-lime)}
+.pf-tab-text{position:relative;z-index:1}
+
+/* Publicações */
+.pf-panel{display:flex;flex-direction:column;gap:10px;padding:0 16px}
+.pf .social-post.pf-post{margin:0;padding:16px;border:1px solid var(--pf-edge);border-radius:24px;background:var(--pf-surface)}
+.pf .social-post.pf-post:hover{border-color:#3f3f46}
+.pf .pf-post .social-post-heading{display:flex;align-items:baseline;gap:8px}
+.pf .pf-post .post-date{color:var(--pf-muted);font-size:13px}
+.pf .pf-post .profile-repost-label{display:flex;align-items:center;gap:6px;margin-bottom:6px;color:var(--pf-muted);font-size:12px;font-weight:600}
+.pf .pf-post .profile-repost-label svg{color:var(--pf-lime)}
+.pf .pf-post .post-actions{display:flex;align-items:center;gap:6px;margin-top:10px}
+.pf .pf-post .post-actions>a{display:grid;place-items:center;min-width:38px;height:38px;border-radius:999px;color:var(--pf-muted)}
+.pf .pf-post .post-actions>a:hover{color:var(--pf-text);background:var(--pf-surface-2)}
+.pf .pf-post .post-actions>a.pf-post-open{margin-left:auto;padding:0 14px;font-size:13px;font-weight:700;color:var(--pf-text);background:var(--pf-surface-2);border:1px solid var(--pf-edge)}
+.pf .pf-post .post-actions>a.pf-post-open:hover{border-color:#d4ff0080}
+.pf .pf-post .post-actions>a:focus-visible{outline:2px solid var(--pf-lime);outline-offset:2px}
+.pf .social-status,.pf .social-message{margin:8px 0}
+.pf-empty{padding:36px 20px;border:1px dashed #3f3f46;border-radius:24px;text-align:center}
+.pf-empty h2{margin:0;font-family:var(--font-space),system-ui,sans-serif;font-size:20px;font-weight:800;letter-spacing:-.03em}
+.pf-empty p{margin:8px auto 0;max-width:40ch;color:var(--pf-muted);font-size:14px;line-height:1.5}
+
+@media(max-width:600px){
+  .pf-hero{padding:12px 12px 0}
+  .pf-banner{border-radius:24px;min-height:112px}
+  .pf-id{margin-top:-46px;padding:0 12px}
+  .pf-avatar{width:96px;height:96px}
+  .pf-avatar>span{font-size:36px}
+  .pf-btn{height:40px;padding:0 16px;font-size:13px}
+  .pf-tabs{margin:20px 12px 10px}
+  .pf-tabs button{font-size:13px;padding:0 4px}
+  .pf-panel{padding:0 12px}
+  .pf-vibe{gap:12px;padding:12px}
+  .pf-vibe-disc{width:60px;height:60px}
+  .pf-vibe-label{width:28px;height:28px}
+}
+@media(prefers-reduced-motion:reduce){.pf-eq.is-on i{animation:none;height:8px}}
+
+/* Editor de perfil: recorte de capa e foto, afinidades e vibe fixada */
+.profile-edit-dialog.pf-edit{max-width:620px;border-radius:28px;background:#0c0c0e;border:1px solid #27272a}
+.pf-edit .crop-frame{position:relative;overflow:hidden;background:#141417;touch-action:none;user-select:none}
+.pf-edit .crop-frame.has-image{cursor:grab}
+.pf-edit .crop-frame.has-image:active{cursor:grabbing}
+.pf-edit .crop-frame img{position:absolute;left:0;top:0;max-width:none;pointer-events:none;will-change:transform}
+.pf-edit .crop-frame:focus-visible{outline:2px solid #d4ff00;outline-offset:2px}
+.pf-edit-media{position:relative;margin:16px 16px 0}
+.pf-crop-banner{width:100%;aspect-ratio:3/1;border-radius:22px;overflow:hidden;background:#141417}
+.pf-crop-avatar{position:absolute;left:18px;bottom:-40px;width:96px;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#141417;box-shadow:0 0 0 4px #0c0c0e,0 0 0 7px #d4ff00}
+.pf-crop-static img{display:block;width:100%;height:100%;object-fit:cover}
+.pf-crop-empty{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:100%;color:#77757f;font-size:13px;font-weight:600}
+.pf-crop-avatar .pf-crop-empty{font-size:32px;font-weight:800;color:#fafafa}
+.pf-edit-crop{display:flex;justify-content:flex-end;gap:10px;padding:12px 16px 0 132px}
+.pf-edit-crop>div{display:grid;gap:8px;min-width:0;flex:0 1 160px}
+.pf-edit-pick{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 12px;border:1px solid #ffffff1f;border-radius:999px;background:#141417;color:#ebe9f0;font-size:13px;font-weight:700;cursor:pointer}
+.pf-edit-pick:hover{border-color:#d4ff0080}
+.pf-edit-pick:focus-within{outline:2px solid #d4ff00;outline-offset:2px}
+.pf-edit-pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.pf-edit-zoom{width:100%;accent-color:#d4ff00}
+.pf-edit-hint{margin:10px 16px 0;color:#86848f;font-size:12px;text-align:right}
+.pf-edit .profile-edit-fields{padding-top:18px}
+.pf-edit-tags,.pf-pin{margin:6px 0 0;padding:0;border:0;min-width:0}
+.pf-edit-tags legend,.pf-pin legend{padding:0;margin-bottom:8px;color:#c9c7d0;font-size:13px;font-weight:600}
+.pf-edit-tags>div{display:flex;flex-wrap:wrap;gap:8px}
+.pf-edit-tags button,.pf-pin-kinds button{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;border:1px solid #27272a;background:#141417;color:#d6d4de;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.pf-edit-tags button[aria-pressed="true"],.pf-pin-kinds button[aria-checked="true"]{background:#d4ff00;border-color:#d4ff00;color:#0a0d00}
+.pf-edit-tags button:focus-visible,.pf-pin-kinds button:focus-visible,.pf-pin-results button:focus-visible,.pf-pin-current button:focus-visible{outline:2px solid #d4ff00;outline-offset:2px}
+.pf-pin-kinds{display:flex;flex-wrap:wrap;gap:8px}
+.pf-pin-search{display:flex;align-items:center;gap:10px;margin-top:10px;padding:0 16px;height:44px;border-radius:999px;background:#141417;border:1px solid #27272a;color:#86848f}
+.pf-pin-search:focus-within{border-color:#d4ff0099}
+.pf-edit .pf-pin-search input{flex:1;min-width:0;height:100%;margin:0;padding:0;border:0;background:transparent;color:#fafafa;font:inherit;font-size:14px;outline:none}
+.pf-pin-status{margin:8px 4px 0;color:#86848f;font-size:12px}
+.pf-pin-results{display:grid;gap:4px;margin:8px 0 0;padding:0;list-style:none}
+.pf-pin-results button,.pf-pin-current{display:flex;align-items:center;gap:12px;width:100%;padding:8px;border-radius:16px;border:1px solid transparent;background:transparent;color:#fafafa;font:inherit;text-align:left;cursor:pointer}
+.pf-pin-results button:hover{background:#141417;border-color:#27272a}
+.pf-pin-current{margin-bottom:10px;background:#141417;border-color:#d4ff0066;cursor:default}
+.pf-pin-results img,.pf-pin-results span[aria-hidden],.pf-pin-current>img,.pf-pin-current>span[aria-hidden]{flex-shrink:0;width:40px;height:40px;border-radius:10px;object-fit:cover;background:#27272a}
+.pf-pin-results button>span:last-child,.pf-pin-current>span:not([aria-hidden]){flex:1;min-width:0}
+.pf-pin strong{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-pin small{display:block;color:#a3a3ad;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-pin-current button{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:0;background:#27272a;color:#fafafa;cursor:pointer}
+@media(max-width:600px){.pf-edit-crop{padding-left:16px;padding-top:52px}.pf-edit-crop>div{flex:1 1 0}.pf-edit-hint{text-align:left}}
+.pf-edit .profile-edit-fields>label{margin:14px 0;padding:10px 16px 0;border:1px solid #27272a;border-radius:20px;background:#141417;color:#a3a3ad}
+.pf-edit .profile-edit-fields>label:focus-within{border-color:#d4ff0099;color:#d4ff00}
+.pf-edit .profile-edit-fields>small{display:block;margin-top:16px;color:#86848f}
+.pf-edit form>header{background:#0c0c0e;border-bottom-color:#ffffff12}
+.pf-edit form>header>.pill.solid{background:#d4ff00;color:#0a0d00;border-color:#d4ff00}
+.profile-edit-dialog.pf-edit::backdrop{background:#000000b8;backdrop-filter:none}

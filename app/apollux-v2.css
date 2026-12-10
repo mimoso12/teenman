@@ -82,6 +82,8 @@
 
 /* ---------- Dock móvel: flutuante, vidro fosco ---------- */
 @media(max-width:760px){
+  /* A Dock substitui a sidebar e a coluna direita no mobile (esta folha vem depois de feed-redesign.css). */
+  .social-shell>.social-sidebar,.social-shell>.social-discovery{display:none}
   .mobile-dock{bottom:max(14px,env(safe-area-inset-bottom));width:min(420px,calc(100% - 28px));padding:6px;border:1px solid #ffffff1f;border-radius:999px;background:rgba(12,12,14,.62);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4)}
   .mobile-dock .dock-item{display:flex}
   .mobile-dock .dock-item>a{position:relative;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;color:#d6d4de}

@@ -2,11 +2,14 @@
 import {sendSocialNotification,removeSocialNotification} from '../lib/notifications';
 import { useCallback,useEffect,useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft,BriefcaseBusiness,CalendarDays,Disc3,Play,Heart,MessageCircle,Repeat2 } from 'lucide-react';
+import { ArrowLeft,BookOpen,Clapperboard,Gamepad2,Heart,MessageCircle,Music2,PencilLine,Repeat2,Trophy,Tv } from 'lucide-react';
+import {cultureTags,emptyCulture,loadProfileCulture,type CultureTag,type ProfileCulture} from '../lib/profile-culture';
+import ProfileTabs from './profile-tabs';
+import ProfileVibeCard from './profile-vibe-card';
+import TapButton from './tap-button';
 import { supabase } from '../lib/supabase';
 import { fetchProfile,profileImage,type ProfileData } from '../lib/profile';
 import { trackFromProfile } from '../lib/vibe';
-import { localMusicVibe } from '../lib/music-vibe';
 import { splitPost,userHandle } from '../lib/post-media';
 import {loadPostAuthors,postPresentation,type FeedPost,type PostAuthor} from '../lib/post-composer';
 import PostAvatar from './post-avatar';
@@ -17,8 +20,17 @@ import {loadProfileTimeline} from '../lib/reposts';
 import {useReposts} from './use-reposts';
 import RepostButton from './repost-button';
 type Post=FeedPost & {replyTo?:string;repostedAt?:string;timelineAt?:string};
-type Tab='posts'|'replies'|'catalog'|'likes'|'reposts';
-const tabs:{id:Tab;label:string}[]=[{id:'posts',label:'Posts'},{id:'reposts',label:'Republicações'},{id:'replies',label:'Respostas'},{id:'catalog',label:'Filmes & Livros'},{id:'likes',label:'Curtidas'}];
+type Tab='posts'|'culture'|'replies'|'likes';
+// "Posts" já mistura publicações próprias e republicações (loadProfileTimeline).
+const tabs:{id:Tab;label:string}[]=[{id:'posts',label:'Posts'},{id:'culture',label:'Cultura pop'},{id:'replies',label:'Respostas'},{id:'likes',label:'Curtidas'}];
+const tagIcons:Record<CultureTag,typeof Music2>={musica:Music2,cinema:Clapperboard,series:Tv,games:Gamepad2,livros:BookOpen,esportes:Trophy};
+const culturePost=/filme|livro|cinema|s[ée]rie|leitura|trailer|hist[óo]ria|m[úu]sica|[áa]lbum|disco|faixa|game|jogo|spotify|tmdb/i;
+const emptyCopy:Record<Tab,{title:(owner:boolean)=>string;body:(owner:boolean)=>string}>={
+  posts:{title:owner=>owner?'Seu mural está esperando o primeiro post.':'Nenhum post por aqui ainda.',body:owner=>owner?'Comente o filme de ontem ou a música que não sai da sua cabeça.':'Quando aparecer algo novo, você vê aqui.'},
+  culture:{title:()=>'Nada de cultura pop por enquanto.',body:()=>'Posts sobre músicas, filmes, séries, livros e games aparecem nesta aba.'},
+  replies:{title:()=>'Nenhuma resposta ainda.',body:()=>'Respostas em conversas do feed aparecem aqui.'},
+  likes:{title:()=>'Nenhuma curtida ainda.',body:()=>'Os posts curtidos por este perfil aparecem aqui.'},
+};
 export default function ProfileScreen({initialProfile,viewerId}:{initialProfile:ProfileData;viewerId:string|null}){
   const music=useMusic();const [profile,setProfile]=useState(initialProfile);
   const userId=music.user?.id||viewerId,isOwner=userId===profile.id;
@@ -28,8 +40,9 @@ export default function ProfileScreen({initialProfile,viewerId}:{initialProfile:
   const [postCount,setPostCount]=useState<number|null>(null),[counts,setCounts]=useState<{following:number|null;followers:number|null}>({following:null,followers:null});
   const republications=useReposts(items.filter(post=>!post.replyTo).map(post=>post.id),userId);
   const [following,setFollowing]=useState(false),[followBusy,setFollowBusy]=useState(false);
+  const [culture,setCulture]=useState<ProfileCulture>(emptyCulture);
+  useEffect(()=>{if(!supabase)return;let active=true;setCulture(emptyCulture);void loadProfileCulture(supabase,profile.id).then(result=>{if(active)setCulture(result);});return()=>{active=false;};},[profile.id]);
   const track=trackFromProfile(profile);
-  const vibe=profile.current_ai_vibe||(track?{...localMusicVibe(track.name,track.artist),source:'fallback' as const}:null);
   useEffect(()=>{if(music.ownerProfile?.id===profile.id)setProfile(music.ownerProfile);},[music.ownerProfile,profile.id]);
   useEffect(()=>{if(track)music.offerTrack(track);},[profile.current_spotify_track_id]);
   const loadCounts=useCallback(async()=>{
@@ -59,8 +72,8 @@ export default function ProfileScreen({initialProfile,viewerId}:{initialProfile:
           if(result.error)throw result.error;
           const profiles=await loadPostAuthors(supabase,(result.data||[]).map(row=>row.author_id));if(active)setAuthors(profiles);
           if(active)setItems((result.data||[]).map(row=>({...row,id:`reply-${row.id}`,replyTo:row.post_id})));
-        }else if(tab==='posts'||tab==='reposts'){
-          const posts=await loadProfileTimeline(supabase,profile.id,tab==='reposts');
+        }else if(tab==='posts'){
+          const posts=await loadProfileTimeline(supabase,profile.id);
           const profiles=await loadPostAuthors(supabase,posts.map(post=>post.author_id));if(active){setAuthors(profiles);setItems(posts);}
         }else{
           let ids:string[]|null=null;
@@ -73,7 +86,7 @@ export default function ProfileScreen({initialProfile,viewerId}:{initialProfile:
           const result=await query;if(result.error)throw result.error;
           const posts=(result.data||[]) as Post[];
           const profiles=await loadPostAuthors(supabase,posts.map(post=>post.author_id));if(active)setAuthors(profiles);
-          if(active)setItems(tab==='catalog'?posts.filter(post=>/filme|livro|cinema|série|serie|leitura|trailer|história/i.test(post.content)||splitPost(post.content).media?.kind==='embed'):posts);
+          if(active)setItems(tab==='culture'?posts.filter(post=>culturePost.test(post.content)||splitPost(post.content).media?.kind==='embed'):posts);
         }
       }catch{if(active){setItems([]);setNotice('Não foi possível carregar esta atividade. Tente novamente mais tarde.');}}
       finally{if(active)setLoading(false);}
@@ -88,14 +101,46 @@ export default function ProfileScreen({initialProfile,viewerId}:{initialProfile:
     }catch{setNotice('Não foi possível atualizar sua conexão. Tente novamente.');}finally{setFollowBusy(false);}
   }
   const avatar=profileImage(profile.avatar_url),banner=profileImage(profile.banner_url);
-  return <main className="social-main profile-main">
-    <header className="profile-topbar"><Link href="/feed" aria-label="Voltar ao feed"><ArrowLeft size={21}/></Link><div><h1>{profile.display_name}</h1><span>{postCount===null?'Publicações':`${postCount} ${postCount===1?'post':'posts'}`}</span></div></header>
-    <section className="profile-hero"><div className="profile-banner">{banner&&<img src={banner} alt={`Capa de ${profile.display_name}`}/>}</div><div className="profile-avatar-actions"><div className="profile-big-avatar">{avatar?<img src={avatar} alt={`Foto de ${profile.display_name}`}/>:profile.display_name.slice(0,1).toUpperCase()}</div>{isOwner?<button className="pill outline" onClick={()=>setEditing(true)}>Editar perfil</button>:userId?<button className={`pill ${following?'outline':'solid'}`} disabled={followBusy} onClick={follow}>{followBusy?'Aguarde…':following?'Seguindo':'Seguir'}</button>:<Link className="pill outline" href="/">Entrar para seguir</Link>}</div><div className="profile-information"><h2>{profile.display_name}</h2><p className="profile-username">{profile.username?`@${profile.username}`:userHandle(profile.display_name,profile.id)}</p>{profile.bio&&<p className="profile-bio">{profile.bio}</p>}<div className="profile-metadata">{profile.category&&<span><BriefcaseBusiness size={16}/>{profile.category}</span>}{profile.created_at&&<span><CalendarDays size={16}/>Ingressou em {new Date(profile.created_at).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</span>}</div><div className="profile-counts"><span><strong>{counts.following??'—'}</strong> Seguindo</span><span><strong>{counts.followers??'—'}</strong> {counts.followers===1?'Seguidor':'Seguidores'}</span></div>
-      <div className="profile-music-card"><div className={`profile-mini-record${music.playing&&music.track?.id===track?.id?' spinning':''}`}>{track?.cover?<img src={track.cover} alt=""/>:<Disc3 size={25}/>}</div><div><span>OUVINDO / VIBE ATUAL</span><strong>{track?.name||'Sua próxima trilha começa aqui'}</strong>{track&&<small>{track.artist}</small>}<p>✨ IA Vibe: {vibe?vibe.vibeName:'ainda sem música'}{vibe?.source==='fallback'?' · modo local':''}</p></div>{track?<button className="pill outline" onClick={()=>music.selectTrack(track,false)}><Play size={13}/>Ouvir junto</button>:isOwner?<button className="pill outline" onClick={()=>document.querySelector<HTMLButtonElement>('.flying-vinyl-launcher')?.click()}>Escolher música</button>:null}</div>
-    </div></section>
-    <div className="profile-tabs" role="tablist" aria-label="Publicações do perfil">{tabs.map(item=><button key={item.id} role="tab" aria-selected={tab===item.id} onClick={()=>setTab(item.id)}>{item.label}</button>)}</div>
+  const pinned=culture.pinned||(track?{kind:'music' as const,id:track.id,title:track.name,subtitle:track.artist,cover:track.cover}:null);
+  const pinnedIsLive=pinned?.kind==='music'&&music.track?.id===pinned.id,pinnedPlaying=pinnedIsLive&&music.playing;
+  function playPinned(){
+    if(!pinned||pinned.kind!=='music')return;
+    if(pinnedIsLive){music.togglePlayback();return;}
+    const next={id:pinned.id,name:pinned.title,artist:pinned.subtitle,cover:pinned.cover};
+    if(isOwner)music.playTrack(next);else music.selectTrack(next,false);
+  }
+  const handle=profile.username?`@${profile.username}`:userHandle(profile.display_name,profile.id);
+  const joined=profile.created_at?new Date(profile.created_at).toLocaleDateString('pt-BR',{month:'short',year:'numeric'}).replace('.',''):null;
+  return <main className="social-main pf">
+    <header className="pf-topbar"><Link href="/feed" aria-label="Voltar ao feed"><ArrowLeft size={20}/></Link><div><h1>{profile.display_name}</h1><span>{postCount===null?'Publicações':`${postCount} ${postCount===1?'post':'posts'}`}</span></div></header>
+    <section className="pf-hero" aria-label={`Perfil de ${profile.display_name}`}>
+      <div className="pf-banner">{banner?<img src={banner} alt={`Capa de ${profile.display_name}`}/>:<span className="pf-banner-empty" aria-hidden="true"/>}</div>
+      <div className="pf-id">
+        <div className="pf-avatar">{avatar?<img src={avatar} alt={`Foto de ${profile.display_name}`}/>:<span aria-hidden="true">{profile.display_name.slice(0,1).toUpperCase()}</span>}</div>
+        <div className="pf-actions">{isOwner
+          ?<TapButton className="pf-btn pf-btn-ghost" onClick={()=>setEditing(true)}><PencilLine size={15}/>Editar perfil</TapButton>
+          :userId?<TapButton className={`pf-btn ${following?'pf-btn-ghost':'pf-btn-lime'}`} disabled={followBusy} onClick={follow}>{followBusy?'Aguarde…':following?'Seguindo':'Seguir'}</TapButton>
+          :<Link className="pf-btn pf-btn-lime" href="/">Entrar para seguir</Link>}</div>
+      </div>
+      <div className="pf-info">
+        <h2 className="pf-name">{profile.display_name}</h2>
+        <p className="pf-handle"><span>{handle}</span>{profile.category&&<span className="pf-category">{profile.category}</span>}</p>
+        {profile.bio&&<p className="pf-bio">{profile.bio}</p>}
+        {culture.tags.length>0?<ul className="pf-tags" aria-label="Afinidades culturais">{culture.tags.map(tag=>{const Icon=tagIcons[tag];return <li key={tag}><Icon size={14} aria-hidden="true"/>{cultureTags.find(item=>item.id===tag)?.label}</li>;})}</ul>
+          :isOwner&&<button type="button" className="pf-tags-add" onClick={()=>setEditing(true)}>Adicionar afinidades</button>}
+        <dl className="pf-stats">
+          <div><dt>Seguindo</dt><dd>{counts.following??'—'}</dd></div>
+          <div><dt>{counts.followers===1?'Seguidor':'Seguidores'}</dt><dd>{counts.followers??'—'}</dd></div>
+          {joined&&<div><dt>No Apollux desde</dt><dd className="pf-stats-date">{joined}</dd></div>}
+        </dl>
+        <ProfileVibeCard item={pinned} live={pinnedIsLive} playing={pinnedPlaying} isOwner={isOwner} onPlay={playPinned} onEdit={()=>setEditing(true)}/>
+      </div>
+    </section>
+    <ProfileTabs tabs={tabs} value={tab} onSelect={setTab}/>
+    <div id="pf-panel" role="tabpanel" aria-labelledby={`pf-tab-${tab}`} className="pf-panel">
     {notice&&<p className="social-message" role="status">{notice}</p>}{republications.error&&<p className="social-message" role="status">{republications.error}<button onClick={republications.retry}>Tentar novamente</button></p>}
-    {loading?<p className="social-status" role="status">Carregando publicações…</p>:items.length===0&&!notice?<section className="social-empty"><h2>{isOwner?'Suas histórias começam aqui.':'Ainda sem publicações por aqui.'}</h2><p>{tab==='posts'?'As publicações aparecem nesta aba.':'A atividade deste perfil aparecerá aqui.'}</p></section>:items.map(post=>{const parsed=postPresentation(post),author=authors[post.author_id],authorName=author?.name||post.author_name;return <article className="social-post" key={post.id}><Link href={`/profile/${post.author_id}`}><PostAvatar name={authorName} url={author?.avatar||(post.author_id===profile.id?avatar:null)}/></Link><div className="social-post-body">{post.repostedAt&&<div className="profile-repost-label"><Repeat2 size={14}/>🔁 Republicado por {profile.display_name}</div>}<div className="social-post-heading"><strong><Link href={`/profile/${post.author_id}`}>{authorName}</Link></strong><span className="post-date">· {new Date(post.created_at).toLocaleDateString('pt-BR',{day:'numeric',month:'short'})}</span></div>{post.replyTo&&<small className="profile-reply-label">Em resposta a uma conversa</small>}{parsed.text&&<p className="social-post-text">{parsed.text}</p>}{parsed.media&&<PostMedia media={parsed.media}/>}<div className="post-actions profile-post-actions"><Link aria-label={`Comentar publicação de ${authorName}`} href={`/feed?view=explore&q=${encodeURIComponent(post.content.slice(0,35))}`}><MessageCircle size={19}/></Link>{!post.replyTo&&<RepostButton count={republications.rows.filter(row=>row.post_id===post.id).length} active={republications.rows.some(row=>row.post_id===post.id&&row.user_id===userId)} disabled={!userId||republications.loading||Boolean(republications.busy)||Boolean(republications.error)} onClick={()=>void republications.toggle(post.id)}/>}<Link aria-label="Curtir no feed" href={`/feed?view=explore&q=${encodeURIComponent(post.content.slice(0,35))}`}><Heart size={19}/></Link></div><Link className="profile-post-conversation" href={`/feed?view=explore&q=${encodeURIComponent(post.content.slice(0,35))}`}>Ver conversa</Link></div></article>;})}
-    {isOwner&&<ProfileEditor profile={profile} open={editing} onClose={()=>setEditing(false)} onSaved={next=>{setProfile(next);void music.refreshOwner();}}/>}
+    {loading?<p className="social-status" role="status">Carregando publicações…</p>:items.length===0&&!notice?<section className="pf-empty"><h2>{emptyCopy[tab].title(isOwner)}</h2><p>{emptyCopy[tab].body(isOwner)}</p></section>:items.map(post=>{const parsed=postPresentation(post),author=authors[post.author_id],authorName=author?.name||post.author_name,search=`/feed?view=explore&q=${encodeURIComponent(post.content.slice(0,35))}`;return <article className="social-post pf-post" key={post.id}><Link href={`/profile/${post.author_id}`}><PostAvatar name={authorName} url={author?.avatar||(post.author_id===profile.id?avatar:null)}/></Link><div className="social-post-body">{post.repostedAt&&<div className="profile-repost-label"><Repeat2 size={14}/>Republicado por {profile.display_name}</div>}<div className="social-post-heading"><strong><Link href={`/profile/${post.author_id}`}>{authorName}</Link></strong><span className="post-date">{new Date(post.created_at).toLocaleDateString('pt-BR',{day:'numeric',month:'short'})}</span></div>{post.replyTo&&<small className="profile-reply-label">Em resposta a uma conversa</small>}{parsed.text&&<p className="social-post-text">{parsed.text}</p>}{parsed.media&&<PostMedia media={parsed.media}/>}<div className="post-actions profile-post-actions"><Link aria-label={`Comentar publicação de ${authorName}`} href={search}><MessageCircle size={19}/></Link>{!post.replyTo&&<RepostButton count={republications.rows.filter(row=>row.post_id===post.id).length} active={republications.rows.some(row=>row.post_id===post.id&&row.user_id===userId)} disabled={!userId||republications.loading||Boolean(republications.busy)||Boolean(republications.error)} onClick={()=>void republications.toggle(post.id)}/>}<Link aria-label="Curtir no feed" href={search}><Heart size={19}/></Link><Link className="pf-post-open" href={search}>Ver conversa</Link></div></div></article>;})}
+    </div>
+    {isOwner&&<ProfileEditor profile={profile} culture={culture} open={editing} onClose={()=>setEditing(false)} onSaved={(next,nextCulture)=>{setProfile(next);setCulture(nextCulture);void music.refreshOwner();}}/>}
   </main>;
 }

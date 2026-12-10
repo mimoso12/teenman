@@ -27,6 +27,7 @@ import './moderation.css';
 import './feed-redesign.css';
 import './editorial.css';
 import './apollux-v2.css';
+import './profile-studio.css';
 const jakarta = Plus_Jakarta_Sans({subsets: ['latin'], variable: '--font-jakarta', display: 'swap'});
 const space = Space_Grotesk({subsets: ['latin'], variable: '--font-space', display: 'swap'});
 const title = 'Apollux — seu espaço, sua galera';
