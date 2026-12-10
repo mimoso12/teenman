@@ -45,36 +45,70 @@ async function claimUsername(client: SupabaseClient, userId: string, base: strin
   return null;
 }
 
+const AVATAR_TYPES: Record<string, string> = {'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif'};
+const SEEDED = 'apollux_google_seeded';
+
 /**
- * Entrada pelo Google: nome, foto e @username vêm da conta Google enquanto a pessoa não muda.
+ * Foto do Google em 400px. Só aceita o CDN de fotos do Google: os metadados podem ser
+ * alterados pela própria pessoa, então nunca buscamos uma URL arbitrária no servidor.
+ */
+export function googleAvatarUrl(picture: string) {
+  try {
+    const url = new URL(picture);
+    if (url.protocol !== 'https:' || !/(^|\.)googleusercontent\.com$/.test(url.hostname) || url.username || url.password) return null;
+    url.pathname = url.pathname.replace(/=s\d+(-c)?$/, '=s400-c');
+    const href = url.href;
+    return href.length <= 2048 ? href : null;
+  } catch { return null; }
+}
+
+/** Copia a foto do Google para profile-media/<uid>/ (as URLs do Google mudam quando a pessoa troca a foto lá). */
+async function importGoogleAvatar(client: SupabaseClient, userId: string, source: string) {
+  try {
+    const response = await fetch(source, {signal: AbortSignal.timeout(6000), redirect: 'error'});
+    const type = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    if (!response.ok || !AVATAR_TYPES[type]) return null;
+    const blob = await response.blob();
+    if (!blob.size || blob.size > 5 * 1024 * 1024) return null;
+    const path = `${userId}/avatar-google-${crypto.randomUUID()}.${AVATAR_TYPES[type]}`;
+    const upload = await client.storage.from('profile-media').upload(path, blob, {contentType: type, upsert: false, cacheControl: '3600'});
+    if (upload.error) return null;
+    return client.storage.from('profile-media').getPublicUrl(path).data.publicUrl;
+  } catch { return null; }
+}
+
+/**
+ * Entrada pelo Google: nome, foto e @username vêm da conta Google na primeira vez e ficam até a pessoa mudar.
+ * Depois disso (marca apollux_google_seeded nos metadados) nada é sobrescrito, nem se ela remover a foto ou o @.
  * Também grava nome e @ nos metadados (as políticas de posts conferem user_metadata.display_name).
  */
 export async function ensureOAuthProfile(client: SupabaseClient, user: User) {
   const providers = (user.app_metadata?.providers as string[] | undefined) || [user.app_metadata?.provider];
   if (!providers.includes('google')) return;
   const meta = user.user_metadata || {};
+  const seeded = meta[SEEDED] === true;
   const name = (text(meta.display_name) || text(meta.full_name) || text(meta.name) || (user.email || '').split('@')[0]).slice(0, 60);
-  const picture = text(meta.avatar_url) || text(meta.picture);
-  const avatar = picture.startsWith('https://') && picture.length <= 2048 ? picture : '';
 
   const read = await client.from('profiles').select('display_name,avatar_url,username').eq('id', user.id).maybeSingle();
   if (read.error) return;
-  let profile = read.data;
-  if (!profile) {
-    await client.from('profiles').upsert({id: user.id, display_name: name || 'Membro Apollux', ...(avatar ? {avatar_url: avatar} : {})}, {onConflict: 'id'});
-    profile = {display_name: name, avatar_url: avatar || null, username: null};
-  } else {
-    const patch: Record<string, string> = {};
-    if (avatar && !profile.avatar_url) patch.avatar_url = avatar;
-    if (name && DEFAULT_NAMES.has(text(profile.display_name))) patch.display_name = name;
-    if (Object.keys(patch).length) await client.from('profiles').update(patch).eq('id', user.id);
+  const profile = read.data ?? {display_name: '', avatar_url: null as string | null, username: null as string | null};
+  const patch: Record<string, string> = {};
+  if (name && DEFAULT_NAMES.has(text(profile.display_name))) patch.display_name = name;
+  if (!seeded && !profile.avatar_url) {
+    const google = googleAvatarUrl(text(meta.avatar_url) || text(meta.picture));
+    // Sem conseguir copiar (rede, tipo, tamanho), usa a própria URL do Google: melhor que ficar sem foto.
+    const avatar = google && (await importGoogleAvatar(client, user.id, google) || google);
+    if (avatar) patch.avatar_url = avatar;
   }
+  if (!read.data) await client.from('profiles').upsert({id: user.id, display_name: name || 'Membro Apollux', ...patch}, {onConflict: 'id'});
+  else if (Object.keys(patch).length) await client.from('profiles').update(patch).eq('id', user.id);
 
-  const username = profile.username || await claimUsername(client, user.id, googleUsernameBase(user.email || '', name));
+  const username = profile.username || (seeded ? null : await claimUsername(client, user.id, googleUsernameBase(user.email || '', name)));
 
-  const data: Record<string, string> = {};
+  const data: Record<string, string | boolean> = {};
   if (!text(meta.display_name) && name) Object.assign(data, {display_name: name, full_name: text(meta.full_name) || name});
   if (username && !text(meta.username)) data.username = username;
+  if (!seeded) data[SEEDED] = true;
   if (Object.keys(data).length) {
     const updated = await client.auth.updateUser({data});
     // O JWT só carrega os metadados novos depois de renovado: publicar no feed depende disso.
