@@ -123,9 +123,10 @@ export default function AuthCard() {
 
   const locked = busy || checking;
   return <section className="auth-card" aria-label="Entrar no Apollux">
-    <div className="auth-oauth-row">
-      <OAuthButton provider="google" disabled={locked} onError={setMessage}/>
-      <OAuthButton provider="discord" disabled={locked} onError={setMessage}/>
+    <div className="auth-oauth-row is-compact">
+      <OAuthButton provider="google" compact disabled={locked} onError={setMessage}/>
+      <OAuthButton provider="discord" compact disabled={locked} onError={setMessage}/>
+      <OAuthButton provider="twitch" compact disabled={locked} onError={setMessage}/>
     </div>
     <div className="auth-or" aria-hidden="true"><span/>ou com e-mail<span/></div>
     <form onSubmit={authenticate} aria-label="Entrar no Apollux">

@@ -47,7 +47,7 @@ async function claimUsername(client: SupabaseClient, userId: string, base: strin
 
 const AVATAR_TYPES: Record<string, string> = {'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif'};
 const SEEDED = 'apollux_oauth_seeded', LEGACY_SEEDED = 'apollux_google_seeded';
-export type OAuthProvider = 'google' | 'discord';
+export type OAuthProvider = 'google' | 'discord' | 'twitch';
 
 function safeUrl(picture: string, host: RegExp) {
   try {
@@ -75,17 +75,27 @@ export function discordAvatarUrl(picture: string) {
   return url.href.length <= 2048 ? url.href : null;
 }
 
+/** Foto da Twitch em 300x300, só do CDN oficial da Twitch (static-cdn.jtvnw.net). */
+export function twitchAvatarUrl(picture: string) {
+  const url = safeUrl(picture, /^static-cdn\.jtvnw\.net$/);
+  if (!url || !/^\/(jtv_user_pictures|user-default-pictures-uv)\//.test(url.pathname)) return null;
+  url.pathname = url.pathname.replace(/-\d+x\d+(\.\w+)$/, '-300x300$1');
+  return url.href.length <= 2048 ? url.href : null;
+}
+
 /** @ do Discord: o username da conta (nomes antigos "nome#1234" perdem o sufixo); sem ele, o e-mail. */
 export function discordUsernameBase(username: string, email: string, name: string) {
   const handle = toUsername(username.replace(/#\d+$/, ''), 20);
   return handle.length >= 3 ? handle : googleUsernameBase(email, name);
 }
 
-/** Qual provedor preencheu os metadados atuais (contas com Google e Discord ligados mostram o último login). */
+/**
+ * Qual provedor preencheu os metadados atuais: com vários provedores ligados, vale o do último login,
+ * reconhecido pelo emissor (iss). Sem emissor reconhecido, Discord e Twitch vêm antes do Google.
+ */
 export function oauthSource(providers: string[], iss: string): OAuthProvider | null {
-  if (providers.includes('discord') && (/discord/i.test(iss) || !providers.includes('google'))) return 'discord';
-  if (providers.includes('google')) return 'google';
-  return null;
+  const social = (['discord', 'twitch', 'google'] as const).filter(name => providers.includes(name));
+  return social.find(name => iss.toLowerCase().includes(name)) ?? social[0] ?? null;
 }
 
 /** Copia a foto do provedor para profile-media/<uid>/ (as URLs externas mudam quando a pessoa troca a foto lá). */
@@ -104,7 +114,7 @@ async function importAvatar(client: SupabaseClient, userId: string, source: stri
 }
 
 /**
- * Entrada pelo Google ou Discord: nome, foto e @username vêm da conta na primeira vez e ficam até a pessoa mudar.
+ * Entrada pelo Google, Discord ou Twitch: nome, foto e @username vêm da conta na primeira vez e ficam até a pessoa mudar.
  * Depois disso (marca apollux_oauth_seeded nos metadados) nada é sobrescrito, nem se ela remover a foto ou o @.
  * Também grava nome e @ nos metadados (as políticas de posts conferem user_metadata.display_name).
  */
@@ -117,6 +127,8 @@ export async function ensureOAuthProfile(client: SupabaseClient, user: User) {
   const claims = (meta.custom_claims || {}) as Record<string, unknown>;
   const providerName = provider === 'discord'
     ? text(claims.global_name) || text(meta.full_name) || text(meta.name).replace(/#\d+$/, '')
+    // Twitch: "slug"/"nickname" é o nome de exibição; "name"/"full_name" é o login.
+    : provider === 'twitch' ? text(meta.slug) || text(meta.nickname) || text(meta.full_name) || text(meta.name)
     : text(meta.full_name) || text(meta.name);
   const name = (text(meta.display_name) || providerName || (user.email || '').split('@')[0]).slice(0, 60);
 
@@ -127,7 +139,7 @@ export async function ensureOAuthProfile(client: SupabaseClient, user: User) {
   if (name && DEFAULT_NAMES.has(text(profile.display_name))) patch.display_name = name;
   if (!seeded && !profile.avatar_url) {
     const picture = text(meta.avatar_url) || text(meta.picture);
-    const remote = provider === 'discord' ? discordAvatarUrl(picture) : googleAvatarUrl(picture);
+    const remote = provider === 'discord' ? discordAvatarUrl(picture) : provider === 'twitch' ? twitchAvatarUrl(picture) : googleAvatarUrl(picture);
     // Sem conseguir copiar (rede, tipo, tamanho), usa a própria URL do provedor: melhor que ficar sem foto.
     const avatar = remote && (await importAvatar(client, user.id, remote, provider) || remote);
     if (avatar) patch.avatar_url = avatar;
@@ -135,7 +147,9 @@ export async function ensureOAuthProfile(client: SupabaseClient, user: User) {
   if (!read.data) await client.from('profiles').upsert({id: user.id, display_name: name || 'Membro Apollux', ...patch}, {onConflict: 'id'});
   else if (Object.keys(patch).length) await client.from('profiles').update(patch).eq('id', user.id);
 
-  const base = provider === 'discord' ? discordUsernameBase(text(meta.name), user.email || '', name) : googleUsernameBase(user.email || '', name);
+  // Discord e Twitch têm username de verdade (o login da conta); o Google só tem o e-mail.
+  const base = provider === 'google' ? googleUsernameBase(user.email || '', name)
+    : discordUsernameBase(provider === 'twitch' ? text(meta.name) || text(meta.full_name) : text(meta.name), user.email || '', name);
   const username = profile.username || (seeded ? null : await claimUsername(client, user.id, base));
 
   const data: Record<string, string | boolean> = {};

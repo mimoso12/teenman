@@ -139,8 +139,9 @@ export default function SignupModal({open, onClose}: {open: boolean; onClose: ()
               <div className="auth-oauth-row">
                 <OAuthButton provider="google" disabled={checking} onError={setMessage}/>
                 <OAuthButton provider="discord" disabled={checking} onError={setMessage}/>
+                <OAuthButton provider="twitch" disabled={checking} onError={setMessage}/>
               </div>
-              <small className="signup-google-hint">Com Google ou Discord, nome, foto e @username vêm da sua conta. Dá para trocar quando quiser em Editar perfil.</small>
+              <small className="signup-google-hint">Com Google, Discord ou Twitch, nome, foto e @username vêm da sua conta. Dá para trocar quando quiser em Editar perfil.</small>
               <div className="auth-or" aria-hidden="true"><span/>ou com e-mail<span/></div>
               <label htmlFor={id + '-name'}>Nome completo</label>
               <input id={id + '-name'} value={name} onChange={e => setName(e.target.value)} maxLength={60} autoComplete="name" placeholder="Como a galera vai te chamar" required/>

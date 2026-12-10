@@ -1,6 +1,6 @@
 ﻿import test from 'node:test';
 import assert from 'node:assert/strict';
-import {discordAvatarUrl, discordUsernameBase, googleAvatarUrl, googleUsernameBase, oauthSource, toUsername, usernameCandidates} from '../lib/oauth-profile';
+import {discordAvatarUrl, discordUsernameBase, googleAvatarUrl, twitchAvatarUrl, googleUsernameBase, oauthSource, toUsername, usernameCandidates} from '../lib/oauth-profile';
 
 test('@username do Google vem do e-mail e respeita o formato do Apollux', () => {
   assert.equal(googleUsernameBase('Joao.Silva+promo@gmail.com', 'João Silva'), 'joao_silva');
@@ -37,4 +37,15 @@ test('Discord: @ do username, foto só do CDN oficial e provedor certo', () => {
   assert.equal(oauthSource(['google'], 'https://accounts.google.com'), 'google');
   assert.equal(oauthSource(['google', 'discord'], 'https://discord.com/api'), 'discord');
   assert.equal(oauthSource(['email'], ''), null);
+});
+
+test('Twitch: foto só do CDN oficial em 300x300 e provedor pelo emissor', () => {
+  assert.equal(twitchAvatarUrl('https://static-cdn.jtvnw.net/jtv_user_pictures/abc-profile_image-70x70.png'), 'https://static-cdn.jtvnw.net/jtv_user_pictures/abc-profile_image-300x300.png');
+  assert.equal(twitchAvatarUrl('https://static-cdn.jtvnw.net/user-default-pictures-uv/x-profile_image-300x300.png'), 'https://static-cdn.jtvnw.net/user-default-pictures-uv/x-profile_image-300x300.png');
+  assert.equal(twitchAvatarUrl('https://static-cdn.jtvnw.net/previews-ttv/live.jpg'), null);
+  assert.equal(twitchAvatarUrl('https://static-cdn.jtvnw.net.evil.example/jtv_user_pictures/a.png'), null);
+  assert.equal(oauthSource(['twitch'], ''), 'twitch');
+  assert.equal(oauthSource(['google', 'twitch'], 'https://id.twitch.tv/oauth2'), 'twitch');
+  assert.equal(oauthSource(['google', 'twitch'], 'https://accounts.google.com'), 'google');
+  assert.equal(discordUsernameBase('GamerPro_BR', '', ''), 'gamerpro_br');
 });
