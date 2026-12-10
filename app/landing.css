@@ -241,3 +241,17 @@
 button.bento-cover{font:inherit;color:#fff;background:var(--ax-surface-2);cursor:pointer}
 .bento-cover[aria-checked=true]{border-color:#d4ff00aa}
 @media(min-width:1024px) and (max-height:760px){.bento-cta{margin-top:2px;height:28px}}
+
+/* ---------- Código de verificação (6 dígitos) ---------- */
+.code-step{display:grid;gap:14px}
+.code-lead{margin:0;color:#a9a7b2;font-size:14px;line-height:1.55}
+.code-boxes{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.signup-panel input.code-box:not([type="range"]):not([type="file"]){width:100%;min-width:0;height:62px;min-height:0;padding:0;border:1px solid #ffffff1f;border-radius:16px;background:#141417;color:#fafafa;font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;text-align:center;caret-color:#d4ff00;transition:border-color .15s,background-color .15s,color .15s}
+.signup-panel input.code-box[data-filled]:not([type="range"]){border-color:#d4ff0066;color:#d4ff00}
+.signup-panel input.code-box[data-verified]:not([type="range"]){border-color:#d4ff00;background:#d4ff00;color:#0a0d00;opacity:1}
+.signup-panel input.code-box:focus:not([type="range"]){border-color:#d4ff00;background:#18181c}
+.code-step .auth-submit{width:100%;margin-top:2px}
+.code-step .forgot-resend:disabled{opacity:.55;cursor:default}
+.code-step .forgot-resend:hover:not(:disabled){color:var(--ax-lime,#d4ff00)}
+.code-info{margin:0 4px;color:#d4ff00;font-size:13px}
+@media(max-width:380px){.code-boxes{gap:6px}.signup-panel input.code-box:not([type="range"]):not([type="file"]){height:54px;font-size:22px;border-radius:14px}}

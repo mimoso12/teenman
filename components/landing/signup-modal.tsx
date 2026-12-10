@@ -7,21 +7,26 @@ import {supabase} from '../../lib/supabase';
 import {isAllowedProfileImage} from '../../lib/profile';
 import {blobToDataUrl,cleanUsername,saveProfileMedia,savePendingProfile,usernamePattern,usernameTaken} from '../../lib/pending-profile';
 import CropFrame,{initialCrop,renderCrop,type Crop} from './crop-frame';
+import CodeStep from './code-step';
 import {spring} from './stagger';
-import {authMessage,signupError} from './auth-messages';
 
 type Picked = {file: File; src: string; crop: Crop} | null;
+type Step = 1 | 2 | 3;
 class StepError extends Error {}
 const steps = {initial: (dir: number) => ({opacity: 0, x: dir * 36}), animate: {opacity: 1, x: 0}, exit: (dir: number) => ({opacity: 0, x: dir * -36})};
+const titles: Record<Step, string> = {1: 'Crie sua conta', 2: 'Monte seu perfil', 3: 'Confirme seu e-mail'};
+const backToForm = ['email_exists', 'user_already_exists', 'weak_password', 'email_address_invalid', 'validation_failed'];
 
 export default function SignupModal({open, onClose}: {open: boolean; onClose: () => void}) {
   const router = useRouter();
   const id = useId();
   const panel = useRef<HTMLDivElement>(null);
-  const [step, setStep] = useState<1 | 2>(1), [direction, setDirection] = useState(1);
+  const media = useRef<{avatar: Blob | null; banner: Blob | null}>({avatar: null, banner: null});
+  const [step, setStep] = useState<Step>(1), [direction, setDirection] = useState(1);
   const [name, setName] = useState(''), [username, setUsername] = useState(''), [email, setEmail] = useState(''), [password, setPassword] = useState('');
   const [avatar, setAvatar] = useState<Picked>(null), [banner, setBanner] = useState<Picked>(null);
   const [busy, setBusy] = useState(false), [checking, setChecking] = useState(false), [message, setMessage] = useState(''), [done, setDone] = useState(''), [goFeed, setGoFeed] = useState(false);
+  const [verify, setVerify] = useState({retryAfter: 60, notice: ''});
 
   const close = useCallback(() => { if (!busy) onClose(); }, [busy, onClose]);
   useEffect(() => {
@@ -38,7 +43,7 @@ export default function SignupModal({open, onClose}: {open: boolean; onClose: ()
   useEffect(() => () => { if (avatarSrc) URL.revokeObjectURL(avatarSrc); }, [avatarSrc]);
   useEffect(() => () => { if (bannerSrc) URL.revokeObjectURL(bannerSrc); }, [bannerSrc]);
 
-  function go(next: 1 | 2, notice = '') { setDirection(next > step ? 1 : -1); setStep(next); setMessage(notice); }
+  function go(next: Step, notice = '') { setDirection(next > step ? 1 : -1); setStep(next); setMessage(notice); }
   async function nextStep(event: FormEvent) {
     event.preventDefault();
     const handle = cleanUsername(username);
@@ -68,62 +73,61 @@ export default function SignupModal({open, onClose}: {open: boolean; onClose: ()
     catch { throw new StepError(`Não foi possível preparar ${label}. Escolha outra imagem (JPG, PNG ou WebP) ou continue sem ela.`); }
   }
 
+  /** Cria a conta pelo servidor (sem o e-mail nativo do Supabase) e abre a etapa do código de 6 dígitos. */
   async function finish() {
     if (!supabase || busy) return;
     setBusy(true); setMessage('');
-    const displayName = name.trim(), handle = cleanUsername(username), address = email.trim();
+    const displayName = name.trim(), handle = cleanUsername(username), address = email.trim().toLowerCase();
     try {
-      const avatarBlob = await crop(avatar, {w: 400, h: 400}, 'a foto de perfil');
-      const bannerBlob = await crop(banner, {w: 1500, h: 500}, 'a capa');
-
-      let signup;
+      media.current = {avatar: await crop(avatar, {w: 400, h: 400}, 'a foto de perfil'), banner: await crop(banner, {w: 1500, h: 500}, 'a capa')};
+      let response: Response;
       try {
-        signup = await supabase.auth.signUp({email: address, password, options: {data: {full_name: displayName, display_name: displayName, username: handle}, emailRedirectTo: `${window.location.origin}/auth/callback`}});
+        response = await fetch('/api/auth/signup', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({email: address, password, name: displayName, username: handle})});
       } catch (thrown) {
-        console.error('[cadastro] supabase.auth.signUp lançou exceção', thrown);
-        const raw = thrown instanceof Error ? `${thrown.name}: ${thrown.message}` : String(thrown);
-        throw new StepError(`Não foi possível falar com o servidor de contas. (${raw})`);
+        console.error('[cadastro] falha de rede ao criar conta', thrown);
+        throw new StepError('Sem conexão com o servidor de contas. Confira sua internet e tente novamente.');
       }
-      const {data, error} = signup;
-      if (error) {
-        console.error('[cadastro] supabase.auth.signUp retornou erro', {name: error.name, status: error.status, code: error.code, message: error.message});
-        const text = signupError(error);
-        if (['user_already_exists', 'email_exists', 'weak_password', 'email_address_invalid', 'validation_failed'].includes(error.code || '')) go(1, text);
-        else setMessage(text);
+      const result = await response.json().catch(() => ({})) as {ok?: boolean; code?: string; message?: string; retryAfter?: number};
+      if (!response.ok || !result.ok) {
+        const text = result.message || `Não foi possível criar a conta. (HTTP ${response.status})`;
+        if (backToForm.includes(result.code || '')) go(1, text); else setMessage(text);
         return;
       }
-      // Com confirmação de e-mail ligada, o Supabase responde sem erro para um e-mail já cadastrado, mas sem identidades.
-      if (data.user && !data.session && data.user.identities?.length === 0) { go(1, authMessage('user_already_exists')); return; }
-
-      if (data.session && data.user) {
-        void fetch('/api/emails/welcome', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({email: address, name: displayName}), keepalive: true}).catch(() => {});
-        setPassword('');
-        const saved = await saveProfileMedia(supabase, data.user.id, {displayName, username: handle, avatar: avatarBlob, banner: bannerBlob});
-        if (!saved.ok) { setDone(`Sua conta foi criada, mas ${saved.message} Você pode ajustar isso depois em Editar perfil.`); setGoFeed(true); return; }
-        if (saved.usernameLost) { setDone(`Sua conta foi criada, mas @${handle} foi escolhido por outra pessoa agora há pouco. Defina outro @username em Editar perfil.`); setGoFeed(true); return; }
-        router.replace('/feed');
-        return;
-      }
-
-      const stored = savePendingProfile({email: address, username: handle, displayName, avatar: avatarBlob ? await blobToDataUrl(avatarBlob) : null, banner: bannerBlob ? await blobToDataUrl(bannerBlob) : null});
-      setPassword('');
-      setDone(stored || (!avatarBlob && !bannerBlob)
-        ? 'Confira seu e-mail para confirmar o cadastro (veja também o spam). Depois, entre com sua senha neste aparelho: seu @username, capa e foto entram no perfil nesse primeiro acesso.'
-        : 'Confira seu e-mail para confirmar o cadastro. Este navegador não deixou guardar a capa e a foto até a confirmação: escolha-as de novo em Editar perfil depois de entrar.');
+      setEmail(address);
+      setVerify({retryAfter: result.retryAfter ?? 60, notice: result.message || ''});
+      go(3);
     } catch (error) {
       if (!(error instanceof StepError)) console.error('[cadastro] falha inesperada', error);
       setMessage(error instanceof StepError ? error.message : `Algo deu errado ao criar a conta. (${error instanceof Error ? error.message : String(error)})`);
     } finally { setBusy(false); }
   }
 
+  /** Código confirmado: entra com a senha digitada, aplica capa e foto e só então segue para o feed. */
+  async function verified() {
+    if (!supabase) return;
+    const displayName = name.trim(), handle = cleanUsername(username), {avatar: avatarBlob, banner: bannerBlob} = media.current;
+    const {data, error} = await supabase.auth.signInWithPassword({email, password}).catch(thrown => ({data: {user: null}, error: thrown as Error}));
+    if (error || !data.user) {
+      const stored = savePendingProfile({email, username: handle, displayName, avatar: avatarBlob ? await blobToDataUrl(avatarBlob) : null, banner: bannerBlob ? await blobToDataUrl(bannerBlob) : null});
+      setPassword('');
+      setDone(`E-mail confirmado! Não deu para entrar automaticamente agora: entre com sua senha na tela inicial${stored ? ' e seu perfil é montado nesse primeiro acesso.' : '.'}`);
+      return;
+    }
+    setPassword('');
+    const saved = await saveProfileMedia(supabase, data.user.id, {displayName, username: handle, avatar: avatarBlob, banner: bannerBlob});
+    if (!saved.ok) { setDone(`Sua conta foi confirmada, mas ${saved.message} Você pode ajustar isso depois em Editar perfil.`); setGoFeed(true); return; }
+    if (saved.usernameLost) { setDone(`Sua conta foi confirmada, mas @${handle} foi escolhido por outra pessoa agora há pouco. Defina outro @username em Editar perfil.`); setGoFeed(true); return; }
+    router.replace('/feed');
+  }
+
   return <AnimatePresence>{open && <motion.div className="signup-backdrop" initial={{opacity: 0}} animate={{opacity: 1}} exit={{opacity: 0}} onMouseDown={event => { if (event.target === event.currentTarget) close(); }}>
     <motion.div ref={panel} className="signup-panel" role="dialog" aria-modal="true" aria-labelledby={id + '-title'} initial={{opacity: 0, y: 26, scale: .97}} animate={{opacity: 1, y: 0, scale: 1}} exit={{opacity: 0, y: 16, scale: .98}} transition={spring}>
       <header className="signup-head">
         {step === 2 && !done ? <button type="button" className="signup-icon" aria-label="Voltar para seus dados" disabled={busy} onClick={() => go(1)}><ArrowLeft size={18}/></button> : <span className="signup-step-dot" aria-hidden="true"/>}
-        <div><h2 id={id + '-title'}>{done ? 'Quase lá' : step === 1 ? 'Crie sua conta' : 'Monte seu perfil'}</h2>{!done && <p>Etapa {step} de 2</p>}</div>
+        <div><h2 id={id + '-title'}>{done ? 'Quase lá' : titles[step]}</h2>{!done && <p>Etapa {step} de 3</p>}</div>
         <button type="button" className="signup-icon" aria-label="Fechar cadastro" disabled={busy} onClick={close}><X size={18}/></button>
       </header>
-      {!done && <div className="signup-progress" aria-hidden="true"><motion.span animate={{width: step === 1 ? '50%' : '100%'}} transition={spring}/></div>}
+      {!done && <div className="signup-progress" aria-hidden="true"><motion.span animate={{width: `${(step / 3) * 100}%`}} transition={spring}/></div>}
       <div className="signup-body">
         <AnimatePresence mode="wait" initial={false} custom={direction}>
           {done ? <motion.div key="done" className="signup-done" variants={steps} custom={direction} initial="initial" animate="animate" exit="exit" transition={spring}>
@@ -140,12 +144,12 @@ export default function SignupModal({open, onClose}: {open: boolean; onClose: ()
               <label htmlFor={id + '-email'}>E-mail</label>
               <input id={id + '-email'} type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" placeholder="voce@email.com" required/>
               <label htmlFor={id + '-pass'}>Senha</label>
-              <input id={id + '-pass'} type="password" value={password} onChange={e => setPassword(e.target.value)} minLength={8} autoComplete="new-password" placeholder="Pelo menos 8 caracteres" required/>
+              <input id={id + '-pass'} type="password" value={password} onChange={e => setPassword(e.target.value)} minLength={8} maxLength={72} autoComplete="new-password" placeholder="Pelo menos 8 caracteres" required/>
               {message && <p className="form-message" role="alert">{message}</p>}
               <p className="signup-legal">Ao continuar, você aceita os <a href="/termos" target="_blank">Termos</a> e a <a href="/privacidade" target="_blank">Privacidade</a> do Apollux.</p>
               <motion.button className="auth-submit" whileTap={{scale: .97}} disabled={checking || !supabase || !email.trim()}>{checking ? 'Conferindo @username…' : 'Continuar'}</motion.button>
             </motion.form>
-          : <motion.div key="step2" className="signup-visual" variants={steps} custom={direction} initial="initial" animate="animate" exit="exit" transition={spring}>
+          : step === 2 ? <motion.div key="step2" className="signup-visual" variants={steps} custom={direction} initial="initial" animate="animate" exit="exit" transition={spring}>
               <div className="profile-preview">
                 <CropFrame className="crop-banner" src={banner?.src || null} crop={banner?.crop || initialCrop} onCrop={setBannerCrop} label="Capa do perfil" empty={<span className="crop-empty"><ImagePlus size={20}/> Sua capa</span>}/>
                 <CropFrame className="crop-avatar" src={avatar?.src || null} crop={avatar?.crop || initialCrop} onCrop={setAvatarCrop} label="Foto de perfil" empty={<span className="crop-empty"><Camera size={20}/></span>}/>
@@ -164,6 +168,9 @@ export default function SignupModal({open, onClose}: {open: boolean; onClose: ()
               <p className="crop-hint">{avatar || banner ? 'Arraste as imagens para enquadrar e use o zoom.' : 'Capa e foto são opcionais: dá para escolher depois no seu perfil.'}</p>
               {message && <p className="form-message" role="alert">{message}</p>}
               <motion.button type="button" className="auth-submit" whileTap={{scale: .97}} disabled={busy || !supabase} onClick={() => void finish()}>{busy ? 'Criando conta…' : 'Criar minha conta'}</motion.button>
+            </motion.div>
+          : <motion.div key="step3" variants={steps} custom={direction} initial="initial" animate="animate" exit="exit" transition={spring}>
+              <CodeStep email={email} retryAfter={verify.retryAfter} notice={verify.notice} busyLabel="Montando seu perfil…" onVerified={verified}/>
             </motion.div>}
         </AnimatePresence>
       </div>
