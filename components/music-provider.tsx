@@ -13,6 +13,7 @@ import GlobalVibePalette from './global-vibe-palette';
 import {useMusicTaste} from './use-music-taste';
 import type {TasteEntry} from '../lib/music-taste';
 import {queueTrack,takeQueuedTrack} from '../lib/music-queue';
+import {useSettings} from './use-settings';
 type MusicContextValue = {
   taste:TasteEntry[];recordTaste:(kind:TasteEntry['kind'],term:string,genres?:string[])=>void;
   user:User|null; ready:boolean; ownerProfile:ProfileData|null; track:Track|null; playing:boolean;
@@ -42,6 +43,9 @@ export default function MusicProvider({children}:{children:ReactNode}){
   const queue=useRef(Promise.resolve()),revision=useRef(0),lastSaved=useRef('');
   const analysis=useMusicVibe(track,Boolean(track),true,playRequest);
   useEffect(()=>{try{const saved=localStorage.getItem('teenman-auto-effects-v2');if(saved!==null)setEffects(saved==='on');}catch{}},[]);
+  // Efeitos do palco salvos em Configurações valem em qualquer aparelho da conta.
+  const savedSettings=useSettings(user);
+  useEffect(()=>{if(!savedSettings.loaded)return;setEffects(savedSettings.settings.stageEffects);try{localStorage.setItem('teenman-auto-effects-v2',savedSettings.settings.stageEffects?'on':'off');}catch{}},[savedSettings.loaded,savedSettings.settings.stageEffects]);
   useEffect(()=>{
     if(!supabase){setReady(true);return;}
     const {data}=supabase.auth.onAuthStateChange((_event,session)=>{

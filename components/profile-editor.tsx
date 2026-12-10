@@ -2,13 +2,14 @@
 import { useCallback,useEffect,useRef,useState,type ChangeEvent,type FormEvent } from 'react';
 import { Camera,ImagePlus,X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { fullProfileColumns,normalizeProfile,profileImage,isAllowedProfileImage,type ProfileData } from '../lib/profile';
-import { cultureTags,saveProfileCulture,type CultureTag,type ProfileCulture } from '../lib/profile-culture';
+import { profileImage,isAllowedProfileImage,type ProfileData } from '../lib/profile';
+import { saveProfile,profileSaveMessage,type PickedImage } from '../lib/profile-save';
+import { cultureTags,type CultureTag,type ProfileCulture } from '../lib/profile-culture';
 import { userHandle } from '../lib/post-media';
-import CropFrame,{initialCrop,renderCrop,type Crop} from './landing/crop-frame';
+import CropFrame,{initialCrop,type Crop} from './landing/crop-frame';
 import ProfilePinPicker from './profile-pin-picker';
 
-type Picked={file:File;src:string;crop:Crop}|null;
+type Picked=PickedImage;
 type Props={profile:ProfileData;culture:ProfileCulture;open:boolean;onClose:()=>void;onSaved:(profile:ProfileData,culture:ProfileCulture)=>void};
 export default function ProfileEditor({profile,culture,open,onClose,onSaved}:Props){
   const dialog=useRef<HTMLDialogElement>(null);
@@ -32,30 +33,15 @@ export default function ProfileEditor({profile,culture,open,onClose,onSaved}:Pro
   function toggleTag(tag:CultureTag){setTags(list=>list.includes(tag)?list.filter(item=>item!==tag):[...list,tag]);}
   async function save(event:FormEvent){
     event.preventDefault();if(!supabase||busy)return;
-    const clean=username.trim().toLowerCase().replace(/^@/,'');
-    if(!name.trim()||! /^[a-z0-9_]{3,24}$/.test(clean)){setMessage('Informe seu nome e um @usuario com 3 a 24 letras, números ou _.');return;}
-    setBusy(true);setMessage('');const uploaded:string[]=[];let saved=false;
+    setBusy(true);setMessage('');
     try{
-      const auth=await supabase.auth.getUser();if(auth.data.user?.id!==profile.id)throw new Error('session');
-      async function upload(picked:Picked,out:{w:number;h:number},old:string|null){
-        if(!picked)return old;
-        let blob:Blob;try{blob=await renderCrop(picked.file,picked.crop,out);}catch{throw new Error('crop');}
-        const path=`${profile.id}/${crypto.randomUUID()}.jpg`;
-        const result=await supabase!.storage.from('profile-media').upload(path,blob,{contentType:'image/jpeg',upsert:false,cacheControl:'3600'});
-        if(result.error)throw new Error('upload');uploaded.push(path);return supabase!.storage.from('profile-media').getPublicUrl(path).data.publicUrl;
-      }
-      const avatarUrl=await upload(avatar,{w:400,h:400},profile.avatar_url),bannerUrl=await upload(banner,{w:1500,h:500},profile.banner_url);
-      const result=await supabase.from('profiles').upsert({id:profile.id,display_name:name.trim(),username:clean,bio:bio.trim(),category:category.trim(),avatar_url:avatarUrl,banner_url:bannerUrl},{onConflict:'id'}).select(fullProfileColumns).single();
-      if(result.error){if(result.error.code==='23505')throw new Error('username');throw new Error('profile');}
-      saved=true;
-      const nextCulture={tags,pinned},cultureSaved=await saveProfileCulture(supabase,profile.id,nextCulture);
-      const authUpdate=await supabase.auth.updateUser({data:{display_name:name.trim()}});
-      const next=normalizeProfile(result.data as unknown as ProfileData);onSaved(next,cultureSaved?nextCulture:culture);
-      if(!cultureSaved)setMessage('Perfil salvo. Afinidades e vibe fixada ainda não estão ativadas neste servidor.');
-      else if(authUpdate.error)setMessage('Perfil salvo. Não foi possível atualizar o nome da sessão agora; entre novamente para sincronizar.');
+      const result=await saveProfile(supabase,profile,{name,username,bio,category,avatar,banner,culture:{tags,pinned}});
+      onSaved(result.profile,result.cultureSaved?result.culture:culture);
+      if(!result.cultureSaved)setMessage('Perfil salvo. Afinidades e vibe fixada ainda não estão ativadas neste servidor.');
+      else if(!result.sessionSynced)setMessage('Perfil salvo. Não foi possível atualizar o nome da sessão agora; entre novamente para sincronizar.');
       else onClose();
-    }catch(error){const kind=error instanceof Error?error.message:'';setMessage(kind==='username'?'Este @usuario já está em uso. Escolha outro.':kind==='crop'?'Não foi possível recortar a imagem. Tente outro arquivo.':kind==='upload'?'Não foi possível enviar a imagem. Confira a conexão e tente novamente.':'Não foi possível salvar o perfil. Confira a conexão e se a atualização do perfil já foi ativada.');}
-    finally{try{if(!saved&&uploaded.length)await supabase.storage.from('profile-media').remove(uploaded);}catch{}setBusy(false);}
+    }catch(error){setMessage(profileSaveMessage(error instanceof Error?error.message:''));}
+    finally{setBusy(false);}
   }
   const cover=profileImage(profile.banner_url),picture=profileImage(profile.avatar_url);
   return <dialog ref={dialog} className="profile-edit-dialog pf-edit" aria-labelledby="profile-edit-title" onCancel={event=>{if(busy)event.preventDefault();else onClose();}} onClick={event=>{if(event.target===dialog.current&&!busy)onClose();}}><form onSubmit={save}>

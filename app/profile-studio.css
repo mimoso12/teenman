@@ -176,3 +176,17 @@
 .pf-edit form>header{background:#0c0c0e;border-bottom-color:#ffffff12}
 .pf-edit form>header>.pill.solid{background:#d4ff00;color:#0a0d00;border-color:#d4ff00}
 .profile-edit-dialog.pf-edit::backdrop{background:#000000b8;backdrop-filter:none}
+
+/* Ações extras do perfil: Configurações (dono) e Silenciar/Bloquear (visitante) */
+.pf-actions{display:flex;align-items:center;gap:8px}
+.pf-btn-icon{width:42px;padding:0}
+.pf-safety{position:relative}
+.pf-safety-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:30;display:flex;flex-direction:column;gap:2px;width:min(280px,calc(100vw - 32px));padding:6px;border-radius:24px;background:#141417;border:1px solid #27272a;box-shadow:0 0 0 6px #000}
+.pf-safety-menu button{display:flex;align-items:flex-start;gap:10px;width:100%;padding:10px 12px;border:0;border-radius:18px;background:transparent;color:#fafafa;font:inherit;text-align:left;cursor:pointer}
+.pf-safety-menu button:hover,.pf-safety-menu button:focus-visible{background:#ffffff0d;outline:none}
+.pf-safety-menu button>svg{flex-shrink:0;margin-top:2px;color:#a3a3ad}
+.pf-safety-menu button.is-danger>svg,.pf-safety-menu button.is-danger strong{color:#ffb3ad}
+.pf-safety-menu strong{display:block;font-size:14px}
+.pf-safety-menu small{display:block;margin-top:2px;color:#a3a3ad;font-size:12px;line-height:1.4}
+.pf-safety-menu p{margin:0;padding:10px 12px;color:#a3a3ad;font-size:13px}
+.pf-safety-status{position:absolute;right:0;top:calc(100% + 8px);margin:0;width:max-content;max-width:240px;padding:8px 14px;border-radius:999px;background:#d4ff00;color:#0a0d00;font-size:12px;font-weight:700;pointer-events:none}

@@ -132,3 +132,9 @@
 .social-sidebar>.social-logo .logo-word{color:#fff;font-size:22px;font-weight:800;letter-spacing:-.045em}
 @media(max-width:1080px){.social-shell .social-sidebar>.social-logo{margin-inline:auto}.social-sidebar>.social-logo .logo-word{display:none}}
 @media(prefers-reduced-motion:reduce){.vibe-vinyl-backdrop,.feed-composer[data-open="true"] .post-category-row{animation:none}}
+
+/* Atalho de Configurações no cartão da conta (sidebar larga). */
+.social-shell .social-account>.account-settings{display:grid;place-items:center;flex-shrink:0;width:36px;height:36px;border-radius:50%;color:#d6d4de;transition:background-color .2s,color .2s}
+.social-shell .social-account>.account-settings:hover,.social-shell .social-account>.account-settings[aria-current="page"]{background:#ffffff14;color:#d4ff00}
+.social-shell .social-account>.account-settings:focus-visible{outline:2px solid #d4ff00;outline-offset:2px}
+@media(max-width:1080px){.social-shell .social-account>.account-settings{display:none}}

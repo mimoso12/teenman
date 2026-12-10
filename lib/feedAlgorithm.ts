@@ -1,7 +1,8 @@
 import type {FeedPost} from './post-composer';
 import {postPresentation} from './post-composer';
 export type RankablePost=FeedPost & {likesCount:number;repostsCount:number;commentsCount:number};
-export type UserInteractions={interactedPosts:FeedPost[];now:number};
+/** declared: interesses escolhidos em Configurações (music, cinema, games, books), somados ao histórico. */
+export type UserInteractions={interactedPosts:FeedPost[];now:number;declared?:readonly string[]};
 export type RankedPost<T extends RankablePost=RankablePost>=T & {score:number;affinityLabel:string|null;trending:boolean};
 const normalize=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const categories=[{id:'cinema',label:'Cinema',words:/\b(cinema|filme|filmes|serie|series|trailer)\b/},{id:'music',label:'Música',words:/\b(musica|musicas|trilha|trilhas|cantor|cantora|banda|album|spotify)\b/},{id:'games',label:'Games',words:/\b(games?|jogos?|steam|playstation|xbox|nintendo)\b/},{id:'books',label:'Livros',words:/\b(livros?|leitura|escritor|escritora|manga)\b/},{id:'sports',label:'Esportes',words:/\b(esportes?|futebol|basquete|formula|corrida|brasileirao)\b/}];
@@ -11,6 +12,7 @@ const count=(value:number)=>Number.isFinite(value)?Math.max(0,value):0;
 /** Pure and deterministic: the caller supplies the clock with interactions.now. */
 export function rankPostsForUser<T extends RankablePost>(posts:readonly T[],interactions:UserInteractions):RankedPost<T>[] {
  const interests={categories:new Set<string>(),hashtags:new Set<string>(),keywords:new Set<string>()};
+ for(const id of interactions.declared||[])if(categories.some(c=>c.id===id))interests.categories.add(id);
  for(const post of interactions.interactedPosts){const f=features(post);for(const c of f.categories)interests.categories.add(c.id);for(const tag of f.hashtags)interests.hashtags.add(tag);for(const word of f.keywords)interests.keywords.add(word);}
  const now=Number.isFinite(interactions.now)?interactions.now:0;
  const ranked=posts.map(post=>{const f=features(post),category=f.categories.find(c=>interests.categories.has(c.id)),tag=f.hashtags.find(t=>interests.hashtags.has(t)),word=f.keywords.find(w=>interests.keywords.has(w));

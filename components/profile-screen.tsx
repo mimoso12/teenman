@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { ArrowLeft,BookOpen,Clapperboard,Gamepad2,Heart,MessageCircle,Music2,PencilLine,Repeat2,Trophy,Tv } from 'lucide-react';
 import {cultureTags,emptyCulture,loadProfileCulture,type CultureTag,type ProfileCulture} from '../lib/profile-culture';
 import ProfileTabs from './profile-tabs';
+import ProfileSafetyMenu from './profile-safety-menu';
+import { Settings as SettingsIcon } from 'lucide-react';
 import ProfileVibeCard from './profile-vibe-card';
 import TapButton from './tap-button';
 import { supabase } from '../lib/supabase';
@@ -118,8 +120,8 @@ export default function ProfileScreen({initialProfile,viewerId}:{initialProfile:
       <div className="pf-id">
         <div className="pf-avatar">{avatar?<img src={avatar} alt={`Foto de ${profile.display_name}`}/>:<span aria-hidden="true">{profile.display_name.slice(0,1).toUpperCase()}</span>}</div>
         <div className="pf-actions">{isOwner
-          ?<TapButton className="pf-btn pf-btn-ghost" onClick={()=>setEditing(true)}><PencilLine size={15}/>Editar perfil</TapButton>
-          :userId?<TapButton className={`pf-btn ${following?'pf-btn-ghost':'pf-btn-lime'}`} disabled={followBusy} onClick={follow}>{followBusy?'Aguarde…':following?'Seguindo':'Seguir'}</TapButton>
+          ?<><Link className="pf-btn pf-btn-ghost pf-btn-icon" href="/settings" aria-label="Configurações" title="Configurações"><SettingsIcon size={17}/></Link><TapButton className="pf-btn pf-btn-ghost" onClick={()=>setEditing(true)}><PencilLine size={15}/>Editar perfil</TapButton></>
+          :userId?<><ProfileSafetyMenu viewerId={userId} targetId={profile.id} name={profile.display_name}/><TapButton className={`pf-btn ${following?'pf-btn-ghost':'pf-btn-lime'}`} disabled={followBusy} onClick={follow}>{followBusy?'Aguarde…':following?'Seguindo':'Seguir'}</TapButton></>
           :<Link className="pf-btn pf-btn-lime" href="/">Entrar para seguir</Link>}</div>
       </div>
       <div className="pf-info">

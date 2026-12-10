@@ -24,6 +24,7 @@ import FeedVibes from './feed-vibes';
 import FeedTabs from './feed-tabs';
 import type {PostCategory} from '../lib/post-composer';
 import {spotifyTrackId} from '../lib/vibe';
+import {useSettings,useHiddenAuthors} from './use-settings';
 
 type Interaction = { post_id: string; user_id: string; author_name: string; created_at: string };
 type Comment = { id: string; post_id: string; author_id: string; author_name: string; content: string; created_at: string };
@@ -46,6 +47,8 @@ export default function Feed({ initialUser }: { initialUser: User }) {
   const [following, setFollowing] = useState<string[]>([]);
   const [followingReposts,setFollowingReposts]=useState<FollowingRepost[]>([]),[interactedPosts,setInteractedPosts]=useState<Post[]>([]),[rankTime,setRankTime]=useState(0),[sort,setSort]=useState<'algorithm'|'recent'>('algorithm');
   const [socialReady, setSocialReady] = useState(false);
+  const {settings:preferences}=useSettings(user);
+  const hiddenList=useHiddenAuthors(user.id),hiddenAuthors=useMemo(()=>new Set(hiddenList),[hiddenList]);
   const [rooms, setRooms] = useState<Room[]>([]);
 
   const [message, setMessage] = useState('');
@@ -139,7 +142,7 @@ export default function Feed({ initialUser }: { initialUser: User }) {
         ({ error } = exists ? await supabase.from(table).delete().eq('post_id', post.id).eq('user_id', user.id) : await supabase.from(table).insert({ post_id: post.id, user_id: user.id, author_name: displayName }));
         if(!error){if(exists)void removeSocialNotification(supabase,user.id,post.author_id,'like',post.id);else void sendSocialNotification(supabase,{userId:post.author_id,actorId:user.id,type:'like',postId:post.id,preview:post.content});}
       }
-      if (error) setMessage('Não foi possível concluir. Tente novamente.');
+      if (error) setMessage(/apollux_replies_(restricted|blocked)/.test(error.message || '') ? 'Quem publicou limitou quem pode responder a este post.' : 'Não foi possível concluir. Tente novamente.');
       else await loadPosts();
     } catch { setMessage('Falha de conexão. Tente novamente.'); }
     finally { setAction(null); }
@@ -160,8 +163,8 @@ export default function Feed({ initialUser }: { initialUser: User }) {
     const counts=new Map<string,{likesCount:number;repostsCount:number;commentsCount:number}>();for(const post of posts)counts.set(post.id,{likesCount:0,repostsCount:0,commentsCount:0});
     const own=new Set<string>();for(const row of likes){const value=counts.get(row.post_id);if(value)value.likesCount++;if(row.user_id===user.id)own.add(row.post_id);}for(const row of reposts){const value=counts.get(row.post_id);if(value)value.repostsCount++;if(row.user_id===user.id)own.add(row.post_id);}for(const row of comments){const value=counts.get(row.post_id);if(value)value.commentsCount++;if(row.author_id===user.id)own.add(row.post_id);}
     const pool=new Set(posts.map(post=>post.id)),history=[...interactedPosts.filter(post=>!pool.has(post.id)),...posts.filter(post=>own.has(post.id))];
-    return rankPostsForUser(posts.map(post=>({...post,...counts.get(post.id)!})),{interactedPosts:history,now:rankTime});
-  },[posts,likes,reposts,comments,interactedPosts,rankTime,user.id]);
+    return rankPostsForUser(posts.filter(post=>!hiddenAuthors.has(post.author_id)).map(post=>({...post,...counts.get(post.id)!})),{interactedPosts:history,now:rankTime,declared:preferences.interests});
+  },[posts,likes,reposts,comments,interactedPosts,rankTime,user.id,hiddenAuthors,preferences.interests]);
   const chronological=useMemo(()=>[...scoredPosts].sort((a,b)=>b.created_at.localeCompare(a.created_at)||a.id.localeCompare(b.id)),[scoredPosts]);
   const followed=useMemo(()=>followingTimeline(scoredPosts,following,followingReposts),[scoredPosts,following,followingReposts]);
   const ordered=view==='home'&&tab==='following'?followed:view==='home'&&tab==='for-you'&&sort==='algorithm'?scoredPosts:chronological;

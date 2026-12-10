@@ -19,7 +19,9 @@ export async function GET(request: NextRequest) {
         try { await ensureOAuthProfile(client, user); } catch { /* Perfil incompleto se ajusta em Editar perfil; não bloqueia a entrada. */ }
         after(async () => { try { await sendWelcomeEmail(user); } catch { /* Email delivery does not block confirmation. */ } });
       }
-      return NextResponse.redirect(new URL('/feed', request.url));
+      // Conectar uma conta social em Configurações volta para lá; qualquer outro destino é ignorado.
+      const next = params.get('next') || '';
+      return NextResponse.redirect(new URL(/^\/settings(\?tab=[a-z]+)?$/.test(next) ? next : '/feed', request.url));
     }
   }
   return NextResponse.redirect(new URL('/?auth_error=confirmation', request.url));
