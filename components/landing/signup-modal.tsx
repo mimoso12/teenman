@@ -137,6 +137,7 @@ export default function SignupModal({open, onClose}: {open: boolean; onClose: ()
             </motion.div>
           : step === 1 ? <motion.form key="step1" className="signup-fields" variants={steps} custom={direction} initial="initial" animate="animate" exit="exit" transition={spring} onSubmit={nextStep} noValidate>
               <GoogleButton disabled={checking} onError={setMessage}/>
+              <small className="signup-google-hint">Com o Google, nome, foto e @username vêm da sua conta Google. Dá para trocar quando quiser em Editar perfil.</small>
               <div className="auth-or" aria-hidden="true"><span/>ou com e-mail<span/></div>
               <label htmlFor={id + '-name'}>Nome completo</label>
               <input id={id + '-name'} value={name} onChange={e => setName(e.target.value)} maxLength={60} autoComplete="name" placeholder="Como a galera vai te chamar" required/>

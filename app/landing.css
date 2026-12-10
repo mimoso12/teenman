@@ -265,3 +265,4 @@ button.bento-cover{font:inherit;color:#fff;background:var(--ax-surface-2);cursor
 .auth-card>.auth-or{margin-top:12px}
 .signup-fields>.auth-or{margin:12px 0 2px}
 @media(min-width:1024px) and (max-height:820px){.auth-google{min-height:clamp(40px,5.2vh,48px)}}
+.signup-fields>small.signup-google-hint{margin:4px 6px 0;color:#7d7b86;font-size:11px;line-height:1.45;text-align:center}
