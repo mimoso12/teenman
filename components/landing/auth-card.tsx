@@ -6,6 +6,7 @@ import {supabase} from '../../lib/supabase';
 import {authMessage} from './auth-messages';
 import SignupModal from './signup-modal';
 import CodeStep from './code-step';
+import GoogleButton from './google-button';
 import {spring} from './stagger';
 import ForgotPasswordModal from './forgot-password-modal';
 import {SIGNUP_EVENT} from './signup-event';
@@ -76,7 +77,13 @@ export default function AuthCard() {
       finally { if (alive) setChecking(false); }
     }
     void restore();
-    if (query.get('auth_error')) setMessage('Não deu para concluir a confirmação neste navegador. Se você abriu o link em outro aparelho, seu e-mail provavelmente já foi confirmado: entre com sua senha.');
+    const authError = query.get('auth_error');
+    if (authError) {
+      setMessage(authError === 'oauth_cancelled' ? 'Login com Google cancelado. Tente de novo quando quiser.'
+        : authError === 'oauth' ? 'O Google não concluiu o login. Tente de novo ou entre com e-mail e senha.'
+        : 'Não deu para concluir o login neste navegador. Se você abriu o link em outro aparelho, tente entrar de novo por aqui.');
+      window.history.replaceState(window.history.state, '', window.location.pathname);
+    }
     return () => { alive = false; data.subscription.unsubscribe(); };
   }, []);
 
@@ -116,6 +123,8 @@ export default function AuthCard() {
 
   const locked = busy || checking;
   return <section className="auth-card" aria-label="Entrar no Apollux">
+    <GoogleButton disabled={locked} onError={setMessage}/>
+    <div className="auth-or" aria-hidden="true"><span/>ou com e-mail<span/></div>
     <form onSubmit={authenticate} aria-label="Entrar no Apollux">
       <label htmlFor="email">E-mail</label>
       <input id="email" type="email" placeholder="voce@email.com" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} disabled={busy}/>

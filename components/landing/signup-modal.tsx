@@ -7,6 +7,7 @@ import {isAllowedProfileImage} from '../../lib/profile';
 import {blobToDataUrl,cleanUsername,saveProfileMedia,savePendingProfile,usernamePattern,usernameTaken} from '../../lib/pending-profile';
 import CropFrame,{initialCrop,renderCrop,type Crop} from './crop-frame';
 import CodeStep from './code-step';
+import GoogleButton from './google-button';
 import {spring} from './stagger';
 import {authMessage} from './auth-messages';
 
@@ -31,7 +32,7 @@ export default function SignupModal({open, onClose}: {open: boolean; onClose: ()
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
-    const timer = setTimeout(() => panel.current?.querySelector<HTMLElement>('input,button')?.focus(), 60);
+    const timer = setTimeout(() => (panel.current?.querySelector<HTMLElement>('input') ?? panel.current?.querySelector<HTMLElement>('button'))?.focus(), 60);
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') close(); };
     document.addEventListener('keydown', onKey);
     document.body.style.overflow = 'hidden';
@@ -135,6 +136,8 @@ export default function SignupModal({open, onClose}: {open: boolean; onClose: ()
                 : <motion.button type="button" className="auth-submit" whileTap={{scale: .97}} onClick={onClose}>Voltar para o login</motion.button>}
             </motion.div>
           : step === 1 ? <motion.form key="step1" className="signup-fields" variants={steps} custom={direction} initial="initial" animate="animate" exit="exit" transition={spring} onSubmit={nextStep} noValidate>
+              <GoogleButton disabled={checking} onError={setMessage}/>
+              <div className="auth-or" aria-hidden="true"><span/>ou com e-mail<span/></div>
               <label htmlFor={id + '-name'}>Nome completo</label>
               <input id={id + '-name'} value={name} onChange={e => setName(e.target.value)} maxLength={60} autoComplete="name" placeholder="Como a galera vai te chamar" required/>
               <label htmlFor={id + '-user'}>@username</label>

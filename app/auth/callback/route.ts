@@ -2,14 +2,23 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { serverSupabase } from '../../../lib/supabase-server';
 import { after } from 'next/server';
 import { sendWelcomeEmail } from '../../../lib/welcome-email';
+import { ensureOAuthProfile } from '../../../lib/oauth-profile';
+
+/** Volta do Google (OAuth/PKCE) e de links de e-mail: troca o código pela sessão, completa o perfil e segue para o feed. */
 export async function GET(request: NextRequest) {
-  const code = request.nextUrl.searchParams.get('code');
+  const params = request.nextUrl.searchParams;
+  const code = params.get('code');
+  const oauth = params.get('error') || params.get('error_code');
+  if (!code && oauth) return NextResponse.redirect(new URL(`/?auth_error=${params.get('error') === 'access_denied' ? 'oauth_cancelled' : 'oauth'}`, request.url));
   const client = await serverSupabase();
   if (code && client) {
     const { data, error } = await client.auth.exchangeCodeForSession(code);
     if (!error) {
       const user = data.user;
-      if (user) after(async () => { try { await sendWelcomeEmail(user); } catch { /* Email delivery does not block confirmation. */ } });
+      if (user) {
+        try { await ensureOAuthProfile(client, user); } catch { /* Perfil incompleto se ajusta em Editar perfil; não bloqueia a entrada. */ }
+        after(async () => { try { await sendWelcomeEmail(user); } catch { /* Email delivery does not block confirmation. */ } });
+      }
       return NextResponse.redirect(new URL('/feed', request.url));
     }
   }
