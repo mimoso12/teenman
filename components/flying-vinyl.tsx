@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Grip, X } from 'lucide-react';
+import { isMidnightWindow, openTale } from '../lib/fairy-tales';
 type Point = { x: number; y: number };
 const size = 72;
 function clampPoint(point: Point): Point {
@@ -51,7 +52,7 @@ export default function FlyingVinyl({ children, playing, cover, trackName, openS
   const panelStyle: CSSProperties = { width: panelWidth, left: panelLeft, maxHeight: Math.max(160, space), ...(above ? { bottom: size + 12 } : { top: size + 12 }) };
   return createPortal(<div className="flying-vinyl" style={style}>
     <section className="flying-vinyl-panel" hidden={!open} style={panelStyle} aria-label="Painel do disco voador"><div className="flying-panel-header"><span><Grip size={14}/> Seu disco voador</span><button aria-label="Fechar disco voador" onClick={() => setOpen(false)}><X size={18}/></button></div>{(open || hasOpened) && children}</section>
-    <button className="flying-vinyl-launcher" aria-label={open ? 'Fechar disco voador' : 'Abrir disco voador'} aria-expanded={open} title="Clique para abrir. Arraste ou use as setas para mover." onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={() => { drag.current = null; suppressClick.current = true; }} onClick={() => { if (suppressClick.current) { suppressClick.current = false; return; } setOpen(value => !value); }} onKeyDown={event => {
+    <button className="flying-vinyl-launcher" aria-label={open ? 'Fechar disco voador' : 'Abrir disco voador'} aria-expanded={open} title="Clique para abrir. Arraste ou use as setas para mover." onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={() => { drag.current = null; suppressClick.current = true; }} onClick={() => { if (suppressClick.current) { suppressClick.current = false; return; } if (!open && isMidnightWindow()) openTale('mirror'); setOpen(value => !value); }} onKeyDown={event => {
       const directions: Record<string, Point> = { ArrowLeft: { x: -20, y: 0 }, ArrowRight: { x: 20, y: 0 }, ArrowUp: { x: 0, y: -20 }, ArrowDown: { x: 0, y: 20 } };
       const direction = directions[event.key];
       if (direction) { event.preventDefault(); current.current = clampPoint({ x: current.current.x + direction.x, y: current.current.y + direction.y }); setPoint(current.current); persist(); }

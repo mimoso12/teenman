@@ -1,0 +1,80 @@
+// Núcleo leve dos contos secretos: gatilhos, selos e persistência.
+// Nada aqui importa three.js; as cenas 3D só carregam quando um conto abre.
+
+export type TaleId = 'neverland' | 'jolly-roger' | 'wonderland' | 'mirror' | 'rose' | 'lamp';
+export type TriggerScope = 'search' | 'composer';
+
+export type Tale = {
+  id: TaleId;
+  title: string;
+  seal: string;
+  hint: string;
+  triggers: {phrase: string; scopes: TriggerScope[]}[];
+};
+
+const both: TriggerScope[] = ['search', 'composer'];
+
+export const tales: Tale[] = [
+  {id: 'neverland', title: 'Voo para a Terra do Nunca', seal: 'Terra do Nunca', hint: 'Um logotipo que, tocado vezes demais, aprende a voar.', triggers: [{phrase: 'terra do nunca', scopes: ['search']}]},
+  {id: 'jolly-roger', title: 'Duelo no Jolly Roger', seal: 'Duelo no Jolly Roger', hint: 'Um capitão muito ressentido com um certo menino.', triggers: [{phrase: 'ho ho ho voce vai me pagar peter', scopes: both}]},
+  {id: 'wonderland', title: 'Queda no País das Maravilhas', seal: 'País das Maravilhas', hint: 'Siga quem está sempre atrasado.', triggers: [{phrase: 'coelho branco', scopes: ['search']}, {phrase: 'pais das maravilhas', scopes: ['search']}]},
+  {id: 'mirror', title: 'Espelho e Baile da Meia-Noite', seal: 'Sapatinho de Cristal', hint: 'Pergunte a quem reflete, ou ouça o disco à meia-noite.', triggers: [{phrase: 'espelho espelho meu', scopes: both}, {phrase: 'era uma vez', scopes: both}]},
+  {id: 'rose', title: 'A Rosa Encantada', seal: 'Rosa Encantada', hint: 'Uma flor sob vidro, contando pétalas.', triggers: [{phrase: 'bela e a fera', scopes: ['search']}, {phrase: 'rosa encantada', scopes: ['search']}]},
+  {id: 'lamp', title: 'Lâmpada e Tapete Voador', seal: 'Três Desejos', hint: 'Uma senha que abre cavernas.', triggers: [{phrase: 'aladdin', scopes: ['search']}, {phrase: 'aladim', scopes: ['search']}, {phrase: 'abre-te sesamo', scopes: ['search']}, {phrase: 'abre te sesamo', scopes: ['search']}]},
+];
+
+export const taleById = (id: TaleId) => tales.find(tale => tale.id === id)!;
+
+export function normalizeTale(text: string) {
+  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+export function detectTale(text: string, scope: TriggerScope): TaleId | null {
+  const value = normalizeTale(text);
+  if (value.length < 6) return null;
+  for (const tale of tales) for (const trigger of tale.triggers) {
+    if (trigger.scopes.includes(scope) && value.includes(normalizeTale(trigger.phrase))) return tale.id;
+  }
+  return null;
+}
+
+/** Dispara só na transição: digitar a frase abre o conto uma vez, sem reabrir a cada tecla. */
+export function createTaleWatcher(scope: TriggerScope) {
+  let last: TaleId | null = null;
+  return (text: string) => {
+    const found = detectTale(text, scope);
+    if (found && found !== last) openTale(found);
+    last = found;
+    return found;
+  };
+}
+
+export const OPEN_EVENT = 'apollux-tale-open';
+export const SEALS_EVENT = 'apollux-tale-seals';
+const STORAGE_KEY = 'apollux-contos';
+
+export function openTale(id: TaleId) {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent<TaleId>(OPEN_EVENT, {detail: id}));
+}
+
+const validIds = new Set(tales.map(tale => tale.id));
+export function cleanSeals(value: unknown): TaleId[] {
+  return Array.isArray(value) ? [...new Set(value.filter((item): item is TaleId => typeof item === 'string' && validIds.has(item as TaleId)))] : [];
+}
+
+export function readSeals(): TaleId[] {
+  if (typeof window === 'undefined') return [];
+  try { return cleanSeals(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')); } catch { return []; }
+}
+
+export function writeSeals(seals: TaleId[]) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(seals)); } catch { /* Modo privado: os selos valem só nesta sessão. */ }
+  window.dispatchEvent(new CustomEvent<TaleId[]>(SEALS_EVENT, {detail: seals}));
+}
+
+/** Meia-noite mágica: 00:00 a 00:05 no relógio de quem está ouvindo. */
+export function isMidnightWindow(date = new Date()) {
+  return date.getHours() === 0 && date.getMinutes() < 5;
+}

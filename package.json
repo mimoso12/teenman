@@ -24,6 +24,7 @@
     "react": "latest",
     "react-dom": "latest",
     "resend": "^6.41.0",
+    "three": "^0.187.0",
     "web-push": "^4.0.0"
   },
   "devDependencies": {
@@ -32,6 +33,7 @@
     "@types/node": "latest",
     "@types/react": "latest",
     "@types/react-dom": "latest",
+    "@types/three": "^0.187.0",
     "@types/web-push": "^3.6.4",
     "typescript": "latest"
   }

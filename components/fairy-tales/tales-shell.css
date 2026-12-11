@@ -1,0 +1,11 @@
+/* Única parte dos contos no bundle normal: o botão do livro e a moldura de cristal. */
+.tale-book-button{position:fixed;z-index:45;left:50%;bottom:20px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px 0 11px;border:1px solid #27272a;border-radius:999px;background:#000;color:#a3a3ad;font-size:12px;font-weight:700;letter-spacing:-.1px;opacity:.72;transition:opacity .2s,color .2s,border-color .2s}
+.tale-book-button:hover,.tale-book-button:focus-visible{opacity:1;color:#d4ff00;border-color:#d4ff0066}
+.tale-book-button svg{width:16px;height:16px}
+@media(max-width:700px){.tale-book-button{left:auto;right:12px;bottom:auto;top:max(12px,env(safe-area-inset-top));transform:none;height:32px;padding:0 10px}}
+
+/* Selo do Sapatinho de Cristal: moldura viva no próprio avatar. */
+html[data-tale-frame=crystal] :is(.social-account .avatar,.post-composer>.post-avatar){position:relative;border-color:#d4ff00;box-shadow:0 0 0 2px #000,0 0 0 3.5px #d4ff0099,0 0 18px #d4ff0040}
+html[data-tale-frame=crystal] :is(.social-account .avatar,.post-composer>.post-avatar)::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:1px solid transparent;border-top-color:#f4ffd0;border-right-color:#d4ff0080;animation:tale-frame-spin 6s linear infinite;pointer-events:none}
+@keyframes tale-frame-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){html[data-tale-frame=crystal] :is(.social-account .avatar,.post-composer>.post-avatar)::after{animation:none}}

@@ -1,0 +1,67 @@
+.tale-stage{position:fixed;inset:0;z-index:200;background:#000;color:#fafafa;overflow:hidden;animation:tale-in .7s cubic-bezier(.2,.8,.2,1) both;isolation:isolate}
+.tale-stage[data-leaving]{animation:tale-out .28s ease-in both}
+@keyframes tale-in{from{opacity:0;clip-path:circle(0% at 50% 50%)}to{opacity:1;clip-path:circle(150% at 50% 50%)}}
+@keyframes tale-out{to{opacity:0;transform:scale(1.03)}}
+.tale-canvas{position:absolute;inset:0;touch-action:none}
+.tale-canvas canvas{display:block;width:100%;height:100%;cursor:crosshair}
+.tale-top{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:max(22px,env(safe-area-inset-top)) clamp(18px,4vw,44px) 0;pointer-events:none}
+.tale-top h2{margin:0;font-size:clamp(26px,4.4vw,52px);font-weight:800;letter-spacing:-.045em;line-height:.95;max-width:12ch;text-wrap:balance}
+.tale-top p{margin:12px 0 0;color:#a3a3ad;font-size:14px;line-height:1.45;max-width:34ch}
+.tale-close{pointer-events:auto;flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:1px solid #27272a;background:#000;display:grid;place-items:center;color:#fafafa;transition:border-color .2s,color .2s}
+.tale-close:hover{border-color:#d4ff00;color:#d4ff00}
+.tale-close:focus-visible,.tale-action:focus-visible,.tale-player button:focus-visible{outline:2px solid #d4ff00;outline-offset:3px}
+.tale-status{position:absolute;inset:50% 0 auto;transform:translateY(-50%);text-align:center;color:#a3a3ad;font-size:15px;padding:0 24px;margin:0}
+.tale-bottom{position:absolute;inset:auto 0 0;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 clamp(18px,4vw,44px) max(24px,env(safe-area-inset-bottom));pointer-events:none}
+.tale-line{pointer-events:auto;max-width:min(460px,100%);padding:16px 18px 17px;border:1px solid #27272a;border-radius:24px;background:#0c0c0e;animation:tale-line .5s cubic-bezier(.2,.8,.2,1) both}
+.tale-line[data-from=ai]{border-color:#d4ff0055}
+.tale-line p{margin:0;font-size:16px;line-height:1.5;letter-spacing:-.01em}
+.tale-line-from{display:inline-flex;align-items:center;gap:7px;margin-bottom:7px;color:#d4ff00;font-size:12px;font-weight:800;letter-spacing:-.01em}
+.tale-line-from::before{content:'';width:7px;height:7px;border-radius:50%;background:#d4ff00;box-shadow:0 0 10px #d4ff00}
+@keyframes tale-line{from{opacity:0;transform:translateY(10px)}}
+.tale-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-left:auto;pointer-events:auto}
+.tale-action{height:48px;padding:0 24px;border:0;border-radius:999px;background:#d4ff00;color:#000;font-weight:800;font-size:15px;letter-spacing:-.01em;transition:transform .12s}
+.tale-action:active{transform:scale(.96)}
+.tale-player{display:flex;align-items:center;gap:12px;height:56px;padding:0 16px 0 6px;border:1px solid #27272a;border-radius:999px;background:#0c0c0e}
+.tale-player button{width:44px;height:44px;border-radius:50%;border:0;background:#141417;color:#d4ff00;display:grid;place-items:center}
+.tale-player-meta{display:grid;line-height:1.15;min-width:0}
+.tale-player-meta strong{font-size:14px;font-weight:800;letter-spacing:-.02em}
+.tale-player-meta span{font-size:11px;color:#a3a3ad;white-space:nowrap}
+.tale-player canvas{width:132px;height:30px}
+.tale-player input{width:82px;height:20px;padding:0;border:0;background:transparent;accent-color:#d4ff00}
+.tale-player input:focus{outline:none}
+.tale-player input:focus-visible{outline:2px solid #d4ff00;outline-offset:3px}
+.tale-toast{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:14px;padding:14px 22px 14px 14px;border-radius:999px;background:#d4ff00;color:#000;animation:tale-toast 4.2s cubic-bezier(.2,.8,.2,1) both;pointer-events:none}
+.tale-toast small{display:block;font-size:12px;font-weight:700;opacity:.7}
+.tale-toast strong{display:block;font-size:19px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.tale-seal{flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:#000;position:relative}
+.tale-seal::after{content:'';position:absolute;inset:11px;background:#d4ff00;clip-path:polygon(50% 0,61% 35%,100% 38%,69% 60%,80% 100%,50% 76%,20% 100%,31% 60%,0 38%,39% 35%)}
+@keyframes tale-toast{0%{opacity:0;transform:translate(-50%,-30%) scale(.8)}10%,85%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-70%) scale(.96)}}
+@media(max-width:700px){
+  .tale-top h2{font-size:28px;max-width:10ch}
+  .tale-top p{font-size:13px}
+  .tale-bottom{flex-direction:column;align-items:stretch}
+  .tale-controls{margin-left:0;justify-content:stretch}
+  .tale-action{flex:1}
+  .tale-player{width:100%}
+  .tale-player canvas{flex:1;width:auto;min-width:40px}
+  .tale-player input{display:none}
+}
+@media(prefers-reduced-motion:reduce){.tale-stage,.tale-line,.tale-toast{animation-duration:.01s}}
+
+/* Livro de Contos */
+.tale-book{position:fixed;inset:0;z-index:190;display:grid;place-items:center;padding:20px;background:#000000d9;animation:tale-line .3s ease both}
+.tale-book-panel{width:min(640px,100%);max-height:calc(100svh - 40px);overflow:auto;border:1px solid #27272a;border-radius:28px;background:#0c0c0e;padding:28px}
+.tale-book-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px}
+.tale-book-head h2{margin:0;font-size:34px;font-weight:800;letter-spacing:-.045em;line-height:1}
+.tale-book-head p{margin:8px 0 0;color:#a3a3ad;font-size:14px}
+.tale-book-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.tale-book-list li button,.tale-book-list li>div{width:100%;display:flex;align-items:center;gap:14px;padding:12px 16px 12px 12px;border-radius:22px;border:1px solid #27272a;background:#141417;text-align:left;color:#fafafa}
+.tale-book-list li button:hover{border-color:#d4ff00}
+.tale-book-list li button:focus-visible{outline:2px solid #d4ff00;outline-offset:2px}
+.tale-book-list li>div{background:transparent;border-style:dashed;color:#71717a}
+.tale-book-list .tale-seal{flex:0 0 auto}
+.tale-book-list li>div .tale-seal{background:#141417}
+.tale-book-list li>div .tale-seal::after{background:#3f3f46}
+.tale-book-list strong{display:block;font-size:16px;font-weight:800;letter-spacing:-.02em}
+.tale-book-list span{display:block;font-size:13px;color:#a3a3ad;line-height:1.4}
+.tale-book-list li>div span{color:#71717a}
