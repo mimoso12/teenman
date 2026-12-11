@@ -6,6 +6,9 @@ import {isOverlayTale,taleById,type TaleId} from '../../lib/fairy-tales';
 import type {Plaque,Pointer,SceneAction,SceneFactory,SceneKit,TaleScene} from './scenes/kit';
 import {disposeTree,setOutput} from './scenes/kit';
 import TalePlayer,{type StageAudio} from './tale-player';
+import CatalogPlayer from './catalog-player';
+
+const isShine=(track:{name:string;artist:string})=>/shine/i.test(track.name)&&/spektrem/i.test(track.artist);
 import './tale-stage.css';
 
 const scenes:Record<TaleId,()=>Promise<{default:SceneFactory}>>={
@@ -150,11 +153,11 @@ export default function TaleStage({id,sealed,onUnlock,onClose}:Props){
     <div className="tale-bottom">
       {line&&<div className="tale-line" data-from={line.from} aria-live="polite" key={line.text}>{line.from==='ai'&&<span className="tale-line-from">Apollux AI</span>}<p>{line.text}</p></div>}
       <div className="tale-controls">
-        <TalePlayer id={id} audio={ensureAudio}/>
+        {id==='authentic'?<CatalogPlayer query='Spektrem Shine' match={isShine} start={45}/>:<TalePlayer id={id} audio={ensureAudio}/>}
         {action&&<button type="button" className="tale-action" onClick={action.run}>{action.label}</button>}
       </div>
     </div>
-    {plaque&&<div className="tale-plaque" role="note" key={plaque.text}><span className="tale-plaque-kicker">{plaque.kicker}</span><p>{plaque.text}</p>{plaque.signature&&<small>{plaque.signature}</small>}</div>}
+    {plaque&&<div className="tale-plaque" role="status" key={plaque.text}><span className="tale-plaque-icon" aria-hidden="true"/><div><span className="tale-plaque-kicker">{plaque.kicker}</span><p>{plaque.text}</p>{plaque.signature&&<small>{plaque.signature}</small>}</div></div>}
     {toast&&<div className="tale-toast" data-trophy={tale.trophy||undefined} role="status"><span className="tale-seal" aria-hidden="true"/><div><small>{tale.trophy?'Troféu desbloqueado':'Selo desbloqueado'}</small><strong>{toast}</strong></div></div>}
   </div>;
 }

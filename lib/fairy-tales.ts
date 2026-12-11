@@ -24,7 +24,7 @@ export const tales: Tale[] = [
   {id: 'mirror', title: 'Espelho e Baile da Meia-Noite', seal: 'Sapatinho de Cristal', hint: 'Pergunte a quem reflete, ou ouça o disco à meia-noite.', triggers: [{phrase: 'espelho espelho meu', scopes: both}, {phrase: 'era uma vez', scopes: both}]},
   {id: 'rose', title: 'A Rosa Encantada', seal: 'Rosa Encantada', hint: 'Uma flor sob vidro, contando pétalas.', triggers: [{phrase: 'bela e a fera', scopes: ['search']}, {phrase: 'rosa encantada', scopes: ['search']}]},
   {id: 'lamp', title: 'Lâmpada e Tapete Voador', seal: 'Três Desejos', hint: 'Uma senha que abre cavernas.', triggers: [{phrase: 'aladdin', scopes: ['search']}, {phrase: 'aladim', scopes: ['search']}, {phrase: 'abre-te sesamo', scopes: ['search']}, {phrase: 'abre te sesamo', scopes: ['search']}]},
-  {id: 'authentic', title: 'Shine — O Legado', seal: 'Oscar do Minecraft BR · Authentic', hint: 'Fala aí, galera! Uma palavra que brilha desde 2015.', trophy: true, triggers: [{phrase: 'shine', scopes: both}, {phrase: 'authentic', scopes: both}, {phrase: 'authenticgames', scopes: both}]},
+  {id: 'authentic', title: 'Shine — O Legado', seal: 'Lenda do Minecraft BR · Authentic', hint: 'Fala aí, galera! Uma palavra que brilha desde 2015.', trophy: true, triggers: [{phrase: 'shine', scopes: both}, {phrase: 'authentic', scopes: both}, {phrase: 'authenticgames', scopes: both}]},
 ];
 
 /** Terra do Nunca, o Jolly Roger e Shine passam por cima do feed; os outros abrem um portal próprio. */

@@ -2,12 +2,13 @@
 import {useEffect, useRef, useState} from 'react';
 import {createPlaybackMonitor, type SpotifyPlayback} from '../lib/music-queue';
 type PlaybackEvent = {data: SpotifyPlayback};
-type Controller = {addListener(name: string, callback: (event: PlaybackEvent) => void): void; play(): void; pause(): void; seek(seconds: number): void; loadUri(uri: string): void; destroy(): void};
+export type Controller = {addListener(name: string, callback: (event: PlaybackEvent) => void): void; play(): void; pause(): void; seek(seconds: number): void; loadUri(uri: string): void; destroy(): void};
 type PlaybackControl = (pause: boolean) => void;
 type IframeAPI = {createController(element: HTMLElement, options: {url: string; width: string; height: number}, callback: (controller: Controller) => void): void};
 declare global {interface Window {onSpotifyIframeApiReady?: (api: IframeAPI) => void}}
 let api: IframeAPI | null = null, apiPromise: Promise<IframeAPI> | null = null;
-function loadAPI(): Promise<IframeAPI> {
+/** Também usado pelo player do easter egg Shine, que toca a mesma faixa do catálogo. */
+export function loadAPI(): Promise<IframeAPI> {
   if (api) return Promise.resolve(api);
   if (apiPromise) return apiPromise;
   apiPromise = new Promise((resolve, reject) => {

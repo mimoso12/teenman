@@ -87,15 +87,27 @@
 }
 .tale-player-meta strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
 
-/* Placa de homenagem: chapa escura, filete dourado e um brilho de encantamento que corre pela borda. */
-.tale-plaque{position:absolute;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + 74px);transform:translateX(-50%);width:min(440px,calc(100% - 32px));padding:18px 22px 17px;border:1px solid #ffc94a66;border-radius:24px;background:#0c0c0e;text-align:center;pointer-events:none;overflow:hidden;isolation:isolate;box-shadow:0 0 0 1px #000,0 0 32px #ffc94a26,0 0 64px #7fd8ff14;animation:tale-plaque-in 1s cubic-bezier(.2,.8,.2,1) both}
+/* Placa de conquista: chega do topo como um aviso de jogo, com ícone de diamante e brilho correndo pela borda. */
+.tale-plaque{position:absolute;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + 70px);transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:min(460px,calc(100% - 24px));padding:12px 18px 12px 12px;border:1px solid #ffc94a66;border-radius:20px;background:#0c0c0e;pointer-events:none;overflow:hidden;isolation:isolate;box-shadow:0 0 0 1px #000,0 0 28px #ffc94a26,0 0 56px #7fd8ff14;animation:tale-plaque-in .9s cubic-bezier(.2,.8,.2,1) both}
 .tale-plaque::before{content:'';position:absolute;inset:-1px;z-index:-1;background:linear-gradient(105deg,transparent 35%,#d4ff0022 45%,#fff6d040 50%,#7fd8ff22 55%,transparent 65%) 0 0/250% 100%;animation:tale-plaque-sheen 3.6s ease-in-out infinite}
-.tale-plaque-kicker{display:inline-flex;align-items:center;gap:8px;color:#ffc94a;font-size:12px;font-weight:800;letter-spacing:-.01em}
-.tale-plaque-kicker::before,.tale-plaque-kicker::after{content:'';width:6px;height:6px;background:#d4ff00;box-shadow:0 0 10px #d4ff00;transform:rotate(45deg)}
-.tale-plaque p{margin:8px 0 0;font-size:clamp(17px,2.2vw,21px);font-weight:800;letter-spacing:-.035em;line-height:1.2;text-wrap:balance;color:#fafafa;text-shadow:0 0 18px #ffc94a40}
-.tale-plaque small{display:block;margin-top:8px;font-size:12px;color:#a3a3ad}
-@keyframes tale-plaque-in{from{opacity:0;transform:translate(-50%,-14px) scale(.96);filter:blur(6px)}}
+.tale-plaque-icon{flex:0 0 auto;width:48px;height:48px;border-radius:14px;background:#141417;border:1px solid #27272a;position:relative}
+.tale-plaque-icon::after{content:'';position:absolute;inset:13px;background:#7ff6ff;transform:rotate(45deg);box-shadow:0 0 14px #7ff6ff,0 0 26px #d4ff0066;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.tale-plaque-kicker{display:block;color:#ffc94a;font-size:12px;font-weight:800;letter-spacing:-.01em}
+.tale-plaque p{margin:2px 0 0;font-size:clamp(15px,1.9vw,18px);font-weight:800;letter-spacing:-.03em;line-height:1.2;color:#fafafa}
+.tale-plaque small{display:block;margin-top:3px;font-size:12px;color:#a3a3ad}
+@keyframes tale-plaque-in{from{opacity:0;transform:translate(-50%,-24px)}}
 @keyframes tale-plaque-sheen{0%{background-position:120% 0}60%,100%{background-position:-120% 0}}
+/* Player do catálogo: controles da Apollux em cima, player oficial compacto embaixo. */
+.tale-player.catalog-player{flex-direction:column;align-items:stretch;gap:8px;height:auto;width:min(340px,100%);padding:8px 14px 10px 8px;border-radius:24px}
+.catalog-player-row{display:flex;align-items:center;gap:12px;min-width:0}
+.catalog-player-row button:disabled{opacity:.5}
+.catalog-player-progress{display:flex;align-items:center;gap:8px;padding-left:6px;font-size:11px;color:#a3a3ad;font-variant-numeric:tabular-nums}
+.tale-player .catalog-player-progress input{flex:1;width:auto;height:4px;appearance:none;-webkit-appearance:none;border-radius:999px;background:linear-gradient(90deg,#d4ff00 var(--fill,0%),#27272a var(--fill,0%))}
+.catalog-player-progress input::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#fafafa;border:0}
+.catalog-player-progress input::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fafafa;border:0}
+.catalog-player-embed{border-radius:12px;overflow:hidden}
+.catalog-player-embed iframe{display:block;border:0}
+@media(max-width:700px){.tale-plaque{top:calc(max(14px,env(safe-area-inset-top)) + 88px)}.tale-player.catalog-player{width:100%}.tale-player .catalog-player-progress input{display:block}}
 .tale-toast[data-trophy] .tale-seal::after,.tale-book-list li[data-trophy] button .tale-seal::after{background:#ffc94a;inset:9px;clip-path:polygon(14% 0,86% 0,86% 18%,100% 18%,100% 34%,80% 52%,62% 58%,58% 74%,74% 80%,74% 100%,26% 100%,26% 80%,42% 74%,38% 58%,20% 52%,0 34%,0 18%,14% 18%)}
 .tale-book-list li[data-trophy] button{border-color:#ffc94a55}
 .tale-book-list li[data-trophy] button:hover{border-color:#ffc94a}

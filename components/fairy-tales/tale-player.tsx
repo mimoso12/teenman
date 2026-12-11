@@ -1,13 +1,12 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import {Volume2,VolumeX} from 'lucide-react';
-import type {TaleId} from '../../lib/fairy-tales';
-import {playScore,scores} from './scenes/score';
+import {playScore,scores,type ScoredTale} from './scenes/score';
 
 export type StageAudio={ctx:AudioContext;master:GainNode;analyser:AnalyserNode};
 
 /** Player discreto: título da trilha original, ondas em lime, mute e volume. */
-export default function TalePlayer({id,audio}:{id:TaleId;audio:()=>StageAudio|null}){
+export default function TalePlayer({id,audio}:{id:ScoredTale;audio:()=>StageAudio|null}){
   const wave=useRef<HTMLCanvasElement>(null);
   const [muted,setMuted]=useState(false),[volume,setVolume]=useState(.8),[waiting,setWaiting]=useState(false);
   const mutedRef=useRef(false);
