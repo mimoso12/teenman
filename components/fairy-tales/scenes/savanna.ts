@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {GOLD,canvasTexture,glowSprite,particles,rand,type SceneFactory} from './kit';
+import {logWalk} from './log-walk';
 
 // Nascer do Sol na Savana — por cima do feed: o sol sobe na base da tela, leques de raios dourados
 // se abrem, a pedra do reino (um promontório de rocha com a laje apontando para o horizonte)
@@ -76,6 +77,9 @@ const savanna: SceneFactory = kit => {
 
   const dawn = new THREE.DirectionalLight('#FFB347', 0), sky = new THREE.HemisphereLight('#FFD9A0', '#3A2410', .25);
   scene.add(dawn, dawn.target, sky);
+  // Travessia no tronco sob a lua cheia, no meio da tela.
+  const walk = logWalk(); scene.add(walk.group);
+
   const dust = particles(kit.compact ? 500 : 900, .1 * k);
   scene.add(dust.points);
 
@@ -108,6 +112,8 @@ const savanna: SceneFactory = kit => {
       trees[0].scale.setScalar(ps * 1.15); trees[0].position.set(hw - 1.1 * ps, -hh, -1);
       trees[1].scale.setScalar(ps * .8); trees[1].position.set(hw - 2.9 * ps, -hh, -1.8);
       dawn.position.set(sun.position.x / ss, sun.position.y / ss + 1, 3); dawn.target.position.copy(pride.position); dawn.intensity = ease * 3.2;
+
+      walk.update(t, view, kit.compact);
 
       // Poeira dourada subindo na luz.
       spawn += dt * 40 * ease;
