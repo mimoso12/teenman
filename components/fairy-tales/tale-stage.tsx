@@ -5,15 +5,8 @@ import {X} from 'lucide-react';
 import {isOverlayTale,taleById,type TaleId} from '../../lib/fairy-tales';
 import type {Plaque,Pointer,SceneAction,SceneFactory,SceneKit,Stat,TaleScene} from './scenes/kit';
 import {disposeTree,setOutput} from './scenes/kit';
-import TalePlayer,{type StageAudio} from './tale-player';
-import CatalogPlayer from './catalog-player';
+import EggPlayer from './egg-player';
 
-type CatalogTrack={query:string;label:string;start:number;match:(track:{name:string;artist:string})=>boolean};
-/** Contos que tocam a faixa real do catálogo do Disco Voador em vez de uma trilha sintetizada. */
-const catalogTracks:Partial<Record<TaleId,CatalogTrack>>={
-  authentic:{query:'Spektrem Shine',label:'Spektrem — Shine',start:45,match:track=>/shine/i.test(track.name)&&/spektrem/i.test(track.artist)},
-  tacos:{query:"Parry Gripp It's Raining Tacos",label:"Parry Gripp — It's Raining Tacos",start:0,match:track=>/raining\s+tacos/i.test(track.name)},
-};
 import './tale-stage.css';
 
 const scenes:Record<TaleId,()=>Promise<{default:SceneFactory}>>={
@@ -29,6 +22,7 @@ const scenes:Record<TaleId,()=>Promise<{default:SceneFactory}>>={
 
 type Props={id:TaleId;sealed:boolean;onUnlock:(id:TaleId)=>boolean;onClose:()=>void};
 type Line={text:string;from:'ai'|'tale'};
+type StageAudio={ctx:AudioContext;master:GainNode};
 
 /**
  * Dois jeitos de contar: `overlay` passa por cima do feed real, transparente e sem bloquear a rolagem;
@@ -40,20 +34,21 @@ export default function TaleStage({id,sealed,onUnlock,onClose}:Props){
   const audio=useRef<StageAudio|null>(null);
   const [line,setLine]=useState<Line|null>(null),[hint,setHint]=useState(''),[action,setAction]=useState<SceneAction>(null);
   const [toast,setToast]=useState(''),[plaque,setPlaque]=useState<Plaque|null>(null),[stats,setStats]=useState<Stat[]|null>(null),[status,setStatus]=useState<'loading'|'ready'|'failed'>('loading'),[leaving,setLeaving]=useState(false);
-  const unlocked=useRef(sealed),closing=useRef(false);
+  const unlocked=useRef(sealed),closing=useRef(false),muted=useRef(false);
 
   const close=useCallback(()=>{if(closing.current)return;closing.current=true;setLeaving(true);window.setTimeout(onClose,overlay?600:280);},[onClose,overlay]);
   const ensureAudio=useCallback(()=>{
     if(audio.current)return audio.current;
     try{
       const Ctx=window.AudioContext||(window as unknown as {webkitAudioContext:typeof AudioContext}).webkitAudioContext;
-      const ctx=new Ctx(),master=ctx.createGain(),analyser=ctx.createAnalyser();
-      master.gain.value=.8;analyser.fftSize=256;analyser.smoothingTimeConstant=.8;
-      master.connect(analyser);analyser.connect(ctx.destination);setOutput(ctx,master);void ctx.resume().catch(()=>{});
-      audio.current={ctx,master,analyser};
+      // Só efeitos sonoros da cena; a trilha é a faixa real do catálogo (EggPlayer).
+      const ctx=new Ctx(),master=ctx.createGain();
+      master.gain.value=muted.current?0:.8;master.connect(ctx.destination);setOutput(ctx,master);void ctx.resume().catch(()=>{});
+      audio.current={ctx,master};
     }catch{audio.current=null;}
     return audio.current;
   },[]);
+  const onMute=useCallback((value:boolean)=>{muted.current=value;const a=audio.current;if(a)a.master.gain.setTargetAtTime(value?0:.8,a.ctx.currentTime,.08);},[]);
 
   useEffect(()=>{
     const previous=document.activeElement as HTMLElement|null,overflow=document.body.style.overflow;
@@ -68,8 +63,10 @@ export default function TaleStage({id,sealed,onUnlock,onClose}:Props){
         else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
       }
     };
-    window.addEventListener('keydown',onKey);
-    return()=>{window.removeEventListener('keydown',onKey);if(!overlay){document.body.style.overflow=overflow;previous?.focus?.();}};
+    // Efeitos sonoros presos pelo navegador soltam no primeiro gesto.
+    const wake=()=>{const a=audio.current;if(a&&a.ctx.state==='suspended')void a.ctx.resume().catch(()=>{});};
+    window.addEventListener('keydown',onKey);window.addEventListener('pointerdown',wake);window.addEventListener('keydown',wake);
+    return()=>{window.removeEventListener('keydown',onKey);window.removeEventListener('pointerdown',wake);window.removeEventListener('keydown',wake);if(!overlay){document.body.style.overflow=overflow;previous?.focus?.();}};
   },[overlay,close]);
 
   useEffect(()=>{
@@ -160,7 +157,7 @@ export default function TaleStage({id,sealed,onUnlock,onClose}:Props){
     <div className="tale-bottom">
       {line&&<div className="tale-line" data-from={line.from} aria-live="polite" key={line.text}>{line.from==='ai'&&<span className="tale-line-from">Apollux AI</span>}<p>{line.text}</p></div>}
       <div className="tale-controls">
-        {(()=>{const track=catalogTracks[id];return track?<CatalogPlayer query={track.query} match={track.match} start={track.start} label={track.label}/>:id!=='authentic'&&id!=='tacos'&&<TalePlayer id={id} audio={ensureAudio}/>;})()}
+        <EggPlayer id={id} onMute={onMute}/>
         {action&&<button type="button" className="tale-action" onClick={action.run}>{action.label}</button>}
       </div>
     </div>

@@ -19,7 +19,10 @@ type MusicContextValue = {
   user:User|null; ready:boolean; ownerProfile:ProfileData|null; track:Track|null; playing:boolean;
   setPlaying:(value:boolean)=>void; selectTrack:(track:Track,pin?:boolean)=>void; offerTrack:(track:Track)=>void;
   playTrack:(track:Track)=>void;playRequest:number;
-  togglePlayback:()=>void; registerPlaybackControl:(control:((pause:boolean)=>void)|null)=>void;
+  togglePlayback:()=>void;
+  /** Pausa o Disco Voador se estiver tocando; devolve a função que retoma (usada pelos easter eggs). */
+  suspendPlayback:()=>()=>void;
+  registerPlaybackControl:(control:((pause:boolean)=>void)|null)=>void;
   queue:Track[];addToQueue:(track:Track)=>void;playNext:(index?:number)=>void;removeFromQueue:(index:number)=>void;clearQueue:()=>void;
   pinTrack:()=>void; status:'idle'|'saving'|'saved'|'error'; message:string;
   vibe:VibeResult|null; analyzing:boolean; effects:boolean; toggleEffects:()=>void; openSignal:number;
@@ -27,6 +30,8 @@ type MusicContextValue = {
   openPlayer:()=>void;
 };
 const MusicContext=createContext<MusicContextValue|null>(null);
+/** Igual a useMusic, mas sem exigir o provider (palcos isolados, testes). */
+export function useOptionalMusic(){return useContext(MusicContext);}
 export function useMusic(){const context=useContext(MusicContext);if(!context)throw new Error('MusicProvider ausente');return context;}
 export default function MusicProvider({children}:{children:ReactNode}){
   const pathname=usePathname();
@@ -36,7 +41,8 @@ export default function MusicProvider({children}:{children:ReactNode}){
   const [track,setTrack]=useState<Track|null>(null),[playing,setPlaying]=useState(false);
   const active=useRef<Track|null>(null),identity=useRef<string|null|undefined>(undefined);
   const [playRequest,setPlayRequest]=useState(0);
-  const playbackControl=useRef<((pause:boolean)=>void)|null>(null);
+  const playbackControl=useRef<((pause:boolean)=>void)|null>(null),playingRef=useRef(false);
+  playingRef.current=playing;
   const [upNext,setUpNext]=useState<Track[]>([]),upNextRef=useRef<Track[]>([]);
   const [effects,setEffects]=useState(true),[openSignal,setOpenSignal]=useState(0),[autoPin,setAutoPin]=useState(false);
   const [status,setStatus]=useState<MusicContextValue['status']>('idle'),[message,setMessage]=useState('');
@@ -101,6 +107,12 @@ export default function MusicProvider({children}:{children:ReactNode}){
   const registerPlaybackControl=useCallback((control:((pause:boolean)=>void)|null) => {
     playbackControl.current=control;
   }, []);
+  const suspendPlayback=useCallback(()=>{
+    const control=playbackControl.current;
+    if(!control||!playingRef.current)return()=>{};
+    control(true);
+    return()=>{playbackControl.current?.(false);};
+  },[]);
   function togglePlayback(){
     if(!track)return;
     if(playbackControl.current){
@@ -119,7 +131,7 @@ export default function MusicProvider({children}:{children:ReactNode}){
   function pinTrack(){if(!track)return;setAutoPin(true);if(user&&analysis.vibe)lastSaved.current=JSON.stringify([user.id,track.id,analysis.vibe]);persist(track,analysis.vibe);}
   function toggleEffects(){setEffects(previous=>{const next=!previous;try{localStorage.setItem('teenman-auto-effects-v2',next?'on':'off');}catch{}return next;});}
   const visible=ready&&(Boolean(user)||(pathname!=='/'&&Boolean(track)));
-  return <MusicContext.Provider value={{taste:taste.history,recordTaste:taste.record,user,ready,ownerProfile,track,playing,setPlaying,selectTrack,playTrack,playRequest,togglePlayback,registerPlaybackControl,queue:upNext,addToQueue,playNext,removeFromQueue,clearQueue,offerTrack,pinTrack,status,message,vibe:analysis.vibe,analyzing:analysis.loading,effects,toggleEffects,openSignal,refreshOwner,openPlayer:()=>setOpenSignal(value=>value+1)}}>
+  return <MusicContext.Provider value={{taste:taste.history,recordTaste:taste.record,user,ready,ownerProfile,track,playing,setPlaying,selectTrack,playTrack,playRequest,togglePlayback,suspendPlayback,registerPlaybackControl,queue:upNext,addToQueue,playNext,removeFromQueue,clearQueue,offerTrack,pinTrack,status,message,vibe:analysis.vibe,analyzing:analysis.loading,effects,toggleEffects,openSignal,refreshOwner,openPlayer:()=>setOpenSignal(value=>value+1)}}>
     {children}
     {visible&&<VibeWidget/>}
     <GlobalVibePalette active={visible&&Boolean(track)&&effects} vibe={analysis.vibe}/>
