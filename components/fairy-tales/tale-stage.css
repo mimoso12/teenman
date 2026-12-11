@@ -113,3 +113,17 @@
 .tale-book-list li[data-trophy] button:hover{border-color:#ffc94a}
 @media(max-width:700px){.tale-plaque{top:calc(max(14px,env(safe-area-inset-top)) + 92px);padding:14px 16px}}
 @media(prefers-reduced-motion:reduce){.tale-plaque,.tale-plaque::before{animation:none}}
+
+/* Placar ao vivo (Mega Slide): pílulas sólidas abaixo do título, números tabulares. */
+.tale-hud{position:absolute;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + 72px);transform:translateX(-50%);display:flex;gap:8px;pointer-events:none;animation:tale-line .4s ease both}
+.tale-hud-stat{display:grid;gap:2px;min-width:112px;padding:9px 16px 10px;border:1px solid #27272a;border-radius:20px;background:#0c0c0e}
+.tale-hud-stat small{font-size:11px;font-weight:700;color:#a3a3ad}
+.tale-hud-stat strong{font-size:20px;font-weight:800;letter-spacing:-.04em;line-height:1.05;font-variant-numeric:tabular-nums}
+.tale-hud-meter{display:block;height:4px;margin-top:4px;border-radius:999px;background:#27272a;overflow:hidden}
+.tale-hud-meter i{display:block;height:100%;background:#d4ff00;transform-origin:left;transition:transform .12s linear}
+@media(max-width:700px){.tale-hud{top:calc(max(14px,env(safe-area-inset-top)) + 92px)}.tale-hud-stat{min-width:96px;padding:8px 12px}.tale-hud-stat strong{font-size:17px}}
+/* Badge Awarded!: borda lime e um selo redondo com a silhueta de um taco. */
+.tale-plaque[data-badge]{border-color:#d4ff0066;box-shadow:0 0 0 1px #000,0 0 28px #d4ff0022}
+.tale-plaque[data-badge] .tale-plaque-kicker{color:#d4ff00}
+.tale-plaque[data-badge] .tale-plaque-icon{border-radius:50%;background:#d4ff00;border:0}
+.tale-plaque[data-badge] .tale-plaque-icon::after{inset:auto 9px 15px;height:15px;transform:none;background:#000;box-shadow:none;border-radius:15px 15px 2px 2px;clip-path:none}

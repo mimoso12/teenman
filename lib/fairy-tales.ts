@@ -2,7 +2,7 @@
 // Nada aqui importa three.js; as cenas 3D só carregam quando um conto abre.
 import {supabase} from './supabase';
 
-export type TaleId = 'neverland' | 'jolly-roger' | 'wonderland' | 'mirror' | 'rose' | 'lamp' | 'authentic';
+export type TaleId = 'neverland' | 'jolly-roger' | 'wonderland' | 'mirror' | 'rose' | 'lamp' | 'authentic' | 'tacos';
 export type TriggerScope = 'search' | 'composer';
 
 export type Tale = {
@@ -25,10 +25,11 @@ export const tales: Tale[] = [
   {id: 'rose', title: 'A Rosa Encantada', seal: 'Rosa Encantada', hint: 'Uma flor sob vidro, contando pétalas.', triggers: [{phrase: 'bela e a fera', scopes: ['search']}, {phrase: 'rosa encantada', scopes: ['search']}]},
   {id: 'lamp', title: 'Lâmpada e Tapete Voador', seal: 'Três Desejos', hint: 'Uma senha que abre cavernas.', triggers: [{phrase: 'aladdin', scopes: ['search']}, {phrase: 'aladim', scopes: ['search']}, {phrase: 'abre-te sesamo', scopes: ['search']}, {phrase: 'abre te sesamo', scopes: ['search']}]},
   {id: 'authentic', title: 'Shine — O Legado', seal: 'Lenda do Minecraft BR · Authentic', hint: 'Fala aí, galera! Uma palavra que brilha desde 2015.', trophy: true, triggers: [{phrase: 'shine', scopes: both}, {phrase: 'authentic', scopes: both}, {phrase: 'authenticgames', scopes: both}]},
+  {id: 'tacos', title: 'Mega Slide — Chuva de Tacos', seal: 'Chuva de Tacos · Mega Slide', hint: 'Um meme musical em que o céu serve o almoço.', trophy: true, triggers: [{phrase: 'its raining tacos', scopes: both}, {phrase: "it's raining tacos", scopes: both}, {phrase: 'esta chovendo tacos', scopes: both}, {phrase: 'tacos', scopes: both}]},
 ];
 
-/** Terra do Nunca, o Jolly Roger e Shine passam por cima do feed; os outros abrem um portal próprio. */
-export const OVERLAY_TALES: TaleId[] = ['neverland', 'jolly-roger', 'authentic'];
+/** Terra do Nunca, o Jolly Roger, Shine e o Mega Slide passam por cima do feed; os outros abrem um portal próprio. */
+export const OVERLAY_TALES: TaleId[] = ['neverland', 'jolly-roger', 'authentic', 'tacos'];
 export const isOverlayTale = (id: TaleId) => OVERLAY_TALES.includes(id);
 export const portalTales = () => tales.filter(tale => !isOverlayTale(tale.id));
 export const isTaleId = (value: string): value is TaleId => tales.some(tale => tale.id === value);

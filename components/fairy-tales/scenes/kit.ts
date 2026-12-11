@@ -6,7 +6,9 @@ export const GOLD = new THREE.Color('#FFC94A');
 export type Pointer = {x: number; y: number; active: boolean; travel: number; tiltX: number; tiltY: number};
 export type SceneAction = {label: string; run: () => void} | null;
 /** Placa de homenagem em HTML, por cima da cena (texto nítido e legível por leitor de tela). */
-export type Plaque = {kicker: string; text: string; signature?: string};
+export type Plaque = {kicker: string; text: string; signature?: string; badge?: boolean};
+/** Placar ao vivo da cena (velocidade, contadores); `meter` vai de 0 a 1. */
+export type Stat = {label: string; value: string; meter?: number};
 
 export type SceneKit = {
   scene: THREE.Scene;
@@ -19,6 +21,7 @@ export type SceneKit = {
   say: (text: string, from?: 'ai' | 'tale') => void;
   hint: (text: string) => void;
   plaque: (plaque: Plaque | null) => void;
+  stats: (stats: Stat[] | null) => void;
   setAction: (action: SceneAction) => void;
   audio: () => AudioContext | null;
   pick: (objects: THREE.Object3D[]) => THREE.Intersection | null;

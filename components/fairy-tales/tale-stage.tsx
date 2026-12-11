@@ -3,7 +3,7 @@ import {useCallback,useEffect,useRef,useState} from 'react';
 import * as THREE from 'three';
 import {X} from 'lucide-react';
 import {isOverlayTale,taleById,type TaleId} from '../../lib/fairy-tales';
-import type {Plaque,Pointer,SceneAction,SceneFactory,SceneKit,TaleScene} from './scenes/kit';
+import type {Plaque,Pointer,SceneAction,SceneFactory,SceneKit,Stat,TaleScene} from './scenes/kit';
 import {disposeTree,setOutput} from './scenes/kit';
 import TalePlayer,{type StageAudio} from './tale-player';
 import CatalogPlayer from './catalog-player';
@@ -19,6 +19,7 @@ const scenes:Record<TaleId,()=>Promise<{default:SceneFactory}>>={
   rose:()=>import('./scenes/rose'),
   lamp:()=>import('./scenes/lamp'),
   authentic:()=>import('./scenes/authentic'),
+  tacos:()=>import('./scenes/tacos'),
 };
 
 type Props={id:TaleId;sealed:boolean;onUnlock:(id:TaleId)=>boolean;onClose:()=>void};
@@ -33,7 +34,7 @@ export default function TaleStage({id,sealed,onUnlock,onClose}:Props){
   const host=useRef<HTMLDivElement>(null),dialog=useRef<HTMLDivElement>(null),closeButton=useRef<HTMLButtonElement>(null);
   const audio=useRef<StageAudio|null>(null);
   const [line,setLine]=useState<Line|null>(null),[hint,setHint]=useState(''),[action,setAction]=useState<SceneAction>(null);
-  const [toast,setToast]=useState(''),[plaque,setPlaque]=useState<Plaque|null>(null),[status,setStatus]=useState<'loading'|'ready'|'failed'>('loading'),[leaving,setLeaving]=useState(false);
+  const [toast,setToast]=useState(''),[plaque,setPlaque]=useState<Plaque|null>(null),[stats,setStats]=useState<Stat[]|null>(null),[status,setStatus]=useState<'loading'|'ready'|'failed'>('loading'),[leaving,setLeaving]=useState(false);
   const unlocked=useRef(sealed),closing=useRef(false);
 
   const close=useCallback(()=>{if(closing.current)return;closing.current=true;setLeaving(true);window.setTimeout(onClose,overlay?600:280);},[onClose,overlay]);
@@ -43,7 +44,7 @@ export default function TaleStage({id,sealed,onUnlock,onClose}:Props){
       const Ctx=window.AudioContext||(window as unknown as {webkitAudioContext:typeof AudioContext}).webkitAudioContext;
       const ctx=new Ctx(),master=ctx.createGain(),analyser=ctx.createAnalyser();
       master.gain.value=.8;analyser.fftSize=256;analyser.smoothingTimeConstant=.8;
-      master.connect(analyser);analyser.connect(ctx.destination);setOutput(ctx,master);void ctx.resume();
+      master.connect(analyser);analyser.connect(ctx.destination);setOutput(ctx,master);void ctx.resume().catch(()=>{});
       audio.current={ctx,master,analyser};
     }catch{audio.current=null;}
     return audio.current;
@@ -109,6 +110,7 @@ export default function TaleStage({id,sealed,onUnlock,onClose}:Props){
       say(text,from='tale'){setLine({text,from});},
       hint:setHint,
       plaque:setPlaque,
+      stats:setStats,
       setAction,
       audio:()=>ensureAudio()?.ctx??null,
       pick(objects){ndc.set(pointer.x,pointer.y);raycaster.setFromCamera(ndc,camera);return raycaster.intersectObjects(objects,true)[0]??null;},
@@ -157,7 +159,8 @@ export default function TaleStage({id,sealed,onUnlock,onClose}:Props){
         {action&&<button type="button" className="tale-action" onClick={action.run}>{action.label}</button>}
       </div>
     </div>
-    {plaque&&<div className="tale-plaque" role="status" key={plaque.text}><span className="tale-plaque-icon" aria-hidden="true"/><div><span className="tale-plaque-kicker">{plaque.kicker}</span><p>{plaque.text}</p>{plaque.signature&&<small>{plaque.signature}</small>}</div></div>}
+    {stats&&<div className="tale-hud" role="group" aria-label="Placar">{stats.map(stat=><div key={stat.label} className="tale-hud-stat"><small>{stat.label}</small><strong>{stat.value}</strong>{stat.meter!=null&&<span className="tale-hud-meter" aria-hidden="true"><i style={{transform:`scaleX(${stat.meter})`}}/></span>}</div>)}</div>}
+    {plaque&&<div className="tale-plaque" data-badge={plaque.badge||undefined} role="status" key={plaque.text}><span className="tale-plaque-icon" aria-hidden="true"/><div><span className="tale-plaque-kicker">{plaque.kicker}</span><p>{plaque.text}</p>{plaque.signature&&<small>{plaque.signature}</small>}</div></div>}
     {toast&&<div className="tale-toast" data-trophy={tale.trophy||undefined} role="status"><span className="tale-seal" aria-hidden="true"/><div><small>{tale.trophy?'Troféu desbloqueado':'Selo desbloqueado'}</small><strong>{toast}</strong></div></div>}
   </div>;
 }

@@ -15,8 +15,8 @@ export default function TalePlayer({id,audio}:{id:ScoredTale;audio:()=>StageAudi
     const a=audio();if(!a)return;
     const stop=playScore(id,a.ctx,a.master);
     // Navegadores que seguram o som até um toque: o primeiro gesto libera a trilha.
-    const resume=()=>{void a.ctx.resume().then(()=>setWaiting(false));};
-    if(a.ctx.state!=='running'){setWaiting(true);void a.ctx.resume().then(()=>setWaiting(a.ctx.state!=='running'));}
+    const resume=()=>{if(a.ctx.state!=='closed')void a.ctx.resume().then(()=>setWaiting(false)).catch(()=>{});};
+    if(a.ctx.state!=='running'){setWaiting(true);void a.ctx.resume().then(()=>setWaiting(a.ctx.state!=='running')).catch(()=>{});}
     window.addEventListener('pointerdown',resume);window.addEventListener('keydown',resume);
     const canvas=wave.current,c2d=canvas?.getContext('2d'),bins=new Uint8Array(a.analyser.frequencyBinCount);let raf=0;
     const draw=()=>{
