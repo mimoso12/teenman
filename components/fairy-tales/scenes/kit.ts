@@ -20,6 +20,10 @@ export type SceneKit = {
   audio: () => AudioContext | null;
   pick: (objects: THREE.Object3D[]) => THREE.Intersection | null;
   onTap: (handler: (hit: boolean) => void) => void;
+  /** Largura e altura visíveis no plano z = 0, em unidades do mundo. */
+  viewport: () => {width: number; height: number};
+  overlay: boolean;
+  close: () => void;
 };
 
 export type TaleScene = {update: (t: number, dt: number) => void; dispose?: () => void};
@@ -98,44 +102,6 @@ export function particles(max: number, size: number, blending: THREE.Blending = 
   };
 }
 
-const mat = (color: THREE.ColorRepresentation, extra: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({color, roughness: .75, metalness: .05, flatShading: true, ...extra});
-
-export type FigureOptions = {body: THREE.ColorRepresentation; skin?: THREE.ColorRepresentation; hair?: THREE.ColorRepresentation; scale?: number; hat?: 'feather' | 'top' | 'tricorn' | 'none'; cape?: THREE.ColorRepresentation; dress?: boolean};
-
-/** Personagem estilizado em low-poly: silhueta autoral feita de primitivas, sem cópia de traço de estúdio. */
-export function figure(options: FigureOptions) {
-  const {body, skin = '#f1c7a4', hair = '#3a2418', scale = 1, hat = 'none', dress = false} = options;
-  const root = new THREE.Group();
-  const torso = new THREE.Mesh(dress ? new THREE.ConeGeometry(.42, 1.25, 7) : new THREE.CapsuleGeometry(.24, .62, 3, 7), mat(body));
-  torso.position.y = dress ? .02 : .05; root.add(torso);
-  const head = new THREE.Mesh(new THREE.IcosahedronGeometry(.25, 1), mat(skin));
-  head.position.y = .72; root.add(head);
-  const hairCap = new THREE.Mesh(new THREE.SphereGeometry(.27, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2.1), mat(hair));
-  hairCap.position.y = .76; hairCap.rotation.x = -.25; root.add(hairCap);
-  const limb = (len: number, color: THREE.ColorRepresentation) => { const g = new THREE.CapsuleGeometry(.075, len, 2, 6); g.translate(0, -len / 2, 0); return new THREE.Mesh(g, mat(color)); };
-  const armL = limb(.5, body), armR = limb(.5, body);
-  armL.position.set(-.3, .36, 0); armR.position.set(.3, .36, 0); root.add(armL, armR);
-  const legL = limb(.55, dress ? skin : body), legR = limb(.55, dress ? skin : body);
-  legL.position.set(-.12, -.42, 0); legR.position.set(.12, -.42, 0); root.add(legL, legR);
-  if (hat === 'feather') {
-    const cap = new THREE.Mesh(new THREE.ConeGeometry(.3, .42, 6), mat(body)); cap.position.set(0, 1.02, 0); cap.rotation.z = .35; root.add(cap);
-    const feather = new THREE.Mesh(new THREE.ConeGeometry(.04, .42, 4), mat('#c8102e')); feather.position.set(.16, 1.12, 0); feather.rotation.z = -.7; root.add(feather);
-  } else if (hat === 'top') {
-    const brim = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, .03, 12), mat('#111')); brim.position.y = .95; root.add(brim);
-    const crown = new THREE.Mesh(new THREE.CylinderGeometry(.19, .2, .38, 12), mat('#111')); crown.position.y = 1.15; root.add(crown);
-  } else if (hat === 'tricorn') {
-    const tri = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, .16, 3), mat('#5b1222')); tri.position.y = 1.0; tri.rotation.y = Math.PI / 6; root.add(tri);
-    const plume = new THREE.Mesh(new THREE.ConeGeometry(.06, .7, 5), mat('#f3f3f3')); plume.position.set(-.18, 1.22, 0); plume.rotation.z = .9; root.add(plume);
-  }
-  if (options.cape) {
-    const cape = new THREE.Mesh(new THREE.PlaneGeometry(.62, 1.05, 2, 4), mat(options.cape, {side: THREE.DoubleSide}));
-    cape.position.set(0, .05, -.24); cape.rotation.x = .15; root.add(cape); root.userData.cape = cape;
-  }
-  root.scale.setScalar(scale);
-  root.userData.limbs = {armL, armR, legL, legR, head};
-  return root;
-}
-
 export function disposeTree(object: THREE.Object3D) {
   object.traverse(child => {
     const mesh = child as THREE.Mesh;
@@ -148,13 +114,18 @@ export function disposeTree(object: THREE.Object3D) {
   });
 }
 
+const outputs = new WeakMap<AudioContext, AudioNode>();
+/** Efeitos passam pelo mesmo volume da trilha, para o mute valer para tudo. */
+export function setOutput(ctx: AudioContext, node: AudioNode) { outputs.set(ctx, node); }
+const out = (ctx: AudioContext) => outputs.get(ctx) ?? ctx.destination;
+
 /** Tecla de relógio curta, feita na hora com WebAudio. */
 export function tick(ctx: AudioContext | null, pitch = 1800, gain = .08, when = 0) {
   if (!ctx) return;
   const t = ctx.currentTime + when, osc = ctx.createOscillator(), amp = ctx.createGain();
   osc.type = 'square'; osc.frequency.setValueAtTime(pitch, t);
   amp.gain.setValueAtTime(gain, t); amp.gain.exponentialRampToValueAtTime(.0001, t + .05);
-  osc.connect(amp).connect(ctx.destination); osc.start(t); osc.stop(t + .06);
+  osc.connect(amp).connect(out(ctx)); osc.start(t); osc.stop(t + .06);
 }
 
 /** Tilim de espadas / brilho: dois parciais metálicos rápidos. */
@@ -165,7 +136,7 @@ export function chime(ctx: AudioContext | null, base = 1320, gain = .05) {
     const osc = ctx.createOscillator(), amp = ctx.createGain();
     osc.type = 'sine'; osc.frequency.value = base * ratio;
     amp.gain.setValueAtTime(gain / (i + 1), t); amp.gain.exponentialRampToValueAtTime(.0001, t + .6 - i * .12);
-    osc.connect(amp).connect(ctx.destination); osc.start(t); osc.stop(t + .7);
+    osc.connect(amp).connect(out(ctx)); osc.start(t); osc.stop(t + .7);
   });
 }
 

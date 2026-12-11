@@ -1,5 +1,6 @@
 // Núcleo leve dos contos secretos: gatilhos, selos e persistência.
 // Nada aqui importa three.js; as cenas 3D só carregam quando um conto abre.
+import {supabase} from './supabase';
 
 export type TaleId = 'neverland' | 'jolly-roger' | 'wonderland' | 'mirror' | 'rose' | 'lamp';
 export type TriggerScope = 'search' | 'composer';
@@ -22,6 +23,12 @@ export const tales: Tale[] = [
   {id: 'rose', title: 'A Rosa Encantada', seal: 'Rosa Encantada', hint: 'Uma flor sob vidro, contando pétalas.', triggers: [{phrase: 'bela e a fera', scopes: ['search']}, {phrase: 'rosa encantada', scopes: ['search']}]},
   {id: 'lamp', title: 'Lâmpada e Tapete Voador', seal: 'Três Desejos', hint: 'Uma senha que abre cavernas.', triggers: [{phrase: 'aladdin', scopes: ['search']}, {phrase: 'aladim', scopes: ['search']}, {phrase: 'abre-te sesamo', scopes: ['search']}, {phrase: 'abre te sesamo', scopes: ['search']}]},
 ];
+
+/** Terra do Nunca e o Jolly Roger passam por cima do feed; os outros abrem um portal próprio. */
+export const OVERLAY_TALES: TaleId[] = ['neverland', 'jolly-roger'];
+export const isOverlayTale = (id: TaleId) => OVERLAY_TALES.includes(id);
+export const portalTales = () => tales.filter(tale => !isOverlayTale(tale.id));
+export const isTaleId = (value: string): value is TaleId => tales.some(tale => tale.id === value);
 
 export const taleById = (id: TaleId) => tales.find(tale => tale.id === id)!;
 
@@ -77,4 +84,22 @@ export function writeSeals(seals: TaleId[]) {
 /** Meia-noite mágica: 00:00 a 00:05 no relógio de quem está ouvindo. */
 export function isMidnightWindow(date = new Date()) {
   return date.getHours() === 0 && date.getMinutes() < 5;
+}
+
+/** Guarda o selo no aparelho e, com sessão aberta, no perfil. Devolve true se for novo. */
+export function unlockSeal(id: TaleId) {
+  const current = readSeals();
+  if (current.includes(id)) return false;
+  const next = [...current, id];
+  writeSeals(next);
+  void syncSeals(next);
+  return true;
+}
+
+export async function syncSeals(seals: TaleId[]) {
+  if (!supabase) return;
+  try {
+    const {data} = await supabase.auth.getSession();
+    if (data.session) await supabase.auth.updateUser({data: {apollux_contos: seals}});
+  } catch { /* Sem rede: o aparelho guarda e sincroniza na próxima vez. */ }
 }

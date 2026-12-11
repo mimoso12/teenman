@@ -65,3 +65,24 @@
 .tale-book-list strong{display:block;font-size:16px;font-weight:800;letter-spacing:-.02em}
 .tale-book-list span{display:block;font-size:13px;color:#a3a3ad;line-height:1.4}
 .tale-book-list li>div span{color:#71717a}
+
+/* Overlay sobre o feed: sem fundo, cliques e rolagem passam direto para os posts. */
+.tale-stage.is-overlay{background:transparent;pointer-events:none;z-index:60;animation:tale-overlay-in .8s ease both}
+.tale-stage.is-overlay[data-leaving]{animation:tale-overlay-out .6s ease both}
+.tale-stage.is-overlay .tale-canvas,.tale-stage.is-overlay .tale-canvas canvas{pointer-events:none;cursor:auto}
+.tale-stage.is-overlay .tale-top{left:50%;right:auto;transform:translateX(-50%);width:min(560px,calc(100% - 24px));padding:0;top:max(14px,env(safe-area-inset-top));align-items:center;gap:12px;padding:8px 8px 8px 18px;border:1px solid #27272a;border-radius:999px;background:#0c0c0e;pointer-events:auto}
+.tale-stage.is-overlay .tale-top h2{font-size:15px;letter-spacing:-.02em;line-height:1.2;max-width:none}
+.tale-stage.is-overlay .tale-top p{margin:2px 0 0;font-size:12px;line-height:1.35;max-width:none}
+.tale-stage.is-overlay .tale-close{width:36px;height:36px}
+.tale-stage.is-overlay .tale-bottom{padding-bottom:max(18px,env(safe-area-inset-bottom))}
+.tale-stage.is-overlay .tale-line,.tale-stage.is-overlay .tale-controls{pointer-events:auto}
+.tale-stage.is-overlay .tale-line{max-width:min(380px,100%);padding:12px 16px;border-radius:20px}
+.tale-stage.is-overlay .tale-line p{font-size:14px}
+.tale-stage.is-overlay .tale-status{top:auto;bottom:90px;transform:none;font-size:13px}
+@keyframes tale-overlay-in{from{opacity:0}}
+@keyframes tale-overlay-out{to{opacity:0}}
+@media(max-width:700px){
+  .tale-stage.is-overlay .tale-bottom{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  .tale-stage.is-overlay .tale-top{border-radius:22px}
+}
+.tale-player-meta strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}

@@ -62,8 +62,6 @@ const mirrorScene: SceneFactory = kit => {
 
   let said = false, wake = 0, collected = false;
   kit.hint('Incline o celular ou mova o cursor para acender o espelho. Toque no sapatinho para guardá-lo.');
-  // Doze badaladas discretas: é meia-noite em algum lugar.
-  for (let i = 0; i < 3; i++) window.setTimeout(() => chime(kit.audio(), 392, .05), 600 + i * 900);
   function collect() {
     if (collected) return; collected = true; kit.unlock();
     for (let i = 0; i < 120; i++) sparkle.emit(slipper.position.clone().add(new THREE.Vector3(0, .6, 0)), new THREE.Vector3(rand(-2.5, 2.5), rand(0, 4), rand(-2, 2)), Math.random() < .6 ? LIME : new THREE.Color('#ffffff'), rand(.8, 1.8));

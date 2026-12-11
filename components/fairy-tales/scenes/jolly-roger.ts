@@ -1,146 +1,150 @@
 import * as THREE from 'three';
-import {GOLD,LIME,canvasTexture,chime,damp,figure,glowSprite,particles,rand,starLayers,tick,type SceneFactory} from './kit';
+import {GOLD,LIME,canvasTexture,chime,damp,glowSprite,particles,rand,type SceneFactory} from './kit';
+import {artPoint,cloth,crocodile,hookStanding,hookSwordArm,layered,peterStanding,peterSwordArm,shipBack,shipFront,type Art} from './silhouettes';
 
-const wave = (x: number, z: number, t: number) => Math.sin(x * .35 + t * 1.1) * .32 + Math.sin(z * .5 - t * .8) * .22 + Math.sin((x + z) * .9 + t * 1.7) * .06;
+const swell = (x: number, t: number) => Math.sin(x * .55 + t * 1.2) * .16 + Math.sin(x * 1.3 - t * 1.7) * .06 + Math.sin(x * 2.9 + t * 2.6) * .025;
 
+// Por cima do feed: o Jolly Roger entra pela esquerda sobre ondas próprias, duela e vai embora.
 const jollyRoger: SceneFactory = kit => {
-  const {scene, camera, pointer} = kit;
-  scene.fog = new THREE.Fog('#000000', 14, 60);
-  scene.add(new THREE.HemisphereLight('#8ea2da', '#05070d', .9));
-  const fill = new THREE.DirectionalLight('#9fb0e0', .9); fill.position.set(2, 4, 12); scene.add(fill);
-  const moonLight = new THREE.DirectionalLight('#f3f0dc', .45); moonLight.position.set(-8, 9, -14); scene.add(moonLight);
-  scene.add(starLayers(900, 2, 80));
+  const {scene} = kit;
+  let view = kit.viewport();
+  const k = kit.compact ? .72 : 1;
 
-  // Lua cheia com halo e reflexo na água.
-  const moon = new THREE.Mesh(new THREE.SphereGeometry(2.6, 32, 16), new THREE.MeshBasicMaterial({color: '#fbf6df'}));
-  moon.position.set(-9, 9, -40); scene.add(moon);
-  const moonHalo = glowSprite('#fff4c8', 16, .35); moonHalo.position.copy(moon.position); scene.add(moonHalo);
-  const glint = glowSprite('#fff4c8', 1, .5); glint.scale.set(2.2, 14, 1); glint.position.set(-4.5, .1, -18); scene.add(glint);
+  // Lua cheia com raios de luz volumétrica atravessando a tela.
+  const moon = new THREE.Group();
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(.55 * k, 48), new THREE.MeshBasicMaterial({color: '#f3ecd0', transparent: true, opacity: .92}));
+  moon.add(glowSprite('#fff4c8', 4.2 * k, .32), disc, glowSprite('#ffffff', 1.4 * k, .5));
+  const rayTexture = canvasTexture(64, 256, c => { const g = c.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, 'rgba(255,244,200,.9)'); g.addColorStop(1, 'rgba(255,244,200,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(28, 0); c.lineTo(36, 0); c.lineTo(64, 256); c.lineTo(0, 256); c.fill(); });
+  const rays = Array.from({length: 5}, (_, i) => { const geo = new THREE.PlaneGeometry(1.4, 9); geo.translate(0, -4.5, 0); const ray = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({map: rayTexture, transparent: true, opacity: .05, depthWrite: false, blending: THREE.AdditiveBlending})); ray.rotation.z = .35 + i * .22; moon.add(ray); return ray; });
+  moon.position.z = -3; scene.add(moon);
 
-  // Oceano vivo: ondas somadas, recalculadas a cada quadro.
-  const seaGeo = new THREE.PlaneGeometry(90, 70, kit.compact ? 60 : 96, kit.compact ? 46 : 72); seaGeo.rotateX(-Math.PI / 2);
-  const sea = new THREE.Mesh(seaGeo, new THREE.MeshStandardMaterial({color: '#050d20', roughness: .9, metalness: 0, flatShading: true}));
-  sea.position.z = -18; scene.add(sea);
-  const seaPos = seaGeo.attributes.position as THREE.BufferAttribute, seaBase = Float32Array.from(seaPos.array as Float32Array);
+  // Ondas: três camadas com crista lime, presas à base da tela.
+  type Wave = {mesh: THREE.Mesh; crest: THREE.Line; offset: number; amp: number; z: number};
+  const makeWave = (color: string, opacity: number, z: number, offset: number, amp: number): Wave => {
+    const geo = new THREE.PlaneGeometry(1, 1, 140, 1), tint = new THREE.Color(color), rgba = new Float32Array(282 * 4);
+    // Crista mais densa, base quase transparente: os posts continuam aparecendo por baixo do mar.
+    for (let i = 0; i < 282; i++) rgba.set([tint.r, tint.g, tint.b, i < 141 ? opacity : opacity * .28], i * 4);
+    geo.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
+    const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({vertexColors: true, transparent: true, depthWrite: false}));
+    const crestGeo = new THREE.BufferGeometry(); crestGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(141 * 3), 3));
+    const crest = new THREE.Line(crestGeo, new THREE.LineBasicMaterial({color: LIME, transparent: true, opacity: .55, blending: THREE.AdditiveBlending}));
+    mesh.position.z = z; crest.position.z = z + .001; mesh.frustumCulled = false; crest.frustumCulled = false; scene.add(mesh, crest);
+    return {mesh, crest, offset, amp, z};
+  };
+  const waves = [makeWave('#13306a', .55, -.4, 0, 1.15), makeWave('#0c2250', .7, .35, 2.1, 1), makeWave('#071636', .82, .6, 4.3, .8)];
 
-  // Jolly Roger: casco curvo, três mastros, velas infladas e bandeira.
-  const ship = new THREE.Group();
-  const wood = new THREE.MeshStandardMaterial({color: '#6a4026', roughness: .8, flatShading: true});
-  const trim = new THREE.MeshStandardMaterial({color: '#b08a3e', roughness: .4, metalness: .6, flatShading: true});
-  const profile = new THREE.Shape();
-  profile.moveTo(-4.6, 1.4); profile.quadraticCurveTo(-4.2, -.4, -2.6, -1.2); profile.lineTo(3, -1.2); profile.quadraticCurveTo(4.8, -.6, 5.4, 1.1); profile.lineTo(4.4, .9); profile.lineTo(-3.4, .9); profile.lineTo(-3.6, 1.9); profile.lineTo(-4.6, 1.9);
-  const hullGeo = new THREE.ExtrudeGeometry(profile, {depth: 2.3, bevelEnabled: true, bevelSize: .18, bevelThickness: .3, bevelSegments: 2}); hullGeo.translate(0, 0, -1.15);
-  const hull = new THREE.Mesh(hullGeo, wood); ship.add(hull);
-  const stripe = new THREE.Mesh(new THREE.BoxGeometry(8.6, .12, 2.9), trim); stripe.position.set(.4, .3, 0); ship.add(stripe);
-  for (let i = 0; i < 6; i++) { const port = new THREE.Mesh(new THREE.CircleGeometry(.13, 10), new THREE.MeshBasicMaterial({color: i % 2 ? GOLD : '#2a1a0c'})); port.position.set(-2.4 + i * 1.1, -.1, 1.47); ship.add(port); }
-  const sailMat = new THREE.MeshStandardMaterial({color: '#e8e0c8', roughness: .9, side: THREE.DoubleSide, flatShading: true});
-  const sails: THREE.Mesh[] = [];
-  [[-2.4, 5.2], [.6, 6.4], [3.4, 4.6]].forEach(([x, h]) => {
-    const mast = new THREE.Mesh(new THREE.CylinderGeometry(.08, .12, h, 6), wood); mast.position.set(x, .9 + h / 2, 0); ship.add(mast);
-    [.42, .78].forEach((level, i) => {
-      const sg = new THREE.PlaneGeometry(2.4 - i * .6, h * .3, 6, 4), p = sg.attributes.position as THREE.BufferAttribute;
-      for (let v = 0; v < p.count; v++) { const sx = p.getX(v) / (1.2 - i * .3); p.setZ(v, (1 - sx * sx) * .45); }
-      sg.rotateY(Math.PI / 2); sg.computeVertexNormals();
-      const sail = new THREE.Mesh(sg, sailMat); sail.position.set(x, .9 + h * level, 0); ship.add(sail); sails.push(sail);
-      const yard = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 2.6 - i * .6, 5), wood); yard.rotation.x = Math.PI / 2; yard.position.set(x, .9 + h * level + h * .15, 0); ship.add(yard);
-    });
-  });
-  const flag = new THREE.Mesh(new THREE.PlaneGeometry(1.2, .8, 8, 2), new THREE.MeshBasicMaterial({side: THREE.DoubleSide, map: canvasTexture(128, 86, c => {
+  // O navio em camadas: velas e mastros atrás, duelistas no convés, casco na frente.
+  const ship = new THREE.Group(); scene.add(ship);
+  const sw = Math.min(7.6, view.width * (kit.compact ? .98 : .55));
+  const back = layered(shipBack, sw, {glowOpacity: .22}), front = layered(shipFront, sw, {glowOpacity: .3});
+  front.position.z = .12; ship.add(back, front);
+  const flagTexture = canvasTexture(128, 86, c => {
     c.fillStyle = '#050505'; c.fillRect(0, 0, 128, 86); c.fillStyle = '#f3f3f3'; c.strokeStyle = '#f3f3f3'; c.lineWidth = 7; c.lineCap = 'round';
     c.beginPath(); c.moveTo(38, 66); c.lineTo(90, 26); c.moveTo(38, 26); c.lineTo(90, 66); c.stroke();
     c.beginPath(); c.arc(64, 38, 16, 0, Math.PI * 2); c.fill(); c.fillRect(56, 46, 16, 12);
     c.fillStyle = '#050505'; c.beginPath(); c.arc(58, 37, 4, 0, Math.PI * 2); c.arc(70, 37, 4, 0, Math.PI * 2); c.fill();
-  })}));
-  flag.position.set(1.2, 7.6, 0); ship.add(flag);
-  const flagPos = (flag.geometry.attributes.position as THREE.BufferAttribute), flagBase = Float32Array.from(flagPos.array as Float32Array);
-  const lantern = glowSprite(GOLD, 1.4, .8); lantern.position.set(-4.3, 2.4, 0); ship.add(lantern);
-  const lanternLight = new THREE.PointLight(GOLD, 4, 8, 1.6); lanternLight.position.copy(lantern.position); ship.add(lanternLight);
-  ship.position.set(0, 0, -2); ship.rotation.y = -.18; scene.add(ship);
+  });
+  const flagGeo = new THREE.PlaneGeometry(sw * .12, sw * .08, 12, 3); flagGeo.translate(sw * .06, 0, 0);
+  const flag = new THREE.Mesh(flagGeo, new THREE.MeshBasicMaterial({map: flagTexture, side: THREE.DoubleSide, transparent: true}));
+  const flagAt = artPoint(shipBack, sw, 562, 24); flag.position.set(flagAt.x, flagAt.y - sw * .035, -.01); ship.add(flag);
+  const flagBase = Float32Array.from(flagGeo.attributes.position.array as Float32Array);
+  [[96, 412], [136, 414], [176, 416]].forEach(([x, y]) => { const p = artPoint(shipFront, sw, x, y), l = glowSprite(GOLD, sw * .07, .7); l.position.set(p.x, p.y, .2); front.add(l); });
 
-  // Duelistas no convés: o capitão de casaca carmim e o menino que não cresce.
-  const hook = figure({body: '#8e1b2c', hat: 'tricorn', hair: '#140c0a', scale: 1.05, cape: '#4a0d18'});
-  const peter = figure({body: '#3f8f3a', hat: 'feather', hair: '#b5532a', scale: .9});
-  const steel = new THREE.MeshStandardMaterial({color: '#e6eef5', metalness: 1, roughness: .15});
-  const sword = (len: number) => { const g = new THREE.Group(); const blade = new THREE.Mesh(new THREE.BoxGeometry(.035, len, .015), steel); blade.position.y = -len / 2 - .1; const guard = new THREE.Mesh(new THREE.BoxGeometry(.22, .03, .05), new THREE.MeshStandardMaterial({color: GOLD, metalness: .8, roughness: .3})); guard.position.y = -.1; g.add(blade, guard); g.userData.len = len; return g; };
-  const hookSword = sword(1.1), peterSword = sword(.75);
-  hook.userData.limbs.armR.add(hookSword); hookSword.position.y = -.55;
-  peter.userData.limbs.armR.add(peterSword); peterSword.position.y = -.55;
-  const hookTip = new THREE.Mesh(new THREE.TorusGeometry(.11, .025, 6, 14, Math.PI * 1.3), steel); hookTip.position.y = -.68; hook.userData.limbs.armL.add(hookTip);
-  hook.position.set(1.15, 1.85, -2); hook.rotation.y = -Math.PI / 2 + .3;
-  peter.position.set(-1.1, 1.95, -2); peter.rotation.y = Math.PI / 2 - .3;
-  scene.add(hook, peter);
+  // Duelistas: corpo, capa e braço da espada articulado no ombro.
+  const man = sw * 260 / 1024, hookW = man * 256 / 512, peterW = hookW * .92;
+  const hook = layered(hookStanding, hookW, {pivot: [128, 486], glowOpacity: .5}), peter = layered(peterStanding, peterW, {pivot: [128, 474], glowOpacity: .6});
+  const hookArm = layered(hookSwordArm, hookW * 1.25, {pivot: [4, 32]}), peterArm = layered(peterSwordArm, peterW, {pivot: [4, 32]});
+  const local = (art: Art, w: number, x: number, y: number, pivot: [number, number]) => new THREE.Vector2((x - pivot[0]) / art.w * w, (pivot[1] - y) / art.w * w);
+  const hs = local(hookStanding, hookW, 104, 202, [128, 486]), ps = local(peterStanding, peterW, 154, 204, [128, 474]);
+  hookArm.position.set(hs.x, hs.y, .02); hookArm.scale.x = -1; hook.add(hookArm);
+  peterArm.position.set(ps.x, ps.y, .02); peter.add(peterArm);
+  const coatTail = cloth('#7c1626', 'rgba(74,13,24,.2)', hookW * .62, man * .3, 'top', true);
+  const tailAt = local(hookStanding, hookW, 150, 300, [128, 486]); coatTail.position.set(tailAt.x, tailAt.y, -.02); hook.add(coatTail);
+  const capeTail = cloth('#3f8f3a', 'rgba(47,107,44,0)', peterW * .4, man * .14, 'top', true);
+  const capeAt = local(peterStanding, peterW, 128, 300, [128, 474]); capeTail.position.set(capeAt.x, capeAt.y, -.02); peter.add(capeTail);
+  const deckPeter = artPoint(shipFront, sw, 450, 434), deckHook = artPoint(shipFront, sw, 680, 434);
+  hook.position.set(deckHook.x, deckHook.y, .06); peter.position.set(deckPeter.x, deckPeter.y, .06);
+  ship.add(hook, peter);
 
-  const sparks = particles(600, .16); scene.add(sparks.points);
+  // Tic-Tac, meio submerso, rondando entre as ondas.
+  const croc = layered(crocodile, 2.3 * k, {glowOpacity: .28});
+  const eyeAt = artPoint(crocodile, 2.3 * k, 334, 76), eye = glowSprite('#f6ff8a', .35 * k, .95); eye.position.set(eyeAt.x, eyeAt.y, .02); croc.add(eye);
+  croc.position.z = .45; scene.add(croc);
+
+  const sparks = particles(700, .11), spray = particles(500, .07);
+  scene.add(sparks.points, spray.points);
   const tipA = new THREE.Vector3(), tipB = new THREE.Vector3(), mid = new THREE.Vector3();
+  const hookTip = new THREE.Vector3((316 - 4) / 320 * hookW * 1.25, 0, 0), peterTip = new THREE.Vector3((256 - 4) / 260 * peterW, 0, 0);
 
-  // Tic-Tac: silhueta com olhos acesos, rondando o navio no ritmo do relógio engolido.
-  const croc = new THREE.Group(), crocMat = new THREE.MeshStandardMaterial({color: '#0f2416', roughness: .9, flatShading: true});
-  const snout = new THREE.Mesh(new THREE.BoxGeometry(2.4, .22, .5), crocMat); snout.position.x = 1.2; croc.add(snout);
-  const back = new THREE.Mesh(new THREE.CapsuleGeometry(.4, 2.4, 3, 6), crocMat); back.rotation.z = Math.PI / 2; back.position.set(-1.4, -.05, 0); back.scale.set(1, 1, .5); croc.add(back);
-  for (let i = 0; i < 7; i++) { const ridge = new THREE.Mesh(new THREE.ConeGeometry(.1, .25, 4), crocMat); ridge.position.set(-2.8 + i * .45, .3, 0); croc.add(ridge); }
-  [-.16, .16].forEach(z => { const eye = glowSprite('#f6ff8a', .45); eye.position.set(.3, .28, z); croc.add(eye); });
-  scene.add(croc);
-
-  let elapsed = 0, hits = 0, nextClash = 1.4, lunge = 0, tickAt = 0, tickHigh = true, said = false;
+  let phase: 'enter' | 'duel' | 'exit' = 'enter', phaseAt = 0, hits = 0, lunge = 0, nextClash = 4, elapsed = 0;
+  const waveTop = () => -view.height / 2 + view.height * (kit.compact ? .26 : .22);
   function clash(byUser: boolean) {
-    lunge = 1; nextClash = Infinity;
+    if (phase === 'exit') return;
+    lunge = 1; nextClash = elapsed + rand(1.6, 2.4);
     window.setTimeout(() => {
       mid.addVectors(tipA, tipB).multiplyScalar(.5);
-      const burst = byUser ? 90 : 40;
-      for (let i = 0; i < burst; i++) sparks.emit(mid, new THREE.Vector3(rand(-4, 4), rand(-1, 5), rand(-3, 3)), Math.random() < .75 ? LIME : new THREE.Color('#ffffff'), rand(.4, 1));
-      chime(kit.audio(), 1400 + Math.random() * 300, byUser ? .07 : .035);
-      if (byUser) {
-        hits++;
-        if (hits === 5) { kit.unlock(); kit.say('Ho, ho, ho! O capitão perdeu a espada e o Tic-Tac está chegando. O convés é do Peter.'); }
-        else if (hits < 5) kit.hint(`Golpe ${hits} de 5. Mais rápido, antes que o relógio alcance o capitão.`);
-      }
-      nextClash = elapsed + rand(1.4, 2.2);
-    }, 160);
+      for (let i = 0; i < (byUser ? 110 : 45); i++) sparks.emit(mid, new THREE.Vector3(rand(-3.5, 3.5), rand(-.5, 4.5), rand(-1, 1)), Math.random() < .75 ? LIME : new THREE.Color('#ffffff'), rand(.35, .9));
+      chime(kit.audio(), 1500 + Math.random() * 300, byUser ? .06 : .03);
+      (hook.userData.glow as THREE.Mesh).scale.setScalar(1.15); (peter.userData.glow as THREE.Mesh).scale.setScalar(1.15);
+      if (!byUser) return;
+      hits++;
+      if (hits < 5) kit.hint(`Golpe ${hits} de 5. O tique-taque está chegando perto do capitão.`);
+      if (hits === 5) { kit.unlock(); kit.say('Ho, ho, ho! O capitão perdeu a espada e o Tic-Tac está chegando. O convés é do Peter.'); phase = 'exit'; phaseAt = elapsed; kit.setAction(null); }
+    }, 150);
   }
-  kit.hint('Toque em golpear para cruzar espadas. Cinco golpes ganham o duelo.');
+  kit.hint('O Jolly Roger está passando pelo seu feed. Toque em golpear para cruzar espadas: cinco golpes vencem o duelo.');
   kit.setAction({label: 'Golpear', run: () => clash(true)});
-  kit.onTap(() => clash(true));
+
+  const easeOut = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3), easeIn = (x: number) => Math.pow(Math.min(1, Math.max(0, x)), 2.2);
 
   return {
     update(t, dt) {
-      for (let i = 0; i < seaPos.count; i++) { const x = seaBase[i * 3], z = seaBase[i * 3 + 2]; seaPos.setY(i, wave(x, z - 18, t)); }
-      seaPos.needsUpdate = true; seaGeo.computeVertexNormals();
+      elapsed = t; view = kit.viewport();
+      const hw = view.width / 2, hh = view.height / 2, top = waveTop();
+      moon.position.set(-hw + 1.4 * k, hh - 1.5 * k, -3);
+      rays.forEach((ray, i) => { (ray.material as THREE.MeshBasicMaterial).opacity = .035 + Math.sin(t * .6 + i * 1.7) * .02; ray.rotation.z = .35 + i * .22 + Math.sin(t * .15 + i) * .04; });
 
-      ship.position.y = wave(0, -2, t) * .8 + .1; ship.rotation.z = Math.sin(t * .9) * .05; ship.rotation.x = Math.sin(t * .7) * .03;
-      for (let i = 0; i < flagPos.count; i++) { const x = flagBase[i * 3]; flagPos.setZ(i, Math.sin(x * 5 - t * 6) * .08 * (x + .6)); }
-      flagPos.needsUpdate = true;
-      sails.forEach((s, i) => { s.scale.z = 1 + Math.sin(t * 1.4 + i) * .12; });
-      lanternLight.intensity = 3.5 + Math.sin(t * 13) * .4 + Math.sin(t * 7) * .3;
+      waves.forEach((wave, w) => {
+        const pos = (wave.mesh.geometry as THREE.PlaneGeometry).attributes.position as THREE.BufferAttribute, crest = wave.crest.geometry.attributes.position as THREE.BufferAttribute;
+        const y0 = top - w * .22 * k, bottom = -hh - .4;
+        for (let i = 0; i <= 140; i++) {
+          const x = -hw - 1 + (i / 140) * (view.width + 2), y = y0 + swell(x + wave.offset, t + w) * wave.amp * k;
+          pos.setXYZ(i, x, y, 0); pos.setXYZ(i + 141, x, bottom, 0); crest.setXYZ(i, x, y, 0);
+          if (w === 2 && Math.random() < .004) spray.emit(new THREE.Vector3(x, y, wave.z + .01), new THREE.Vector3(rand(-.2, .2), rand(.3, .9), 0), Math.random() < .5 ? LIME : new THREE.Color('#ffffff'), rand(.4, .9));
+        }
+        pos.needsUpdate = true; crest.needsUpdate = true;
+      });
 
-      // Esgrima: guarda, avanço e choque. O balanço do navio entra no corpo de quem duela.
-      elapsed = t;
-      if (t > nextClash) clash(false);
-      lunge = Math.max(0, lunge - dt * 2.6);
-      const e = Math.sin(lunge * Math.PI), guard = Math.sin(t * 2.4) * .25;
-      hook.position.y = ship.position.y + 1.85; peter.position.y = ship.position.y + 2.05 + Math.sin(t * 3) * .12;
-      hook.position.x = 1.15 - e * .3; peter.position.x = -1.1 + e * .35;
-      hook.userData.limbs.armR.rotation.set(-1.4 - e * .5 + guard, 0, e * .5); peter.userData.limbs.armR.rotation.set(-1.4 - e * .6 - guard, 0, -e * .4);
-      hook.userData.limbs.armL.rotation.x = -.6 + Math.sin(t * 1.3) * .2;
-      if (hook.userData.cape) (hook.userData.cape as THREE.Mesh).rotation.x = .2 + Math.sin(t * 2) * .1;
-      peter.userData.limbs.legL.rotation.x = Math.sin(t * 3) * .3; peter.userData.limbs.legR.rotation.x = -Math.sin(t * 3) * .3;
-      hookSword.updateWorldMatrix(true, false); peterSword.updateWorldMatrix(true, false);
-      tipA.set(0, -hookSword.userData.len - .1, 0).applyMatrix4(hookSword.matrixWorld); tipB.set(0, -peterSword.userData.len - .1, 0).applyMatrix4(peterSword.matrixWorld);
-      sparks.update(dt, 5, .97);
+      // Travessia: entra, segura no centro durante o duelo e sai pela direita depois da vitória.
+      const start = -hw - sw * .6, end = hw + sw * .6, hold = kit.compact ? 0 : -hw * .12;
+      if (phase === 'enter') { ship.position.x = THREE.MathUtils.lerp(start, hold, easeOut(t / 5)); if (t > 5) phase = 'duel'; }
+      else if (phase === 'duel') ship.position.x = hold + Math.sin(t * .3) * .15;
+      else { const p = (t - phaseAt - 1.2) / 6; ship.position.x = THREE.MathUtils.lerp(hold, end, easeIn(p)); if (p > 1.05) kit.close(); }
+      const anchor = artPoint(shipFront, sw, 512, 566).y;
+      ship.position.y = top - anchor + swell(ship.position.x, t) * .7 * k - .05;
+      ship.rotation.z = Math.sin(t * .9) * .035 + (swell(ship.position.x + .8, t) - swell(ship.position.x - .8, t)) * .12;
+      const fp = flagGeo.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < fp.count; i++) { const x = flagBase[i * 3]; fp.setY(i, flagBase[i * 3 + 1] + Math.sin(x * 14 - t * 6) * x * .06); fp.setZ(i, Math.sin(x * 11 - t * 5) * x * .08); }
+      fp.needsUpdate = true;
 
-      // Crocodilo ronda; o tique-taque fica mais alto quando ele se aproxima.
-      const a = t * .22;
-      croc.position.set(Math.cos(a) * 7, wave(Math.cos(a) * 7, Math.sin(a) * 3 + 2, t) - .08, Math.sin(a) * 3 + 2.2);
-      croc.rotation.y = -a - Math.PI / 2; croc.rotation.z = Math.sin(t * 1.4) * .04;
-      if (t > tickAt) {
-        tickAt = t + .5; const near = THREE.MathUtils.clamp(1 - croc.position.distanceTo(camera.position) / 16, .15, 1);
-        tick(kit.audio(), tickHigh ? 2100 : 1500, .05 * near); tickHigh = !tickHigh;
-      }
+      // Esgrima: guarda que respira, avanço no golpe e o capitão perdendo o equilíbrio no fim.
+      if (phase === 'duel' && t > nextClash) clash(false);
+      lunge = Math.max(0, lunge - dt * 2.8);
+      const e = Math.sin(lunge * Math.PI), guard = Math.sin(t * 2.3) * .22;
+      hookArm.rotation.z = -(.18 + guard - e * .5); peterArm.rotation.z = .22 - guard * .8 + e * .45;
+      hook.position.x = deckHook.x - e * .06; peter.position.x = deckPeter.x + e * .08;
+      peter.position.y = deckPeter.y + Math.max(0, Math.sin(t * 2.2)) * man * .14 + (phase === 'exit' ? Math.min(1, (t - phaseAt) * .6) * man * .5 : 0);
+      if (phase === 'exit') hook.rotation.z = damp(hook.rotation.z, .25, 3, dt);
+      coatTail.userData.flutter(t, 1.3, .9); capeTail.userData.flutter(t + 1, 1.4, 1.2);
+      [hook, peter].forEach(g => { const glow = g.userData.glow as THREE.Mesh; glow.scale.setScalar(damp(glow.scale.x, 1, 4, dt)); });
+      hookArm.updateWorldMatrix(true, false); peterArm.updateWorldMatrix(true, false);
+      tipA.copy(hookTip).applyMatrix4(hookArm.matrixWorld); tipB.copy(peterTip).applyMatrix4(peterArm.matrixWorld);
+      sparks.update(dt, 5, .97); spray.update(dt, 1.4, .97);
 
-      camera.position.x = damp(camera.position.x, pointer.x * 3, 1.4, dt);
-      camera.position.y = damp(camera.position.y, 3.4 + pointer.y * 1.4, 1.4, dt);
-      camera.position.z = kit.compact ? 16 : 12.5;
-      camera.lookAt(0, 1.6, -2);
-      if (!said && t > 1) { said = true; kit.say('Ho, ho, ho, você vai me pagar, Peter Pan!'); }
+      const cx = Math.sin(t * .16) * hw * .8;
+      croc.position.x = cx; croc.position.y = top - .32 * k + swell(cx, t) * .6;
+      croc.scale.x = Math.cos(t * .16) > 0 ? 1 : -1; croc.rotation.z = Math.sin(t * 1.3) * .03;
+      eye.material.opacity = .7 + Math.sin(t * 4) * .25;
     },
   };
 };
