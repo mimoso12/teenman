@@ -203,41 +203,8 @@ const arabianNights: Composer = k => {
   return () => { stopSeq(); stopDrone(); stopBreeze(); };
 };
 
-// Mega Slide: chiptune saltitante em Dó maior. Melodia original em onda quadrada, baixo em
-// oitavas de triângulo, arpejo de pulso e bateria de ruído, a 156 bpm.
-const chip = (k: Kit, t: number, m: number, dur: number, v = .5, send = .18) => {
-  const g = voice(k, t, send), hold = Math.max(.03, dur * .82);
-  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.034 * v, t + .006); g.gain.setValueAtTime(.034 * v, t + hold); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-  osc(k, 'square', hz(m), t, t + dur, g);
-};
-const chipBass = (k: Kit, t: number, m: number, dur: number, v = .5) => { const g = voice(k, t, .08); env(g, t, .2 * v, .004, dur * .9); osc(k, 'triangle', hz(m), t, t + dur, g); };
-const megaSlide: Composer = k => {
-  const roots = [48, 43, 45, 41, 41, 48, 50, 43];
-  const chords = [[60, 64, 67], [59, 62, 67], [60, 64, 69], [60, 65, 69], [60, 65, 69], [60, 64, 67], [62, 65, 69], [59, 62, 67]];
-  const melody: Note[][] = [
-    [[0, 72, 1], [1, 76, 1], [2, 79, 2], [4, 76, 1], [5, 79, 1], [6, 84, 2]],
-    [[0, 83, 1], [1, 81, 1], [2, 79, 2], [4, 74, 1], [5, 76, 1], [6, 79, 2]],
-    [[0, 81, 1], [1, 79, 1], [2, 76, 1], [3, 72, 1], [4, 74, 2], [6, 76, 1], [7, 77, 1]],
-    [[0, 79, 3], [3, 77, 1], [4, 76, 1], [5, 74, 1], [6, 72, 2]],
-    [[0, 77, 1], [1, 81, 1], [2, 84, 2], [4, 81, 1], [5, 77, 1], [6, 81, 2]],
-    [[0, 79, 1], [1, 76, 1], [2, 72, 2], [4, 76, 1], [5, 79, 1], [6, 84, 2]],
-    [[0, 86, 1], [1, 84, 1], [2, 81, 1], [3, 77, 1], [4, 79, 2], [6, 83, 2]],
-    [[0, 84, 4], [4, 79, 1], [5, 81, 1], [6, 83, 1], [7, 84, 1]],
-  ];
-  const bounce = [0, 12, 7, 12, 0, 12, 7, 12];
-  return sequence(k.ctx, () => 60 / 156 / 2, (s, t, d) => {
-    const bar = Math.floor(s / 8), inBar = s % 8, cycle = Math.floor(bar / 8);
-    chipBass(k, t, roots[bar % 8] - 12 + bounce[inBar], d * .9, inBar % 4 === 0 ? 1 : .7);
-    if (inBar === 0 || inBar === 4 || inBar === 7) drum(k, t, 110, inBar === 7 ? .45 : .8, .22);
-    if (inBar === 2 || inBar === 6) hit(k, t, 1900, .7, .1, .9);
-    hit(k, t, 7200, inBar % 2 ? .35 : .2, .03, 1.4);
-    if (cycle > 0 && inBar % 2) chords[bar % 8].forEach((m, i) => chip(k, t + i * .018, m + 12, d * .6, .16, .3));
-    melodyAt(melody, bar, inBar).forEach(([, m, len]) => { chip(k, t, m, d * len, .95); if (cycle % 2) chip(k, t, m - 12, d * len, .35); });
-  });
-};
-
-/** Contos com trilha sintetizada; Shine toca a faixa real do catálogo (ver catalog-player). */
-export type ScoredTale = Exclude<TaleId, 'authentic'>;
+/** Contos com trilha sintetizada; Shine e o Mega Slide tocam a faixa real do catálogo (ver catalog-player). */
+export type ScoredTale = Exclude<TaleId, 'authentic' | 'tacos'>;
 export const scores: Record<ScoredTale, {title: string; composer: Composer}> = {
   neverland: {title: 'Flying — Terra do Nunca', composer: flying},
   'jolly-roger': {title: 'Jolly Roger — Duelo nas Ondas', composer: jollyRoger},
@@ -245,7 +212,6 @@ export const scores: Record<ScoredTale, {title: string; composer: Composer}> = {
   mirror: {title: 'Valsa de Cristal', composer: crystalWaltz},
   rose: {title: 'Pétalas ao Luar', composer: moonPetals},
   lamp: {title: 'Noites da Arábia', composer: arabianNights},
-  tacos: {title: "It's Raining Tacos — Mega Slide", composer: megaSlide},
 };
 
 /** Liga a trilha do conto em `out`. Devolve a função que encerra com fade. */

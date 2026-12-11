@@ -11,7 +11,7 @@ type State='searching'|'loading'|'ready'|'playing'|'paused'|'missing';
  * começando em `start` segundos. Controles próprios: play/pausa e barra de progresso com busca.
  * O embed oficial fica visível embaixo, como o Spotify exige; ele não expõe volume pela API.
  */
-export default function CatalogPlayer({query,match,start}:{query:string;match:(track:Found)=>boolean;start:number}){
+export default function CatalogPlayer({query,match,start,label}:{query:string;match:(track:Found)=>boolean;start:number;label:string}){
   const host=useRef<HTMLDivElement>(null),controller=useRef<Controller|null>(null),seeked=useRef(false);
   const [track,setTrack]=useState<Found|null>(null),[state,setState]=useState<State>('searching');
   const [position,setPosition]=useState(0),[duration,setDuration]=useState(0),[preview,setPreview]=useState(false);
@@ -51,12 +51,12 @@ export default function CatalogPlayer({query,match,start}:{query:string;match:(t
   const toggle=()=>{const c=controller.current;if(!c)return;try{if(state==='playing')c.pause();else c.play();}catch{/* Player oficial continua disponível. */}};
   const seekTo=(value:number)=>{const c=controller.current;if(!c||!duration)return;setPosition(value);try{c.seek(value/1000);}catch{/* idem */}};
   const time=(ms:number)=>{const s=Math.max(0,Math.floor(ms/1000));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;};
-  const status=state==='searching'?'Buscando no catálogo…':state==='missing'?'Faixa indisponível agora':preview?'Prévia de 30 s · entre no Spotify para ouvir completa':state==='loading'?'Carregando…':state==='playing'?'Tocando do refrão':'Toque para ouvir';
+  const status=state==='searching'?'Buscando no catálogo…':state==='missing'?'Faixa indisponível agora':preview?'Prévia de 30 s · entre no Spotify para ouvir completa':state==='loading'?'Carregando…':state==='playing'?(start>0?'Tocando do refrão':'Tocando do catálogo'):'Toque para ouvir';
 
   return <div className="tale-player catalog-player">
     <div className="catalog-player-row">
       <button type="button" onClick={toggle} disabled={!controller.current} aria-label={state==='playing'?'Pausar':'Tocar'}>{state==='playing'?<Pause size={18}/>:<Play size={18}/>}</button>
-      <div className="tale-player-meta"><strong>{track?`${track.artist} — ${track.name}`:'Spektrem — Shine'}</strong><span>{status}</span></div>
+      <div className="tale-player-meta"><strong>{track?`${track.artist} — ${track.name}`:label}</strong><span>{status}</span></div>
     </div>
     <div className="catalog-player-progress">
       <span>{time(position)}</span>

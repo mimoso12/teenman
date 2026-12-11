@@ -8,7 +8,12 @@ import {disposeTree,setOutput} from './scenes/kit';
 import TalePlayer,{type StageAudio} from './tale-player';
 import CatalogPlayer from './catalog-player';
 
-const isShine=(track:{name:string;artist:string})=>/shine/i.test(track.name)&&/spektrem/i.test(track.artist);
+type CatalogTrack={query:string;label:string;start:number;match:(track:{name:string;artist:string})=>boolean};
+/** Contos que tocam a faixa real do catálogo do Disco Voador em vez de uma trilha sintetizada. */
+const catalogTracks:Partial<Record<TaleId,CatalogTrack>>={
+  authentic:{query:'Spektrem Shine',label:'Spektrem — Shine',start:45,match:track=>/shine/i.test(track.name)&&/spektrem/i.test(track.artist)},
+  tacos:{query:"Parry Gripp It's Raining Tacos",label:"Parry Gripp — It's Raining Tacos",start:0,match:track=>/raining\s+tacos/i.test(track.name)},
+};
 import './tale-stage.css';
 
 const scenes:Record<TaleId,()=>Promise<{default:SceneFactory}>>={
@@ -155,7 +160,7 @@ export default function TaleStage({id,sealed,onUnlock,onClose}:Props){
     <div className="tale-bottom">
       {line&&<div className="tale-line" data-from={line.from} aria-live="polite" key={line.text}>{line.from==='ai'&&<span className="tale-line-from">Apollux AI</span>}<p>{line.text}</p></div>}
       <div className="tale-controls">
-        {id==='authentic'?<CatalogPlayer query='Spektrem Shine' match={isShine} start={45}/>:<TalePlayer id={id} audio={ensureAudio}/>}
+        {(()=>{const track=catalogTracks[id];return track?<CatalogPlayer query={track.query} match={track.match} start={track.start} label={track.label}/>:id!=='authentic'&&id!=='tacos'&&<TalePlayer id={id} audio={ensureAudio}/>;})()}
         {action&&<button type="button" className="tale-action" onClick={action.run}>{action.label}</button>}
       </div>
     </div>
