@@ -18,6 +18,9 @@ const scenes:Record<TaleId,()=>Promise<{default:SceneFactory}>>={
   lamp:()=>import('./scenes/lamp'),
   authentic:()=>import('./scenes/authentic'),
   tacos:()=>import('./scenes/tacos'),
+  'wish-star':()=>import('./scenes/wish-star'),
+  'voxel-sunset':()=>import('./scenes/voxel-sunset'),
+  savanna:()=>import('./scenes/savanna'),
 };
 
 type Props={id:TaleId;sealed:boolean;onUnlock:(id:TaleId)=>boolean;onClose:()=>void};

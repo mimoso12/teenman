@@ -18,7 +18,8 @@ function archPath(c: CanvasRenderingContext2D, x: number, y: number, w: number, 
 }
 
 /** Fachada de pedra (map) e a mesma fachada só com o que brilha (emissiveMap). */
-function facade(width: number, height: number, opts: {cols: number; rowEvery: number; windowH: number; lit: number; seed: number; floodTop: number}) {
+/** Também usada pelo castelo da Estrela dos Desejos (com `stone` mais clara). */
+export function facade(width: number, height: number, opts: {cols: number; rowEvery: number; windowH: number; lit: number; seed: number; floodTop: number; stone?: string}) {
   const windows: [number, number, number, number, boolean][] = [];
   const colW = width / opts.cols;
   for (let col = 0; col < opts.cols && opts.windowH > 0; col++) {
@@ -28,7 +29,7 @@ function facade(width: number, height: number, opts: {cols: number; rowEvery: nu
     }
   }
   const map = canvasTexture(width, height, c => {
-    c.fillStyle = STONE; c.fillRect(0, 0, width, height);
+    c.fillStyle = opts.stone ?? STONE; c.fillRect(0, 0, width, height);
     // Fiadas de pedra com leve variação de tom.
     for (let y = 0, row = 0; y < height; y += 9, row++) for (let x = (row % 2) * 14; x < width; x += 28) {
       c.fillStyle = `rgba(${hash(x, y) > .5 ? '255,240,210' : '120,86,40'},${.06 + hash(y, x) * .08})`; c.fillRect(x, y, 27, 8);

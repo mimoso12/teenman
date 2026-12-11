@@ -21,5 +21,8 @@ export const taleTracks: Record<TaleId, TaleTrack> = {
   rose: {queries: ['Beauty and the Beast instrumental'], match: has(/beauty and the beast/i), start: 0},
   lamp: {queries: ['A Whole New World instrumental'], match: has(/whole new world/i), start: 0},
   authentic: {queries: ['Spektrem Shine'], match: track => /shine/i.test(track.name) && /spektrem/i.test(track.artist), start: 45},
+  'wish-star': {queries: ['When You Wish Upon a Star'], match: has(/wish upon a star/i), start: 0},
+  'voxel-sunset': {queries: ['C418 Sweden'], match: track => /sweden/i.test(track.name) && /c418/i.test(track.artist), start: 0},
+  savanna: {queries: ['Hakuna Matata'], match: has(/hakuna matata/i), start: 0},
   tacos: {queries: ["Parry Gripp It's Raining Tacos"], match: has(/raining\s+tacos/i), start: 0},
 };
