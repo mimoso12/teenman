@@ -26,46 +26,71 @@ function faced(faces: THREE.Texture[], options: {emissive?: THREE.ColorRepresent
 }
 
 // Heróis --------------------------------------------------------------------------------------
-type Look = {hoodie: string; accent: string; hair: string; glow: THREE.Color};
-const SKIN = '#E2AE88', SKIN_SHADE = '#C98F6A', EYE = '#2F7FE0', PANTS = '#1F2433', SHOE = '#262626';
+// Dois visuais próprios, desenhados para a Apollux a partir das descrições: flanela com headset e
+// moletom verde de capuz. São interpretações, não cópias pixel a pixel de skins existentes.
+type Look = {style: 'flannel' | 'hood'; hair: string; glow: THREE.Color};
+const SKIN = '#E2AE88', SKIN_SHADE = '#C98F6A', EYE = '#2F7FE0';
 
 function heroTextures(look: Look) {
   const hairAt = (x: number, y: number) => noise(x, y, 3) > .7 ? shade(look.hair, .05) : look.hair;
-  // Rosto: franja lateral varrida para um lado, olhos azuis, boca discreta.
+  const skinAt = (x: number, y: number) => y === 7 || x === 0 || x === 7 ? SKIN_SHADE : SKIN;
+  const flannel = look.style === 'flannel';
+  const HOOD = '#7BD13A', HOOD_DARK = '#5FAE2C';
+  const hoodAt = (x: number, y: number) => noise(x, y, 41) > .7 ? HOOD_DARK : HOOD;
+
+  // Rosto. Flanela: franja reta cobrindo a testa, mechas nas laterais, olhos grandes azuis.
+  // Capuz: moldura verde, cabelo escuro na testa; os olhos brancos brilhantes são voxels à parte.
   const face = pixels(8, 8, (x, y) => {
-    if (y < 2) return hairAt(x, y);
-    if (y === 2 && x < 6) return hairAt(x, y);
-    if (y === 3 && x < 2) return hairAt(x, y);
-    if (y === 4) { if (x === 1 || x === 6) return '#F4F4F4'; if (x === 2 || x === 5) return EYE; }
-    if (y === 6 && (x === 3 || x === 4)) return '#A8644A';
-    return y === 7 || x === 0 || x === 7 ? SKIN_SHADE : SKIN;
+    if (flannel) {
+      if (y < 3) return hairAt(x, y);
+      if ((x === 0 || x === 7) && y < 6) return hairAt(x, y);
+      if (y === 4 || y === 5) { if (x === 1 || x === 6) return '#F4F4F4'; if (x === 2 || x === 5) return y === 4 ? EYE : shade(EYE, -.12); }
+      if (y === 6 && (x === 3 || x === 4)) return '#A8644A';
+      return skinAt(x, y);
+    }
+    if (y === 0 || x === 0 || x === 7) return hoodAt(x, y);
+    if (y < 3) return hairAt(x, y);
+    if (y === 6 && (x === 3 || x === 4)) return '#9A5A42';
+    return skinAt(x, y);
   });
-  const side = (backLeft: boolean) => pixels(8, 8, (x, y) => (y < 3 || (backLeft ? x < 3 : x > 4) && y < 7) ? hairAt(x, y) : SKIN_SHADE);
-  const back = pixels(8, 8, (x, y) => y < 7 ? hairAt(x, y) : SKIN_SHADE);
-  const top = pixels(8, 8, hairAt), chin = pixels(8, 8, () => SKIN_SHADE);
-  // Moletom: capuz, cordões, bolso canguru.
+  const side = (backLeft: boolean) => pixels(8, 8, (x, y) => !flannel ? hoodAt(x, y) : (y < 3 || (backLeft ? x < 4 : x > 3) && y < 7) ? hairAt(x, y) : SKIN_SHADE);
+  const back = pixels(8, 8, (x, y) => !flannel ? hoodAt(x, y) : y < 7 ? hairAt(x, y) : SKIN_SHADE);
+  const top = pixels(8, 8, flannel ? hairAt : hoodAt), chin = pixels(8, 8, () => SKIN_SHADE);
+
+  // Flanela xadrez petróleo/ciano, preto e branco, aberta sobre camiseta branca, com cinto quadriculado.
+  const plaid = (x: number, y: number) => { const a = x % 4 === 1, b = y % 4 === 1; return a && b ? '#0E0E10' : a || b ? '#127A86' : (x + y) % 4 === 3 ? '#E6E6E6' : '#1F9FB0'; };
+  const belt = (x: number) => x % 2 ? '#F2F2F2' : '#111111';
+  const PANTS = '#141417', SHORTS = '#1B2440';
+  // Moletom verde texturizado com um emblema próprio no peito (raio em pixel, preto).
+  const bolt = new Set(['4,2', '5,2', '3,3', '4,3', '2,4', '3,4', '4,4', '5,4', '4,5', '3,6', '4,6', '3,7']);
   const torso = pixels(8, 12, (x, y) => {
-    if (y === 0 && x > 0 && x < 7) return shade(look.hoodie, -.06);
-    if ((x === 2 || x === 5) && y >= 1 && y <= 4) return look.accent;
-    if ((x === 2 || x === 5) && y === 5) return shade(look.accent, -.2);
-    if (y >= 8 && y <= 10 && x >= 1 && x <= 6) return (y === 8 || x === 1 || x === 6) ? shade(look.accent, look.accent === '#F4F4F4' ? -.55 : -.1) : shade(look.hoodie, -.05);
-    return noise(x, y, 5) > .85 ? shade(look.hoodie, .04) : look.hoodie;
+    if (flannel) {
+      if (y === 10) return belt(x);
+      if (y === 11) return PANTS;
+      if (x >= 2 && x <= 5) return x === 2 || x === 5 ? (y < 2 ? '#0E5E68' : '#E9E9E9') : '#F7F7F7';
+      return plaid(x, y);
+    }
+    if (bolt.has(`${x},${y}`)) return '#101010';
+    return hoodAt(x, y);
   });
-  const torsoBack = pixels(8, 12, (x, y) => (y < 4 && x > 0 && x < 7) ? shade(look.hoodie, -.07) : look.hoodie);
-  const plain = (hex: string) => pixels(4, 12, (x, y) => noise(x, y, 7) > .85 ? shade(hex, .04) : hex);
-  const sleeve = pixels(4, 12, (x, y) => y >= 10 ? SKIN : y === 9 ? look.accent : look.hoodie);
-  const leg = pixels(4, 12, (x, y) => y === 11 ? '#E8E8E8' : y === 10 ? SHOE : noise(x, y, 9) > .85 ? shade(PANTS, .04) : PANTS);
+  const torsoBack = pixels(8, 12, (x, y) => flannel ? (y === 10 ? belt(x) : y === 11 ? PANTS : plaid(x, y)) : (y < 3 && x > 0 && x < 7 ? HOOD_DARK : hoodAt(x, y)));
+  const torsoSide = pixels(4, 12, (x, y) => flannel ? (y === 10 ? belt(x) : y === 11 ? PANTS : plaid(x, y)) : hoodAt(x, y));
+  const plain = (hex: string) => pixels(4, 4, () => hex);
+  // Braços. Flanela: xadrez no ombro, manga arregaçada branca no meio, antebraço de pele.
+  const sleeve = pixels(4, 12, (x, y) => flannel ? (y < 4 ? plaid(x, y) : y < 6 ? (y === 4 ? '#F2F2F2' : '#D8D8D8') : SKIN) : (y >= 10 ? SKIN : hoodAt(x, y)));
+  // Pernas. Flanela: calça preta, tênis preto com faixa branca. Capuz: short azul-marinho e pés descalços.
+  const leg = pixels(4, 12, (x, y) => flannel ? (y === 11 ? '#F2F2F2' : y >= 9 ? '#0A0A0A' : noise(x, y, 9) > .85 ? '#1D1D21' : PANTS) : (y < 5 ? (noise(x, y, 43) > .85 ? '#222D50' : SHORTS) : y === 11 ? SKIN_SHADE : SKIN));
   return {
     head: [side(false), side(true), top, chin, face, back],
-    body: [plain(look.hoodie), plain(look.hoodie), plain(look.hoodie), plain(PANTS), torso, torsoBack],
-    arm: [sleeve, sleeve, plain(look.hoodie), pixels(4, 4, () => SKIN), sleeve, sleeve],
-    leg: [leg, leg, plain(PANTS), pixels(4, 4, () => SHOE), leg, leg],
+    body: [torsoSide, torsoSide, flannel ? pixels(8, 4, plaid) : pixels(8, 4, hoodAt), plain(flannel ? PANTS : SHORTS), torso, torsoBack],
+    arm: [sleeve, sleeve, flannel ? pixels(4, 4, plaid) : pixels(4, 4, hoodAt), plain(SKIN), sleeve, sleeve],
+    leg: [leg, leg, plain(flannel ? PANTS : SHORTS), plain(flannel ? '#0A0A0A' : SKIN_SHADE), leg, leg],
   };
 }
 
 type Hero = {
   root: THREE.Group; hips: THREE.Group; head: THREE.Group; armL: THREE.Group; armR: THREE.Group; legL: THREE.Group; legR: THREE.Group;
-  sword: THREE.Group | null; swordTip: THREE.Object3D | null; blade: THREE.MeshStandardMaterial | null; glow: THREE.Sprite | null; p: number;
+  sword: THREE.Group | null; swordTip: THREE.Object3D | null; blade: THREE.MeshStandardMaterial | null; glow: THREE.Sprite | null; eyes: THREE.Sprite[]; p: number;
 };
 
 function buildHero(look: Look, p: number, withSword: boolean): Hero {
@@ -74,19 +99,30 @@ function buildHero(look: Look, p: number, withSword: boolean): Hero {
   const body = box(8, 12, 4, faced(t.body)); body.position.y = 6 * p; hips.add(body);
   const head = new THREE.Group(); head.position.y = 12 * p; hips.add(head);
   const skull = box(8, 8, 8, faced(t.head)); skull.position.y = 4 * p; head.add(skull);
-  // Camada de cabelo um pouco maior que o crânio, só no topo e nas costas, para dar volume.
-  const hairMat = new THREE.MeshStandardMaterial({color: look.hair, roughness: .9});
-  const hairTop = box(8.6, 1.2, 8.6, hairMat); hairTop.position.set(0, 8.2 * p, 0); head.add(hairTop);
-  const fringe = box(5.2, 1.4, 1, hairMat); fringe.position.set(-1.5 * p, 6.4 * p, 4.2 * p); fringe.rotation.z = -.12; head.add(fringe);
-  // Fone apoiado no pescoço: arco atrás, conchas dos lados com anel de luz.
-  const phoneMat = new THREE.MeshStandardMaterial({color: '#181A1F', roughness: .45, metalness: .4});
-  const ringMat = new THREE.MeshBasicMaterial({color: look.glow});
-  const band = box(9.4, 1, 1, phoneMat); band.position.set(0, 12.6 * p, -2.6 * p); hips.add(band);
-  [-1, 1].forEach(side => {
-    const cup = box(1.6, 3, 3, phoneMat); cup.position.set(side * 4.7 * p, 12.2 * p, -.4 * p); hips.add(cup);
-    const ring = new THREE.Mesh(new THREE.BoxGeometry(.3 * p, 1.8 * p, 1.8 * p), ringMat); ring.position.set(side * 5.6 * p, 12.2 * p, -.4 * p); hips.add(ring);
-    const arc = box(1, 1, 3.4, phoneMat); arc.position.set(side * 4.7 * p, 12.6 * p, -2 * p); hips.add(arc);
-  });
+  const eyes: THREE.Sprite[] = [];
+  if (look.style === 'flannel') {
+    // Franja reta em relevo e headset fino por cima da cabeça, conchas pretas com detalhe ciano.
+    const hairMat = new THREE.MeshStandardMaterial({color: look.hair, roughness: .9});
+    const hairTop = box(8.5, 1, 8.5, hairMat); hairTop.position.set(0, 8.1 * p, -.1 * p); head.add(hairTop);
+    const fringe = box(8.4, 2.2, .8, hairMat); fringe.position.set(0, 6.7 * p, 4.2 * p); head.add(fringe);
+    const phoneMat = new THREE.MeshStandardMaterial({color: '#121316', roughness: .4, metalness: .45}), cyan = new THREE.MeshBasicMaterial({color: look.glow});
+    const band = box(9.6, .7, 1, phoneMat); band.position.set(0, 8.95 * p, 0); head.add(band);
+    [-1, 1].forEach(side => {
+      const strap = box(.7, 4, 1, phoneMat); strap.position.set(side * 4.7 * p, 6.9 * p, 0); head.add(strap);
+      const cup = box(1.4, 3, 3, phoneMat); cup.position.set(side * 4.75 * p, 3.8 * p, 0); head.add(cup);
+      const ring = new THREE.Mesh(new THREE.BoxGeometry(.25 * p, 1.6 * p, 1.6 * p), cyan); ring.position.set(side * 5.5 * p, 3.8 * p, 0); head.add(ring);
+    });
+  } else {
+    // Capuz: casca um pouco maior que a cabeça, aberta na frente; olhos brancos que brilham.
+    const hoodMat = new THREE.MeshStandardMaterial({color: '#7BD13A', roughness: .95});
+    const shell = [[9, 1, 9, 0, 8.4, 0], [.6, 8, 9, -4.6, 4.3, 0], [.6, 8, 9, 4.6, 4.3, 0], [9, 8, .6, 0, 4.3, -4.6]] as const;
+    shell.forEach(([w, h, d, x, y, z]) => { const m = box(w, h, d, hoodMat); m.position.set(x * p, y * p, z * p); head.add(m); });
+    const eyeMat = new THREE.MeshBasicMaterial({color: '#FFFFFF'});
+    [-2, 2].forEach(x => {
+      const e = new THREE.Mesh(new THREE.BoxGeometry(2 * p, 1 * p, .3 * p), eyeMat); e.position.set(x * p, 4.5 * p, 4.05 * p); head.add(e);
+      const g = glowSprite('#F4FFF8', 3 * p, .8); g.position.set(x * p, 4.5 * p, 4.4 * p); head.add(g); eyes.push(g);
+    });
+  }
   const limb = (x: number, y: number, mats: THREE.Material[]) => { const pivot = new THREE.Group(); pivot.position.set(x * p, y * p, 0); const m = box(4, 12, 4, mats); m.position.y = -4 * p; pivot.add(m); hips.add(pivot); return pivot; };
   const armL = limb(-6, 10, faced(t.arm)), armR = limb(6, 10, faced(t.arm));
   const legs = (x: number) => { const pivot = new THREE.Group(); pivot.position.set(x * p, 0, 0); const m = box(4, 12, 4, faced(t.leg)); m.position.y = -6 * p; pivot.add(m); hips.add(pivot); return pivot; };
@@ -105,7 +141,7 @@ function buildHero(look: Look, p: number, withSword: boolean): Hero {
     swordTip = new THREE.Object3D(); swordTip.position.set(0, 0, 16 * p); sword.add(swordTip);
     glow = glowSprite(DIAMOND, 14 * p, .45); glow.position.set(0, 0, 8 * p); sword.add(glow);
   }
-  return {root, hips, head, armL, armR, legL, legR, sword, swordTip, blade, glow, p};
+  return {root, hips, head, armL, armR, legL, legR, sword, swordTip, blade, glow, eyes, p};
 }
 
 // Blocos --------------------------------------------------------------------------------------
@@ -153,6 +189,25 @@ const authentic: SceneFactory = kit => {
     mesh.userData = {slot: (i + .5) / rayCount, tilt: rand(-.3, .3), width: rand(1, 2.2), phase: rand(0, 6)}; scene.add(mesh); return mesh;
   });
 
+  // Dragão voxel cruzando o céu acima do feed, batendo asas e soltando partículas roxas e lime.
+  const VIOLET = new THREE.Color('#9B5CFF');
+  const dragon = new THREE.Group(), scaleMat = new THREE.MeshStandardMaterial({color: '#101016', roughness: .7, metalness: .2}), bellyMat = new THREE.MeshStandardMaterial({color: '#23232E', roughness: .8}), eyeMat = new THREE.MeshBasicMaterial({color: LIME}), spikeMat = new THREE.MeshStandardMaterial({color: '#3A3A48', roughness: .6});
+  const dcube = (w: number, h: number, d: number, x: number, y: number, z: number, mat: THREE.Material = scaleMat, parent: THREE.Object3D = dragon) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); parent.add(m); return m; };
+  for (let i = -3; i <= 3; i++) { dcube(1, 1.1 - Math.abs(i) * .05, 1.2, i, 0, 0); dcube(.9, .3, 1, i, -.6, 0, bellyMat); if (i % 2 === 0) dcube(.3, .4, .3, i, .7, 0, spikeMat); }
+  const neck = new THREE.Group(); neck.position.set(3.4, .3, 0); dragon.add(neck);
+  for (let i = 0; i < 3; i++) dcube(.8, .75, .75, .6 + i * .7, i * .2, 0, scaleMat, neck);
+  const headD = new THREE.Group(); headD.position.set(2.8, .6, 0); neck.add(headD);
+  dcube(1.6, .9, 1, .4, 0, 0, scaleMat, headD); dcube(1.3, .35, .8, .9, -.5, 0, scaleMat, headD);
+  dcube(.2, .2, .1, .7, .2, .52, eyeMat, headD); dcube(.2, .2, .1, .7, .2, -.52, eyeMat, headD);
+  dcube(.25, .5, .25, -.2, .65, .3, spikeMat, headD); dcube(.25, .5, .25, -.2, .65, -.3, spikeMat, headD);
+  const dTail: THREE.Mesh[] = []; for (let i = 0; i < 8; i++) { const sz = .9 - i * .09; dTail.push(dcube(.85, sz, sz, -3.9 - i * .8, 0, 0)); }
+  const wingMat = new THREE.MeshStandardMaterial({color: '#191924', roughness: .8, side: THREE.DoubleSide});
+  const dWings = [1, -1].map(side => { const wing = new THREE.Group(); wing.position.set(.4, .5, .55 * side); for (let i = 0; i < 6; i++) dcube(4.4 - i * .62, .1, .85, -i * .3, 0, (i * .85 + .4) * side, i % 2 ? wingMat : scaleMat, wing); dragon.add(wing); return wing; });
+  const dEyes = [.52, -.52].map(z => { const g = glowSprite(LIME, .9, .7); g.position.set(.7, .2, z); headD.add(g); return g; });
+  dragon.scale.setScalar(compact ? .3 : .4); dragon.position.z = -14; scene.add(dragon);
+  const dragonTrail = particles(compact ? 300 : 600, .3); scene.add(dragonTrail.points);
+  let dragonU = .15;
+
   // Plataformas: ilha de grama à esquerda, ilha central de minério com grama, ilha à direita.
   const b = .62 * k, mats = blockMaterials(), cubeGeo = new THREE.BoxGeometry(b, b, b);
   const stage = new THREE.Group(); scene.add(stage);
@@ -170,10 +225,10 @@ const authentic: SceneFactory = kit => {
   const blast = place(-3, 0, 'blast');
   const groundTop = (x: number) => (Math.abs(x) <= 2.5 * b ? 2 : 1) * b - b / 2;
 
-  // Heróis: clássico de moletom azul-royal com a espada; alternativo de moletom preto e verde.
+  // Heróis lado a lado: flanela com headset e espada; parceiro de capuz verde e olhos brilhantes.
   const p = (compact ? 1.5 : 2.1) / 32;
-  const hero = buildHero({hoodie: '#2456D6', accent: '#F4F4F4', hair: '#5A3A22', glow: BLUE}, p, true);
-  const alt = buildHero({hoodie: '#151515', accent: '#3FCF4A', hair: '#4A2F1C', glow: new THREE.Color('#3FCF4A')}, p, false);
+  const hero = buildHero({style: 'flannel', hair: '#7A3F22', glow: new THREE.Color('#2FE0F0')}, p, true);
+  const alt = buildHero({style: 'hood', hair: '#3A2416', glow: new THREE.Color('#F4FFF8')}, p, false);
   stage.add(hero.root, alt.root);
 
   // Partículas: XP, fogo, faíscas de encantamento.
@@ -307,6 +362,20 @@ const authentic: SceneFactory = kit => {
       if (pointer.active && moved > .002) for (let i = 0; i < 3; i++) sparks.emit(new THREE.Vector3(pointer.x * hw + rand(-.1, .1), pointer.y * hh + rand(-.1, .1), 1.5), new THREE.Vector3(rand(-.7, .7), rand(-.2, 1), 0), Math.random() < .7 ? LIME : SKY, rand(.4, 1));
       // Poeira de grama nos pés de quem corre.
       [pa, pb].forEach(pos => { if (!pos.inAir && hero.root.visible && Math.random() < .15 && ((tau > .6 && tau < 3.6) || tau > 11.8)) fire.emit(new THREE.Vector3(pos.x, pos.y, 0).add(stage.position), new THREE.Vector3(rand(-.6, -.1), rand(.1, .5), 0), new THREE.Color('#8FCB4A'), rand(.3, .6)); });
+
+      // Dragão: cruza o céu a cada ~16 s, ondulando cauda e pescoço.
+      { const h = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * (camera.position.z - dragon.position.z), dw = h * camera.aspect;
+        dragonU += dt / 16; if (dragonU > 1) dragonU = 0;
+        dragon.position.x = THREE.MathUtils.lerp(-dw - 5, dw + 5, dragonU); dragon.position.y = h * .6 + Math.sin(t * .7) * .8;
+        const flap = Math.sin(t * 4);
+        dWings.forEach((w, i) => { w.rotation.x = (i ? -1 : 1) * (.2 + flap * .75); });
+        dTail.forEach((seg, i) => { seg.position.y = Math.sin(t * 3 - i * .55) * .1 * i; });
+        neck.rotation.z = Math.sin(t * 1.4) * .12; dragon.rotation.z = Math.cos(t * .7) * .06 - flap * .03;
+        dEyes.forEach(g => { g.material.opacity = .5 + Math.sin(t * 5) * .2; });
+        const tail = new THREE.Vector3(dragon.position.x - 4 * dragon.scale.x, dragon.position.y, dragon.position.z);
+        for (let i = 0; i < 2; i++) dragonTrail.emit(tail.clone().add(new THREE.Vector3(rand(-.3, .3), rand(-.3, .3), 0)), new THREE.Vector3(rand(-.8, -.1), rand(-.4, .3), rand(-.2, .2)), Math.random() < .55 ? VIOLET : LIME, rand(1, 2.4));
+        dragonTrail.update(dt, .05, .99); }
+      alt.eyes.forEach(g => { g.material.opacity = .6 + Math.sin(t * 3) * .2; });
 
       xp.update(pdt, 3.2, .985); fire.update(pdt, -.6, .94); sparks.update(pdt, -.2, .97);
 
