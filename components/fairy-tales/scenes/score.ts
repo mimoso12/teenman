@@ -203,6 +203,100 @@ const arabianNights: Composer = k => {
   return () => { stopSeq(); stopDrone(); stopBreeze(); };
 };
 
+// Shine — O Legado: abertura de cinema (cordas, metais, tímpanos), build com riser e um drop
+// progressive house com supersaws bombeados no sidechain. Melodia original, feita para a Apollux.
+/** Relógio da trilha para a cena sincronizar a luz com o som (kick, seção). */
+export const pulse = {section: 'intro' as 'intro' | 'build' | 'drop' | 'break', kickAt: -1e9, dropAt: -1e9};
+
+const supersaw = (k: Kit, t: number, m: number, dur: number, v = .5, cutoff = 3200) => {
+  const g = voice(k, t, .4), lp = k.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = cutoff; lp.Q.value = .7; lp.connect(g);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.022 * v, t + .02); g.gain.setValueAtTime(.022 * v, t + dur); g.gain.exponentialRampToValueAtTime(.0001, t + dur + .18);
+  [-24, -11, 0, 11, 24].forEach(d => osc(k, 'sawtooth', hz(m), t, t + dur + .2, lp, d));
+};
+const pluck = (k: Kit, t: number, m: number, v = .5, open = 1) => {
+  const g = voice(k, t, .45), lp = k.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 4; lp.connect(g);
+  lp.frequency.setValueAtTime(600 + 5200 * open, t); lp.frequency.exponentialRampToValueAtTime(380, t + .32);
+  env(g, t, .09 * v, .003, .42); osc(k, 'sawtooth', hz(m), t, t + .45, lp, -6); osc(k, 'square', hz(m), t, t + .45, lp, 6);
+};
+const lead = (k: Kit, t: number, m: number, dur: number, v = .5) => {
+  const g = voice(k, t, .5), lp = k.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(5200, t); lp.frequency.exponentialRampToValueAtTime(1800, t + dur + .1); lp.connect(g);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.05 * v, t + .012); g.gain.exponentialRampToValueAtTime(.022 * v, t + .18); g.gain.setValueAtTime(.022 * v, t + dur); g.gain.exponentialRampToValueAtTime(.0001, t + dur + .22);
+  [-9, 9].forEach(d => osc(k, 'sawtooth', hz(m), t, t + dur + .25, lp, d)); osc(k, 'square', hz(m + 12), t, t + dur + .25, lp);
+};
+const kick = (k: Kit, t: number, v = 1) => { const g = k.ctx.createGain(); g.connect(k.dry); env(g, t, .85 * v, .002, .32); const o = osc(k, 'sine', 150, t, t + .35, g); o.frequency.exponentialRampToValueAtTime(42, t + .12); hit(k, t, 4000, .25 * v, .015, .5); };
+const clap = (k: Kit, t: number, v = .6) => { [0, .011, .023].forEach(o => hit(k, t + o, 1500, v * .7, .06, 1.2)); hit(k, t + .03, 1300, v, .18, .9); };
+const hat = (k: Kit, t: number, v = .4, open = false) => { const src = k.ctx.createBufferSource(), hp = k.ctx.createBiquadFilter(), g = k.ctx.createGain(); src.buffer = k.noise; hp.type = 'highpass'; hp.frequency.value = 8000; g.connect(k.dry); src.connect(hp).connect(g); env(g, t, .14 * v, .001, open ? .22 : .045); src.start(t, Math.random()); src.stop(t + .3); };
+const sub = (k: Kit, t: number, m: number, dur: number, v = .7) => { const g = k.ctx.createGain(), lp = k.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420; lp.connect(g); g.connect(k.dry); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.16 * v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur); osc(k, 'sawtooth', hz(m), t, t + dur, lp); osc(k, 'sine', hz(m - 12), t, t + dur, lp); };
+function riser(k: Kit, t: number, dur: number) {
+  const src = k.ctx.createBufferSource(), bp = k.ctx.createBiquadFilter(), g = voice(k, t, .5);
+  src.buffer = k.noise; src.loop = true; bp.type = 'bandpass'; bp.Q.value = 3; bp.frequency.setValueAtTime(260, t); bp.frequency.exponentialRampToValueAtTime(9000, t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + dur); g.gain.exponentialRampToValueAtTime(.0001, t + dur + .08);
+  src.connect(bp).connect(g); src.start(t); src.stop(t + dur + .1);
+}
+
+const shineLegacy: Composer = k => {
+  pulse.section = 'intro'; pulse.kickAt = pulse.dropAt = -1e9;
+  // Sidechain: tudo que é harmonia passa por um ganho que afunda a cada kick.
+  const pumpDry = k.ctx.createGain(), pumpWet = k.ctx.createGain(); pumpDry.connect(k.dry); pumpWet.connect(k.wet);
+  const pumped: Kit = {...k, dry: pumpDry, wet: pumpWet};
+  const pump = (t: number) => [pumpDry, pumpWet].forEach(g => { g.gain.setValueAtTime(.18, t); g.gain.linearRampToValueAtTime(1, t + .22); });
+  const echo = k.ctx.createDelay(1), fb = k.ctx.createGain(), send = k.ctx.createGain();
+  echo.delayTime.value = 60 / 128 * .75; fb.gain.value = .38; send.gain.value = .5; echo.connect(fb).connect(echo); echo.connect(send).connect(k.wet);
+  const echoed: Kit = {...k, wet: echo};
+
+  // Ré maior, I–V–vi–IV, e uma melodia que sobe como quem ergue a espada.
+  const chords = [[62, 66, 69], [61, 64, 69], [62, 66, 71], [62, 67, 71]], roots = [38, 33, 35, 31];
+  const melody: Note[][] = [
+    [[0, 78, 3], [3, 81, 3], [6, 86, 4], [10, 85, 2], [12, 81, 4]],
+    [[0, 76, 3], [3, 81, 3], [6, 85, 6], [12, 83, 2], [14, 81, 2]],
+    [[0, 78, 3], [3, 83, 3], [6, 86, 3], [9, 88, 3], [12, 86, 4]],
+    [[0, 83, 2], [2, 81, 2], [4, 79, 2], [6, 78, 4], [10, 76, 2], [12, 74, 4]],
+  ];
+  const arp = [0, 1, 2, 1, 0, 2, 1, 2];
+  const at = (t: number, run: () => void) => { window.setTimeout(run, Math.max(0, (t - k.ctx.currentTime) * 1000)); };
+  // Mapa: 8 compassos de abertura, 4 de build, 16 de drop, 8 de respiro; depois volta ao build.
+  const sectionOf = (raw: number) => { const b = raw < 36 ? raw : 8 + ((raw - 8) % 28); return {b, name: b < 8 ? 'intro' : b < 12 ? 'build' : b < 28 ? 'drop' : 'break'} as const; };
+
+  return sequence(k.ctx, () => 60 / 128 / 4, (s, t, d) => {
+    const {b, name} = sectionOf(Math.floor(s / 16)), step = s % 16, ci = b % 4, chord = chords[ci], root = roots[ci];
+    if (step === 0) at(t, () => { if (name === 'drop' && pulse.section !== 'drop') pulse.dropAt = performance.now(); pulse.section = name; });
+
+    if (name === 'intro') {
+      if (step === 0) {
+        chord.forEach(m => strings(k, t, m - 12, d * 16, .9)); strings(k, t, root, d * 16, .8);
+        brass(k, t, root + 12, d * 6, b >= 4 ? .9 : .6); drum(k, t, 55, 1, 1.1);
+        if (b === 0) for (let i = 0; i < 6; i++) celesta(k, t + i * .07, 86 + [0, 4, 7, 12, 16, 19][i], .3);
+      }
+      if (step === 8) drum(k, t, 48, .6, .8);
+      if (b >= 4) melodyAt(melody, b, step).forEach(([, m, len]) => brass(k, t, m - 12, d * len * .95, .75));
+      if (b === 7 && step >= 8) drum(k, t, 60 + step, .3 + step * .03, .2);
+      return;
+    }
+    if (name === 'build') {
+      const bi = b - 8, every = bi < 2 ? 4 : bi < 3 ? 2 : 1;
+      if (bi === 0 && step === 0) riser(k, t, d * 16 * 4 - d * 4);
+      if (!(b === 11 && step >= 12) && step % every === 0) hit(k, t, 1800, .25 + (bi * 16 + step) / 64 * .55, .09, 1);
+      if (!(b === 11 && step >= 12)) pluck(echoed, t, chord[arp[step % 8]] + (step % 8 >= 4 ? 12 : 0), .7, (bi * 16 + step) / 64);
+      if (step === 0) chord.forEach(m => strings(k, t, m, d * 16, .5));
+      return;
+    }
+    if (name === 'drop') {
+      if (step % 4 === 0) { kick(k, t); pump(t); at(t, () => { pulse.kickAt = performance.now(); }); }
+      if (step === 4 || step === 12) clap(k, t);
+      if (step % 4 === 2) hat(k, t, .8, true); else if (step % 2 === 1) hat(k, t, .35);
+      if (step % 4 === 2) sub(k, t, root, d * 1.8);
+      if (step === 0) { chord.forEach(m => supersaw(pumped, t, m, d * 15.5, .9)); supersaw(pumped, t, chord[0] + 12, d * 15.5, .5); if (b === 12) { hit(k, t, 3000, .9, 1.2, .3); drum(k, t, 50, 1, 1.4); } }
+      melodyAt(melody, b, step).forEach(([, m, len]) => { lead(echoed, t, m, d * len * .9, .9); pluck(k, t, m + 12, .35); });
+      return;
+    }
+    // Respiro: o tema no piano, cordas largas e pó de celesta, sem bateria.
+    if (step === 0) { chord.forEach(m => strings(k, t, m, d * 16, .6)); strings(k, t, root, d * 16, .5); }
+    if (step % 2 === 0) piano(k, t, chord[arp[(step / 2) % 8]] - 12, .3, 1.2);
+    melodyAt(melody, b, step).forEach(([, m, len]) => piano(k, t, m, .85, Math.max(1.2, d * len * 1.3)));
+    if (step === 8 && b % 2) celesta(k, t, 93, .35, .9);
+  });
+};
+
 export const scores: Record<TaleId, {title: string; composer: Composer}> = {
   neverland: {title: 'Flying — Terra do Nunca', composer: flying},
   'jolly-roger': {title: 'Jolly Roger — Duelo nas Ondas', composer: jollyRoger},
@@ -210,6 +304,7 @@ export const scores: Record<TaleId, {title: string; composer: Composer}> = {
   mirror: {title: 'Valsa de Cristal', composer: crystalWaltz},
   rose: {title: 'Pétalas ao Luar', composer: moonPetals},
   lamp: {title: 'Noites da Arábia', composer: arabianNights},
+  authentic: {title: 'Shine — O Legado', composer: shineLegacy},
 };
 
 /** Liga a trilha do conto em `out`. Devolve a função que encerra com fade. */

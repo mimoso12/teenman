@@ -3,7 +3,7 @@ import {useCallback,useEffect,useRef,useState} from 'react';
 import * as THREE from 'three';
 import {X} from 'lucide-react';
 import {isOverlayTale,taleById,type TaleId} from '../../lib/fairy-tales';
-import type {Pointer,SceneAction,SceneFactory,SceneKit,TaleScene} from './scenes/kit';
+import type {Plaque,Pointer,SceneAction,SceneFactory,SceneKit,TaleScene} from './scenes/kit';
 import {disposeTree,setOutput} from './scenes/kit';
 import TalePlayer,{type StageAudio} from './tale-player';
 import './tale-stage.css';
@@ -15,6 +15,7 @@ const scenes:Record<TaleId,()=>Promise<{default:SceneFactory}>>={
   mirror:()=>import('./scenes/mirror'),
   rose:()=>import('./scenes/rose'),
   lamp:()=>import('./scenes/lamp'),
+  authentic:()=>import('./scenes/authentic'),
 };
 
 type Props={id:TaleId;sealed:boolean;onUnlock:(id:TaleId)=>boolean;onClose:()=>void};
@@ -29,7 +30,7 @@ export default function TaleStage({id,sealed,onUnlock,onClose}:Props){
   const host=useRef<HTMLDivElement>(null),dialog=useRef<HTMLDivElement>(null),closeButton=useRef<HTMLButtonElement>(null);
   const audio=useRef<StageAudio|null>(null);
   const [line,setLine]=useState<Line|null>(null),[hint,setHint]=useState(''),[action,setAction]=useState<SceneAction>(null);
-  const [toast,setToast]=useState(''),[status,setStatus]=useState<'loading'|'ready'|'failed'>('loading'),[leaving,setLeaving]=useState(false);
+  const [toast,setToast]=useState(''),[plaque,setPlaque]=useState<Plaque|null>(null),[status,setStatus]=useState<'loading'|'ready'|'failed'>('loading'),[leaving,setLeaving]=useState(false);
   const unlocked=useRef(sealed),closing=useRef(false);
 
   const close=useCallback(()=>{if(closing.current)return;closing.current=true;setLeaving(true);window.setTimeout(onClose,overlay?600:280);},[onClose,overlay]);
@@ -104,6 +105,7 @@ export default function TaleStage({id,sealed,onUnlock,onClose}:Props){
       unlock(){if(unlocked.current)return;unlocked.current=true;if(onUnlock(id)){setToast(tale.seal);window.setTimeout(()=>setToast(''),4200);}},
       say(text,from='tale'){setLine({text,from});},
       hint:setHint,
+      plaque:setPlaque,
       setAction,
       audio:()=>ensureAudio()?.ctx??null,
       pick(objects){ndc.set(pointer.x,pointer.y);raycaster.setFromCamera(ndc,camera);return raycaster.intersectObjects(objects,true)[0]??null;},
@@ -152,6 +154,7 @@ export default function TaleStage({id,sealed,onUnlock,onClose}:Props){
         {action&&<button type="button" className="tale-action" onClick={action.run}>{action.label}</button>}
       </div>
     </div>
-    {toast&&<div className="tale-toast" role="status"><span className="tale-seal" aria-hidden="true"/><div><small>Selo desbloqueado</small><strong>{toast}</strong></div></div>}
+    {plaque&&<div className="tale-plaque" role="note" key={plaque.text}><span className="tale-plaque-kicker">{plaque.kicker}</span><p>{plaque.text}</p>{plaque.signature&&<small>{plaque.signature}</small>}</div>}
+    {toast&&<div className="tale-toast" data-trophy={tale.trophy||undefined} role="status"><span className="tale-seal" aria-hidden="true"/><div><small>{tale.trophy?'Troféu desbloqueado':'Selo desbloqueado'}</small><strong>{toast}</strong></div></div>}
   </div>;
 }

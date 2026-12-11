@@ -20,8 +20,8 @@ export default function TaleBook({seals,onClose}:{seals:TaleId[];onClose:()=>voi
       </div>
       <ul className="tale-book-list">
         {tales.map(tale=>seals.includes(tale.id)
-          ?<li key={tale.id}><button type="button" onClick={()=>openTale(tale.id)}><span className="tale-seal" aria-hidden="true"/><div><strong>{tale.seal}</strong><span>{tale.title}{isOverlayTale(tale.id)?', por cima do feed':', em portal próprio'}</span></div></button></li>
-          :<li key={tale.id}><div><span className="tale-seal" aria-hidden="true"/><div><strong>Página em branco</strong><span>{tale.hint}</span></div></div></li>)}
+          ?<li key={tale.id} data-trophy={tale.trophy||undefined}><button type="button" onClick={()=>openTale(tale.id)}><span className="tale-seal" aria-hidden="true"/><div><strong>{tale.seal}</strong><span>{tale.trophy?'Troféu lendário · ':''}{tale.title}{isOverlayTale(tale.id)?', por cima do feed':', em portal próprio'}</span></div></button></li>
+          :<li key={tale.id} data-trophy={tale.trophy||undefined}><div><span className="tale-seal" aria-hidden="true"/><div><strong>{tale.trophy?'Troféu escondido':'Página em branco'}</strong><span>{tale.hint}</span></div></div></li>)}
       </ul>
     </div>
   </div>;

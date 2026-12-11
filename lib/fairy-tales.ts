@@ -2,7 +2,7 @@
 // Nada aqui importa three.js; as cenas 3D só carregam quando um conto abre.
 import {supabase} from './supabase';
 
-export type TaleId = 'neverland' | 'jolly-roger' | 'wonderland' | 'mirror' | 'rose' | 'lamp';
+export type TaleId = 'neverland' | 'jolly-roger' | 'wonderland' | 'mirror' | 'rose' | 'lamp' | 'authentic';
 export type TriggerScope = 'search' | 'composer';
 
 export type Tale = {
@@ -10,6 +10,8 @@ export type Tale = {
   title: string;
   seal: string;
   hint: string;
+  /** Troféu em vez de selo: aparece dourado na galeria e no aviso de desbloqueio. */
+  trophy?: boolean;
   triggers: {phrase: string; scopes: TriggerScope[]}[];
 };
 
@@ -22,10 +24,11 @@ export const tales: Tale[] = [
   {id: 'mirror', title: 'Espelho e Baile da Meia-Noite', seal: 'Sapatinho de Cristal', hint: 'Pergunte a quem reflete, ou ouça o disco à meia-noite.', triggers: [{phrase: 'espelho espelho meu', scopes: both}, {phrase: 'era uma vez', scopes: both}]},
   {id: 'rose', title: 'A Rosa Encantada', seal: 'Rosa Encantada', hint: 'Uma flor sob vidro, contando pétalas.', triggers: [{phrase: 'bela e a fera', scopes: ['search']}, {phrase: 'rosa encantada', scopes: ['search']}]},
   {id: 'lamp', title: 'Lâmpada e Tapete Voador', seal: 'Três Desejos', hint: 'Uma senha que abre cavernas.', triggers: [{phrase: 'aladdin', scopes: ['search']}, {phrase: 'aladim', scopes: ['search']}, {phrase: 'abre-te sesamo', scopes: ['search']}, {phrase: 'abre te sesamo', scopes: ['search']}]},
+  {id: 'authentic', title: 'Shine — O Legado', seal: 'Oscar do Minecraft BR · Authentic', hint: 'Fala aí, galera! Uma palavra que brilha desde 2015.', trophy: true, triggers: [{phrase: 'shine', scopes: both}, {phrase: 'authentic', scopes: both}, {phrase: 'authenticgames', scopes: both}]},
 ];
 
-/** Terra do Nunca e o Jolly Roger passam por cima do feed; os outros abrem um portal próprio. */
-export const OVERLAY_TALES: TaleId[] = ['neverland', 'jolly-roger'];
+/** Terra do Nunca, o Jolly Roger e Shine passam por cima do feed; os outros abrem um portal próprio. */
+export const OVERLAY_TALES: TaleId[] = ['neverland', 'jolly-roger', 'authentic'];
 export const isOverlayTale = (id: TaleId) => OVERLAY_TALES.includes(id);
 export const portalTales = () => tales.filter(tale => !isOverlayTale(tale.id));
 export const isTaleId = (value: string): value is TaleId => tales.some(tale => tale.id === value);
@@ -37,11 +40,23 @@ export function normalizeTale(text: string) {
     .replace(/[^a-z0-9\s-]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
+const matchers = new Map<string, RegExp>();
+/** Palavra inteira: "shine" acende em "shine!" mas não em "sunshine". */
+function hasPhrase(value: string, phrase: string) {
+  let re = matchers.get(phrase);
+  if (!re) {
+    // Normalizada, a frase só tem letras, números, espaço e hífen: nada a escapar na regex.
+    const safe = normalizeTale(phrase);
+    re = new RegExp(`(^|[^a-z0-9])${safe}($|[^a-z0-9])`); matchers.set(phrase, re);
+  }
+  return re.test(value);
+}
+
 export function detectTale(text: string, scope: TriggerScope): TaleId | null {
   const value = normalizeTale(text);
-  if (value.length < 6) return null;
+  if (value.length < 5) return null;
   for (const tale of tales) for (const trigger of tale.triggers) {
-    if (trigger.scopes.includes(scope) && value.includes(normalizeTale(trigger.phrase))) return tale.id;
+    if (trigger.scopes.includes(scope) && hasPhrase(value, trigger.phrase)) return tale.id;
   }
   return null;
 }

@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import {usePathname,useRouter} from 'next/navigation';
 import type {User} from '@supabase/supabase-js';
 import {BookOpen} from 'lucide-react';
-import {OPEN_EVENT,SEALS_EVENT,cleanSeals,isOverlayTale,readSeals,syncSeals,unlockSeal,writeSeals,type TaleId} from '../../lib/fairy-tales';
+import {OPEN_EVENT,SEALS_EVENT,cleanSeals,isOverlayTale,readSeals,syncSeals,tales,unlockSeal,writeSeals,type TaleId} from '../../lib/fairy-tales';
 import './tales-shell.css';
 
 // three.js, cenas, trilhas e o livro só baixam quando alguém descobre um segredo.
@@ -46,7 +46,7 @@ export default function TalesProvider({user}:{user:User|null}){
   },[seals]);
 
   return <>
-    {seals.length>0&&!active&&<button type="button" className="tale-book-button" onClick={()=>setBook(true)} aria-label={`Livro de Contos, ${seals.length} de 6 segredos`} title="Livro de Contos"><BookOpen size={16}/><span>{seals.length}/6</span></button>}
+    {seals.length>0&&!active&&<button type="button" className="tale-book-button" onClick={()=>setBook(true)} aria-label={`Livro de Contos, ${seals.length} de ${tales.length} segredos`} title="Livro de Contos"><BookOpen size={16}/><span>{seals.length}/{tales.length}</span></button>}
     {book&&<TaleBook seals={seals} onClose={()=>setBook(false)}/>}
     {active&&<TaleStage key={active} id={active} sealed={seals.includes(active)} onUnlock={unlockSeal} onClose={()=>setActive(null)}/>}
   </>;
