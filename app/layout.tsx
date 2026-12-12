@@ -21,7 +21,6 @@ import PendingProfileSync from '../components/pending-profile-sync';
 import './notifications.css';
 import './push.css';
 import '@livekit/components-styles';
-import './live-stage.css';
 import './music-queue.css';
 import './moderation.css';
 import './feed-redesign.css';

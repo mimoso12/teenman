@@ -42,3 +42,10 @@ Capa da música (`cover_url`) borrada e escurecida como fundo; disco girando (ma
 
 ## Coluna direita
 Busca arredondada + "Em alta no cinema" com pôsteres grandes (grade de 3, proporção 2:3).
+
+## Salas ao Vivo
+- Lobby: título grande, filtros por tema (Música, Cinema & Séries, Games, Papo livre) com pílula lime deslizante; salas com palco aberto sobem e a primeira vira destaque (2 colunas). Card mostra tema, selo "Ao vivo" pulsante, pauta e rostos empilhados de quem está no palco.
+- Dentro da sala: palco `rounded-[28px]` com tiles; quem fala ganha anel lime, ondas e barras de volume reais. Host com selo lime. Plateia separada, com "Pedir palco" (mão levantada via presença do Supabase).
+- Chat lateral recolhível no desktop; gaveta deslizante abaixo de 1080px. Reações (🔥 ⚡ 💀 💚 👏) sobem pelo palco via broadcast.
+- Dock de controles em cápsula sólida (`rounded-full`), `whileTap={{ scale: 0.94 }}`; no celular fica acima da Dock de navegação, só ícones.
+- Tema e pauta ficam em `rooms.topic` / `rooms.agenda` (supabase/rooms-topics.sql); sem as colunas, o tema é deduzido do nome.

@@ -2,7 +2,7 @@
 
 import {createContext, useContext, useEffect, useState, type ReactNode} from 'react';
 
-type ActiveRoom = {id: string; name: string; count: number};
+export type ActiveRoom = {id: string; name: string; count: number; people?: {name: string; avatar: string | null}[]};
 type LiveRooms = {rooms: ActiveRoom[]; status: 'loading' | 'ready' | 'unavailable'};
 const initial: LiveRooms = {rooms: [], status: 'loading'};
 const LiveRoomsContext = createContext(initial);

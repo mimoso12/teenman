@@ -1,6 +1,13 @@
 import {RoomServiceClient} from 'livekit-server-sdk';
 import {livekitConfig} from '../../../../lib/livekit-server';
 import {serverSupabase} from '../../../../lib/supabase-server';
+import {profileImage} from '../../../../lib/profile';
+
+function person(name: string, metadata: string) {
+  let avatar: string | null = null;
+  try {avatar = profileImage(JSON.parse(metadata || '{}').avatar);} catch { /* Metadado opcional. */ }
+  return {name: name || 'Membro Apollux', avatar};
+}
 
 export async function GET() {
   const headers = {'Cache-Control': 'private, no-store'};
@@ -21,7 +28,12 @@ export async function GET() {
     if (!active.size) return Response.json({rooms: []}, {headers});
     const result = await client.from('rooms').select('id,name').in('id', [...active.keys()]).limit(8);
     if (result.error) throw result.error;
-    return Response.json({rooms: result.data.map(room => ({...room, count: active.get(room.id)}))}, {headers});
+    // Até 4 rostos por sala para os avatares empilhados do lobby; uma falha aqui não derruba a lista.
+    const people = await Promise.all(result.data.map(async room => {
+      try {return (await livekit.listParticipants('teenman-' + room.id.toLowerCase())).slice(0, 4).map(item => person(item.name, item.metadata));}
+      catch {return [];}
+    }));
+    return Response.json({rooms: result.data.map((room, index) => ({...room, count: active.get(room.id), people: people[index]}))}, {headers});
   } catch {
     return Response.json({rooms: []}, {status: 503, headers});
   }
