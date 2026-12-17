@@ -95,7 +95,7 @@ async function renderTab(tab: TabId, admin: SupabaseClient, pick: (key: string) 
 function TabError({tab, error}: {tab: string; error: unknown}) {
   return <section className="adm-section">
     <header className="adm-head"><h1>Esta aba não carregou</h1><p>O resto do painel continua funcionando. A causa completa foi registrada no log do servidor.</p></header>
-    <Empty>Aba {tab}: {describe(error).slice(0, 300)}</Empty>
+    <div className="adm-tech" role="alert"><p className="adm-tech-label">Mensagem técnica (aba {tab})</p><pre className="adm-tech-msg">{describe(error)}</pre>{error instanceof Error && error.stack ? <details className="adm-meta"><summary>Stack</summary><pre>{error.stack.split(String.fromCharCode(10)).slice(0, 8).join(String.fromCharCode(10))}</pre></details> : null}</div>
   </section>;
 }
 

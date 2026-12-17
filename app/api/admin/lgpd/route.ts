@@ -1,7 +1,7 @@
 import {readJson} from '../../../../lib/email-verification';
 import {cleanEmail} from '../../../../lib/email-verification';
 import {deleteAccount} from '../../../../lib/guardian';
-import {adminRoute, audit, done, fail, resolveUser} from '../../../../lib/admin/server';
+import {adminHandler, audit, done, fail, resolveUser} from '../../../../lib/admin/server';
 import {recordAction} from '../../../../lib/admin/enforcement';
 import {cleanText, LGPD_KIND_LABEL, lgpdWindow} from '../../../../lib/admin/rules';
 
@@ -12,9 +12,7 @@ export const runtime = 'nodejs';
  * exclusão definitiva em até 30 dias (Política 2.7). Exclusão de conta com prova preservada
  * (ECA Digital art. 27) mantém só o que a lei exige (LGPD art. 16).
  */
-export async function POST(request: Request) {
-  const guard = await adminRoute(request);
-  if (!guard.ok) return guard.response;
+export const POST = adminHandler(async (request, guard) => {
   const {admin, staff, ctx} = guard;
   const body = await readJson(request, 8192);
 
@@ -70,4 +68,4 @@ export async function POST(request: Request) {
     return done({message: row.kind === 'deletion' ? 'Conta e dados excluídos. Só fica o que a lei exige guardar.' : 'Pedido atendido.'});
   }
   return fail(400, 'Operação desconhecida.');
-}
+});

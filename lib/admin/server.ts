@@ -66,11 +66,22 @@ export const fail = (status: number, message: string) => Response.json({ok: fals
 export const done = (extra: Record<string, unknown> = {}) => Response.json({ok: true, ...extra}, {headers: noStore});
 
 type Guard = {ok: true; admin: SupabaseClient; staff: Staff; ctx: Ctx} | {ok: false; response: Response};
-/** Rotas /api/admin/*: mesma origem em escritas, sessão válida e cargo de equipe. */
+export type AdminGuard = Extract<Guard, {ok: true}>;
+/** Rotas /api/admin/*: mesma origem em escritas, sessão válida e cargo de equipe. Nunca lança. */
 export async function adminRoute(request: Request, write = true): Promise<Guard> {
   if (write && !sameOrigin(request)) return {ok: false, response: fail(403, 'Origem não permitida.')};
-  const client = await serverSupabase();
-  const user = client ? (await client.auth.getUser()).data.user : null;
+  let user: User | null = null;
+  try {
+    const client = await serverSupabase();
+    if (client) {
+      const {data, error} = await client.auth.getUser();
+      if (error && error.name !== 'AuthSessionMissingError') logDb('auth.getUser (rota /api/admin)', error);
+      user = data.user ?? null;
+    }
+  } catch (error) {
+    console.error(`[admin] sessão da rota /api/admin lançou: ${describe(error)}`);
+    return {ok: false, response: fail(503, 'Não foi possível conferir sua sessão agora.')};
+  }
   if (!user) return {ok: false, response: fail(401, 'Sessão expirada.')};
   const admin = verificationAdmin();
   const staff = await staffFor(user, admin);
@@ -125,4 +136,23 @@ export async function listUsers(admin: SupabaseClient, cap = 20_000) {
     if (data.users.length < 1000) break;
   }
   return all;
+}
+
+/**
+ * Envolve uma rota /api/admin/*: confere o cargo e, se o handler lançar, responde JSON 500 com a
+ * mensagem técnica exata. A mensagem só sai depois do cargo confirmado; antes disso a resposta é genérica.
+ */
+export function adminHandler<C = unknown>(fn: (request: Request, guard: AdminGuard, context: C) => Promise<Response>) {
+  return async (request: Request, context: C): Promise<Response> => {
+    const guard = await adminRoute(request, request.method !== 'GET');
+    if (!guard.ok) return guard.response;
+    try {
+      return await fn(request, guard, context);
+    } catch (error) {
+      const {captureAdminError, errorDetails} = await import('./error-store');
+      await captureAdminError(error, new URL(request.url).pathname, 'route');
+      const details = errorDetails(error);
+      return Response.json({ok: false, message: `Erro no servidor: ${details.message}`, technical: details}, {status: 500, headers: noStore});
+    }
+  };
 }

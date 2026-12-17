@@ -1,6 +1,6 @@
 import {readJson} from '../../../../lib/email-verification';
 import {purgeFiles, sanctionAgeFraud} from '../../../../lib/verification';
-import {adminRoute, audit, done, fail} from '../../../../lib/admin/server';
+import {adminHandler, audit, done, fail} from '../../../../lib/admin/server';
 import {recordAction} from '../../../../lib/admin/enforcement';
 import {cleanText} from '../../../../lib/admin/rules';
 
@@ -13,9 +13,7 @@ type Decision = 'approve' | 'reject' | 'mismatch';
  * (age_verified), quem decidiu e quando, em age_verifications.
  * approve → libera; reject → ilegível, pode reenviar; mismatch → fraude de idade: banimento + bloqueio de recadastro.
  */
-export async function POST(request: Request) {
-  const guard = await adminRoute(request);
-  if (!guard.ok) return guard.response;
+export const POST = adminHandler(async (request, guard) => {
   const {admin, staff, ctx} = guard;
   const body = await readJson(request, 2048);
   const decision = body?.decision as Decision;
@@ -56,4 +54,4 @@ export async function POST(request: Request) {
     metadata: {purpose: row.purpose, method: row.method, files_deleted: (row.files || []).length, files_purged_at: purgedAt},
   });
   return done({purged: (row.files || []).length});
-}
+});

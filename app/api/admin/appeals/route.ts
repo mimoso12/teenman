@@ -1,5 +1,5 @@
 import {readJson} from '../../../../lib/email-verification';
-import {adminRoute, audit, done, fail, resolveUser} from '../../../../lib/admin/server';
+import {adminHandler, audit, done, fail, resolveUser} from '../../../../lib/admin/server';
 import {liftSuspension, recordAction, unban} from '../../../../lib/admin/enforcement';
 import {cleanText, uuidPattern} from '../../../../lib/admin/rules';
 
@@ -9,9 +9,7 @@ export const runtime = 'nodejs';
  * Contestações (ECA Digital art. 30): registrar as recebidas por e-mail e responder.
  * A resposta é sempre humana, com no mínimo 10 caracteres, em até 15 dias.
  */
-export async function POST(request: Request) {
-  const guard = await adminRoute(request);
-  if (!guard.ok) return guard.response;
+export const POST = adminHandler(async (request, guard) => {
   const {admin, staff, ctx} = guard, who = {admin, staff, ctx};
   const body = await readJson(request, 8192);
 
@@ -59,4 +57,4 @@ export async function POST(request: Request) {
     return done({message: decision === 'reversed' ? 'Contestação procedente: medida revertida.' : 'Medida mantida e resposta registrada.'});
   }
   return fail(400, 'Operação desconhecida.');
-}
+});

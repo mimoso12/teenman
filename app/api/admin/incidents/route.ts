@@ -1,13 +1,11 @@
 import {readJson} from '../../../../lib/email-verification';
-import {adminRoute, audit, done, fail} from '../../../../lib/admin/server';
+import {adminHandler, audit, done, fail} from '../../../../lib/admin/server';
 import {businessDeadline, cleanText, SEVERITY_LABEL} from '../../../../lib/admin/rules';
 
 export const runtime = 'nodejs';
 
 /** Protocolo ANPD (LGPD art. 48; Res. CD/ANPD 15/2024): registro e prazo de 3 dias úteis. */
-export async function POST(request: Request) {
-  const guard = await adminRoute(request);
-  if (!guard.ok) return guard.response;
+export const POST = adminHandler(async (request, guard) => {
   const {admin, staff, ctx} = guard;
   const body = await readJson(request, 12_288);
 
@@ -44,4 +42,4 @@ export async function POST(request: Request) {
   if (error || !data) return fail(404, 'Incidente não encontrado.');
   await audit(admin, staff, ctx, {category: 'security_access', action: `incident.${body.op}`, targetType: 'incident', targetId: data.id, metadata: {...patch, on_time: Date.parse(data.anpd_deadline) >= Date.now()}});
   return done({message: body.op === 'notify_anpd' ? 'Comunicação à ANPD registrada.' : body.op === 'notify_holders' ? 'Comunicação aos titulares registrada.' : 'Incidente encerrado.'});
-}
+});

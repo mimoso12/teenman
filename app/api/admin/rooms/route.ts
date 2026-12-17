@@ -1,15 +1,13 @@
 import {readJson} from '../../../../lib/email-verification';
 import {endLiveKitRoom} from '../../../../lib/admin/data';
-import {adminRoute, audit, done, fail} from '../../../../lib/admin/server';
+import {adminHandler, audit, done, fail} from '../../../../lib/admin/server';
 import {recordAction, snapshot} from '../../../../lib/admin/enforcement';
 import {cleanText, uuidPattern} from '../../../../lib/admin/rules';
 
 export const runtime = 'nodejs';
 
 /** Encerra uma sala agora: derruba a chamada no LiveKit e remove a sala, guardando cópia do chat. */
-export async function POST(request: Request) {
-  const guard = await adminRoute(request);
-  if (!guard.ok) return guard.response;
+export const POST = adminHandler(async (request, guard) => {
   const {admin, staff, ctx} = guard;
   const body = await readJson(request, 4096);
   const roomId = typeof body?.roomId === 'string' ? body.roomId : '';
@@ -25,4 +23,4 @@ export async function POST(request: Request) {
   if (error) return fail(500, `Chamada encerrada, mas a sala não saiu do banco: ${error.message}`);
   await audit(admin, staff, ctx, {category: 'moderation', action: 'room.ended', reason, targetUserId: room.created_by, targetType: 'room', targetId: roomId, metadata: {name: room.name, livekit_closed: liveKit}});
   return done({message: liveKit ? 'Sala encerrada e participantes desconectados.' : 'Sala removida. O LiveKit não está configurado ou a chamada já tinha acabado.'});
-}
+});

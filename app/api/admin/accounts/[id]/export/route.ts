@@ -1,13 +1,11 @@
 import {exportAccount} from '../../../../../../lib/admin/data';
-import {adminRoute, audit, fail} from '../../../../../../lib/admin/server';
+import {adminHandler, audit, fail} from '../../../../../../lib/admin/server';
 import {uuidPattern} from '../../../../../../lib/admin/rules';
 
 export const runtime = 'nodejs';
 
 /** Download JSON com todos os dados da conta (LGPD art. 18, II e V). */
-export async function GET(request: Request, {params}: RouteContext<'/api/admin/accounts/[id]/export'>) {
-  const guard = await adminRoute(request, false);
-  if (!guard.ok) return guard.response;
+export const GET = adminHandler<RouteContext<'/api/admin/accounts/[id]/export'>>(async (request, guard, {params}) => {
   const {id} = await params;
   if (!uuidPattern.test(id)) return fail(400, 'ID inválido.');
   const payload = await exportAccount(guard.admin, id);
@@ -19,4 +17,4 @@ export async function GET(request: Request, {params}: RouteContext<'/api/admin/a
     'Content-Disposition': `attachment; filename="apollux-dados-${id}.json"`,
     'Cache-Control': 'private, no-store',
   }});
-}
+});

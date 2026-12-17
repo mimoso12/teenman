@@ -7,6 +7,28 @@ import {DAY, dueState, formatLeft, type DueTone} from '../../lib/admin/rules';
 
 export type Result = {ok: boolean; message?: string; [key: string]: unknown};
 
+/**
+ * Chama /api/admin/* sem nunca lançar. A rota só devolve detalhe técnico para a equipe;
+ * se a resposta vier fora do formato (HTML de erro, timeout), mostra status e trecho exatos.
+ */
+export async function callAdmin(url: string, init?: RequestInit): Promise<Result> {
+  let response: Response;
+  try {
+    response = await fetch(url, {cache: 'no-store', ...init});
+  } catch (error) {
+    return {ok: false, message: `Sem resposta do servidor (${error instanceof Error ? error.message : String(error)}). Confira a conexão e tente de novo.`};
+  }
+  const text = await response.text().catch(() => '');
+  try {
+    const parsed = JSON.parse(text) as Result;
+    if (parsed && typeof parsed === 'object' && 'ok' in parsed) return parsed;
+  } catch { /* corpo não é JSON */ }
+  const snippet = text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300);
+  return {ok: false, message: `HTTP ${response.status} ${response.statusText}${snippet ? `: ${snippet}` : ''}`};
+}
+export const postAdmin = (url: string, body: Record<string, unknown>) =>
+  callAdmin(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+
 /** POST para /api/admin/*, mostra o retorno e atualiza os dados do servidor. */
 export function useAdminAction() {
   const router = useRouter();
@@ -14,8 +36,7 @@ export function useAdminAction() {
   const [msg, setMsg] = useState<{ok: boolean; text: string} | null>(null);
   async function run(url: string, body: Record<string, unknown>): Promise<Result> {
     setBusy(true); setMsg(null);
-    const response = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}).catch(() => null);
-    const result = (await response?.json().catch(() => null)) as Result | null ?? {ok: false, message: 'Sem resposta do servidor. Confira a conexão e tente de novo.'};
+    const result = await postAdmin(url, body);
     setBusy(false);
     setMsg({ok: result.ok, text: result.message || (result.ok ? 'Feito.' : 'A ação não foi aplicada.')});
     if (result.ok) router.refresh();
@@ -26,7 +47,8 @@ export function useAdminAction() {
 
 export function Feedback({msg}: {msg: {ok: boolean; text: string} | null}) {
   if (!msg) return null;
-  return <p className={`adm-feedback ${msg.ok ? 'is-ok' : 'is-err'}`} role={msg.ok ? 'status' : 'alert'}>{msg.text}</p>;
+  // Erros mostram o texto técnico exato vindo da rota (só equipe recebe esse texto).
+  return <p className={`adm-feedback ${msg.ok ? 'is-ok' : 'is-err adm-feedback-tech'}`} role={msg.ok ? 'status' : 'alert'}>{msg.text}</p>;
 }
 
 export const when = (value: string | null | undefined, withTime = true) => value

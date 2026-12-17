@@ -262,3 +262,10 @@
 }
 @media(max-width:560px){.adm-metrics{grid-template-columns:1fr 1fr;gap:8px}.adm-metric{min-height:120px;padding:16px;border-radius:22px}.adm-dl,.adm-fact{grid-template-columns:1fr;gap:2px}.adm-split dl{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.adm-live i,.adm-skeleton span{animation:none}.adm-bar span{transition:none}.adm-btn{transition:none}}
+
+/* ---------- Erro técnico (só equipe) ---------- */
+.adm-tech{display:grid;gap:8px;padding:16px 18px;border-radius:22px;background:#1A0C08;border:1px solid #FF6B4A55;max-width:900px}
+.adm-tech-label{margin:0;font-size:13px;font-weight:700;color:#FFB4A1}
+.adm-tech-msg{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.5;color:#FFE2DA;white-space:pre-wrap;overflow-wrap:anywhere}
+.adm-tech .adm-meta pre{max-width:none}
+.adm-feedback-tech{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere}

@@ -5,7 +5,7 @@ import {Download, Search, X} from 'lucide-react';
 import type {AccountDetail, AccountRow} from '../../lib/admin/data';
 import {AGE_BANDS, KIND_LABEL, ROLE_LABEL, STATUS_LABEL, type AccountKindFilter, type AccountStatus, type AgeBand} from '../../lib/admin/rules';
 import {TERMS_VERSION} from '../../lib/terms-consent';
-import {Feedback, Tone, useAdminAction, when} from './admin-ui';
+import {callAdmin, Feedback, Tone, useAdminAction, when} from './admin-ui';
 
 const STATUS_TONE: Record<AccountStatus, 'lime' | 'warn' | 'danger' | 'muted'> = {active: 'lime', guardian: 'warn', review: 'warn', suspended: 'danger', banned: 'danger'};
 const PAGE = 60;
@@ -96,10 +96,12 @@ export function AccountDrawer({id, onClose}: {id: string | null; onClose: () => 
     if (!id) return;
     let alive = true;
     setData(null); setError('');
-    fetch(`/api/admin/accounts/${id}`).then(response => response.json()).then(result => {
+    // callAdmin nunca lança: qualquer falha da rota vira a mensagem técnica exata dentro da gaveta.
+    void callAdmin(`/api/admin/accounts/${id}`).then(result => {
       if (!alive) return;
-      if (result.ok) setData(result.account); else setError(result.message || 'Não foi possível abrir a conta.');
-    }).catch(() => alive && setError('Sem conexão com o servidor.'));
+      if (result.ok && result.account) setData(result.account as AccountDetail);
+      else setError(result.message || 'Não foi possível abrir a conta.');
+    });
     return () => { alive = false; };
   }, [id, reload]);
   useEffect(() => {

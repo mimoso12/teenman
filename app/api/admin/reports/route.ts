@@ -1,14 +1,12 @@
 import {readJson} from '../../../../lib/email-verification';
-import {adminRoute, audit, done, fail} from '../../../../lib/admin/server';
+import {adminHandler, audit, done, fail} from '../../../../lib/admin/server';
 import {ban, ownerOf, preserveEvidence, recordAction, removeContent, suspend, warn} from '../../../../lib/admin/enforcement';
 import {cleanText, REPORT_DECISIONS, SEVERITY_OF, type ReportDecision} from '../../../../lib/admin/rules';
 
 export const runtime = 'nodejs';
 
 /** Decide uma denúncia pela escala proporcional das Regras 3.13. */
-export async function POST(request: Request) {
-  const guard = await adminRoute(request);
-  if (!guard.ok) return guard.response;
+export const POST = adminHandler(async (request, guard) => {
   const {admin, staff, ctx} = guard, who = {admin, staff, ctx};
   const body = await readJson(request, 4096);
   const decision = body?.decision as ReportDecision;
@@ -70,4 +68,4 @@ export async function POST(request: Request) {
     console.error('[admin] denúncia falhou', error);
     return fail(500, error instanceof Error ? error.message : 'Falha ao aplicar a decisão.');
   }
-}
+});

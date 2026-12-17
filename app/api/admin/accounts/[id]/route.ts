@@ -1,29 +1,25 @@
 import {readJson} from '../../../../../lib/email-verification';
 import {activeLink, createGuardianLink, deleteAccount} from '../../../../../lib/guardian';
 import {accountDetail} from '../../../../../lib/admin/data';
-import {adminRoute, audit, done, fail} from '../../../../../lib/admin/server';
+import {adminHandler, audit, done, fail} from '../../../../../lib/admin/server';
 import {ban, liftSuspension, recordAction, suspend, unban, warn} from '../../../../../lib/admin/enforcement';
 import {cleanText, ROLE_LABEL, uuidPattern} from '../../../../../lib/admin/rules';
 
 export const runtime = 'nodejs';
 
 /** Raio-X da conta. Cada abertura fica registrada (acesso a dados pessoais, LGPD art. 37). */
-export async function GET(request: Request, {params}: RouteContext<'/api/admin/accounts/[id]'>) {
-  const guard = await adminRoute(request, false);
-  if (!guard.ok) return guard.response;
+export const GET = adminHandler<RouteContext<'/api/admin/accounts/[id]'>>(async (request, guard, {params}) => {
   const {id} = await params;
   if (!uuidPattern.test(id)) return fail(400, 'ID inválido.');
   const detail = await accountDetail(guard.admin, id);
   if (!detail) return fail(404, 'Conta não encontrada.');
   await audit(guard.admin, guard.staff, guard.ctx, {category: 'security_access', action: 'account.inspected', targetUserId: id});
   return done({account: detail});
-}
+});
 
 type Op = 'verify_age' | 'warn' | 'suspend_7' | 'suspend_30' | 'lift_suspension' | 'ban' | 'unban' | 'role' | 'resend_guardian' | 'close_by_guardian';
 
-export async function POST(request: Request, {params}: RouteContext<'/api/admin/accounts/[id]'>) {
-  const guard = await adminRoute(request);
-  if (!guard.ok) return guard.response;
+export const POST = adminHandler<RouteContext<'/api/admin/accounts/[id]'>>(async (request, guard, {params}) => {
   const {admin, staff, ctx} = guard, who = {admin, staff, ctx};
   const {id} = await params;
   if (!uuidPattern.test(id)) return fail(400, 'ID inválido.');
@@ -88,4 +84,4 @@ export async function POST(request: Request, {params}: RouteContext<'/api/admin/
     console.error('[admin] ação falhou', op, error);
     return fail(500, error instanceof Error ? error.message : 'Falha ao aplicar a ação.');
   }
-}
+});

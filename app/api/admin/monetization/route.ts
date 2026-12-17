@@ -1,7 +1,7 @@
 import {readJson} from '../../../../lib/email-verification';
 import {ageFrom} from '../../../../lib/age-policy';
 import {monetizationRule, MONETIZATION_VERSION} from '../../../../lib/monetization';
-import {adminRoute, audit, done, fail, resolveUser} from '../../../../lib/admin/server';
+import {adminHandler, audit, done, fail, resolveUser} from '../../../../lib/admin/server';
 import {cleanText} from '../../../../lib/admin/rules';
 
 export const runtime = 'nodejs';
@@ -10,9 +10,7 @@ export const runtime = 'nodejs';
  * Programa de Monetização (Termos 1.9). Aprovação confere de novo, no servidor, as regras por idade:
  * menos de 13 nunca; 13 a 15 só com responsável vinculado e alvará judicial; artista mirim com alvará.
  */
-export async function POST(request: Request) {
-  const guard = await adminRoute(request);
-  if (!guard.ok) return guard.response;
+export const POST = adminHandler(async (request, guard) => {
   const {admin, staff, ctx} = guard;
   const body = await readJson(request, 4096);
 
@@ -68,4 +66,4 @@ export async function POST(request: Request) {
     return done({message: status === 'paid' ? 'Repasse marcado como pago.' : 'Repasse retido.'});
   }
   return fail(400, 'Operação desconhecida.');
-}
+});

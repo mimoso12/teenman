@@ -131,3 +131,33 @@ test('painel não quebra: toda consulta falhando (uuid = text) e Auth fora do ar
   assert.ok(logged.some(line => line.includes('código 42883') && line.includes('uuid = text')), 'a causa exata do Postgres vai para o log');
   assert.ok(logged.some(line => line.includes('auth fora do ar')), 'exceções do Auth vão para o log');
 });
+
+test('erros do admin: mensagem real ligada ao digest e respostas fora do formato viram texto técnico exato', async () => {
+  const store = await import('../lib/admin/error-store');
+  assert.equal(store.isAdminPath('/admin'), true);
+  assert.equal(store.isAdminPath('/admin?tab=logs'), true);
+  assert.equal(store.isAdminPath('/api/admin/reports'), true);
+  assert.equal(store.isAdminPath('/administrar'), false);
+  assert.equal(store.isAdminPath('/feed'), false);
+  const original = console.error; console.error = () => {};
+  try {
+    const failure = Object.assign(new Error('operator does not exist: uuid = text'), {digest: 'abc123'});
+    await store.captureAdminError(failure, '/admin', 'render');
+    const [found] = await store.findAdminError('abc123');
+    assert.equal(found.message, 'operator does not exist: uuid = text');
+    assert.equal(found.path, '/admin');
+  } finally { console.error = original; }
+
+  const {callAdmin} = await import('../components/admin/admin-ui');
+  const realFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = (async () => new Response('<html><body><h1>Internal Server Error</h1></body></html>', {status: 500, statusText: 'Internal Server Error'})) as typeof fetch;
+    const html = await callAdmin('/api/admin/reports');
+    assert.equal(html.ok, false);
+    assert.match(String(html.message), /^HTTP 500 Internal Server Error: Internal Server Error/);
+    globalThis.fetch = (async () => Response.json({ok: false, message: 'Erro no servidor: código 42883'}, {status: 500})) as typeof fetch;
+    assert.equal((await callAdmin('/api/admin/reports')).message, 'Erro no servidor: código 42883');
+    globalThis.fetch = (async () => { throw new TypeError('fetch failed'); }) as typeof fetch;
+    assert.match(String((await callAdmin('/api/admin/reports')).message), /fetch failed/);
+  } finally { globalThis.fetch = realFetch; }
+});
