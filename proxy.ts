@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { accessGate } from './lib/age-policy';
 export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -19,7 +20,11 @@ export async function proxy(request: NextRequest) {
   } });
   const { data, error } = await client.auth.getUser();
   const user = error ? null : data.user;
-  const destination = protectedRoute && !user ? '/' : request.nextUrl.pathname === '/' && user ? '/feed' : null;
+  // Cadastro incompleto (sem data de nascimento/aceite) ou adolescente sem responsável autorizado não entra no app.
+  const page = !request.nextUrl.pathname.startsWith('/api/') && request.nextUrl.pathname !== '/auth/callback';
+  const gate = page ? accessGate(user) : null;
+  const destination = gate === 'complete' ? '/cadastro/completar' : gate === 'guardian' ? '/responsavel/aguardando'
+    : protectedRoute && !user ? '/' : request.nextUrl.pathname === '/' && user ? '/feed' : null;
   if (destination) {
     const redirect = NextResponse.redirect(new URL(destination, request.url));
     response.cookies.getAll().forEach(cookie => redirect.cookies.set(cookie));
@@ -31,4 +36,4 @@ export async function proxy(request: NextRequest) {
   }
   return response;
 }
-export const config = { matcher: ['/', '/feed/:path*', '/profile/:path*', '/music', '/games', '/books', '/sports', '/explore', '/notifications', '/rooms', '/api/spotify/:path*', '/auth/callback'] };
+export const config = { matcher: ['/', '/feed/:path*', '/profile/:path*', '/music', '/games', '/books', '/sports', '/explore', '/notifications', '/rooms', '/api/spotify/:path*', '/auth/callback', '/settings/:path*', '/sports/:path*', '/rooms/:path*'] };

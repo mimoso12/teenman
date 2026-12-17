@@ -4,7 +4,8 @@ import {Resend} from 'resend';
 
 const contact = 'contato@apollux.com.br';
 export const codePattern = /^\d{6}$/;
-export const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export {emailPattern} from './email-check';
+import {emailPattern} from './email-check';
 export const noStore = {'Cache-Control': 'private, no-store'};
 
 export function verificationAdmin(): SupabaseClient | null {

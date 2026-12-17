@@ -11,7 +11,8 @@ import OAuthButton from './oauth-button';
 import {spring} from './stagger';
 import {authMessage} from './auth-messages';
 import TermsReader from './terms-reader';
-import {MIN_AGE,TERMS_VERSION} from '../legal/legal-content';
+import {TERMS_VERSION} from '../legal/legal-content';
+import AgeFields,{ageError,agePayload,emptyAge,type AgeValue} from '../legal/age-fields';
 import {rememberTermsConsent} from '../../lib/terms-consent';
 
 type Picked = {file: File; src: string; crop: Crop} | null;
@@ -19,7 +20,7 @@ type Step = 1 | 2 | 3;
 class StepError extends Error {}
 const steps = {initial: (dir: number) => ({opacity: 0, x: dir * 36}), animate: {opacity: 1, x: 0}, exit: (dir: number) => ({opacity: 0, x: dir * -36})};
 const titles: Record<Step, string> = {1: 'Crie sua conta', 2: 'Monte seu perfil', 3: 'Confirme seu e-mail'};
-const backToForm = ['email_exists', 'user_already_exists', 'weak_password', 'email_address_invalid', 'validation_failed', 'terms_required'];
+const backToForm = ['email_exists', 'user_already_exists', 'weak_password', 'email_address_invalid', 'validation_failed', 'terms_required', 'birth_date_invalid', 'age_blocked', 'guardian_invalid'];
 
 export default function SignupModal({open, onClose}: {open: boolean; onClose: () => void}) {
   const id = useId();
@@ -27,6 +28,7 @@ export default function SignupModal({open, onClose}: {open: boolean; onClose: ()
   const media = useRef<{avatar: Blob | null; banner: Blob | null}>({avatar: null, banner: null});
   const [step, setStep] = useState<Step>(1), [direction, setDirection] = useState(1);
   const [name, setName] = useState(''), [username, setUsername] = useState(''), [email, setEmail] = useState(''), [password, setPassword] = useState('');
+  const [age, setAge] = useState<AgeValue>(emptyAge);
   const [avatar, setAvatar] = useState<Picked>(null), [banner, setBanner] = useState<Picked>(null);
   const [busy, setBusy] = useState(false), [checking, setChecking] = useState(false), [message, setMessage] = useState(''), [done, setDone] = useState(''), [goFeed, setGoFeed] = useState(false);
   const [verify, setVerify] = useState({retryAfter: 60, notice: ''});
@@ -62,6 +64,8 @@ export default function SignupModal({open, onClose}: {open: boolean; onClose: ()
     if (!name.trim()) return setMessage('Informe seu nome.');
     if (!usernamePattern.test(handle)) return setMessage('O @username precisa ter de 3 a 24 letras minúsculas, números ou _.');
     if (password.length < 8) return setMessage('Escolha uma senha com pelo menos 8 caracteres.');
+    const ageProblem = ageError(age, email);
+    if (ageProblem) return setMessage(ageProblem);
     if (!supabase) return setMessage('A conexão está indisponível. Tente novamente mais tarde.');
     setChecking(true); setMessage('');
     try { if (await usernameTaken(supabase, handle)) return setMessage(`@${handle} já está em uso. Escolha outro.`); }
@@ -94,7 +98,7 @@ export default function SignupModal({open, onClose}: {open: boolean; onClose: ()
       media.current = {avatar: await crop(avatar, {w: 400, h: 400}, 'a foto de perfil'), banner: await crop(banner, {w: 1500, h: 500}, 'a capa')};
       let response: Response;
       try {
-        response = await fetch('/api/auth/signup', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({email: address, password, name: displayName, username: handle, acceptedTerms: TERMS_VERSION})});
+        response = await fetch('/api/auth/signup', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({email: address, password, name: displayName, username: handle, acceptedTerms: TERMS_VERSION, ...agePayload(age)})});
       } catch (thrown) {
         console.error('[cadastro] falha de rede ao criar conta', thrown);
         throw new StepError('Sem conexão com o servidor de contas. Confira sua internet e tente novamente.');
@@ -151,7 +155,7 @@ export default function SignupModal({open, onClose}: {open: boolean; onClose: ()
               <div className={`signup-consent${accepted ? ' is-on' : ''}${consentMissing ? ' is-missing' : ''}`}>
                 <button type="button" role="checkbox" aria-checked={accepted} aria-labelledby={id + '-consent'} aria-describedby={id + '-consent-help'} className="signup-check" onClick={toggleConsent}>{accepted && <Check size={15} strokeWidth={3}/>}</button>
                 <div>
-                  <p id={id + '-consent'}>Li e concordo com os <button type="button" className="signup-read" onClick={() => setReading(true)}>Termos de Uso e a Política de Privacidade</button> do Apollux e declaro ter {MIN_AGE} anos ou mais.</p>
+                  <p id={id + '-consent'}>Li e concordo com os <button type="button" className="signup-read" onClick={() => setReading(true)}>Termos de Uso e a Política de Privacidade</button> do Apollux.</p>
                   <small id={id + '-consent-help'}>{termsRead ? 'Leitura concluída.' : 'Obrigatório. Abra e leia até o fim para liberar.'}</small>
                 </div>
               </div>
@@ -171,6 +175,7 @@ export default function SignupModal({open, onClose}: {open: boolean; onClose: ()
               <input id={id + '-email'} type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" placeholder="voce@email.com" required/>
               <label htmlFor={id + '-pass'}>Senha</label>
               <input id={id + '-pass'} type="password" value={password} onChange={e => setPassword(e.target.value)} minLength={8} maxLength={72} autoComplete="new-password" placeholder="Pelo menos 8 caracteres" required/>
+              <AgeFields id={id} value={age} onChange={setAge}/>
               {message && <p className="form-message" role="alert">{message}</p>}
               <motion.button className="auth-submit" whileTap={{scale: .97}} disabled={checking || !supabase || !email.trim() || !accepted}>{checking ? 'Conferindo @username…' : 'Continuar'}</motion.button>
             </motion.form>

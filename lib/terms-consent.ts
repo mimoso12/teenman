@@ -1,14 +1,13 @@
 /**
- * Versão dos Termos/Política em vigor e registro do aceite (LGPD art. 8º, §2º:
- * cabe ao controlador provar o consentimento). O aceite fica em user_metadata.
+ * Versão dos Termos/Política em vigor e registro do aceite. Cabe ao controlador provar
+ * o consentimento (LGPD art. 8º, § 2º): versão e data do aceite ficam no app_metadata da conta.
  */
-export const TERMS_VERSION = '2026-12-17';
+export const TERMS_VERSION = '2026-12-17.2';
 export const TERMS_UPDATED = '17 de dezembro de 2026';
-export const MIN_AGE = 16;
 export const TERMS_COOKIE = 'apollux_terms';
 
 export function termsMetadata(version = TERMS_VERSION) {
-  return {terms_version: version, terms_accepted_at: new Date().toISOString(), age_confirmed: MIN_AGE};
+  return {terms_version: version, terms_accepted_at: new Date().toISOString()};
 }
 
 /**
