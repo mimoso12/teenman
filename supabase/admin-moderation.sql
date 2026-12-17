@@ -56,7 +56,7 @@ create trigger teenman_protect_staff_columns before insert or update on public.p
 create or replace function public.is_current_user_banned() returns boolean
 language sql stable security definer set search_path='' as $$
  select coalesce((select p.is_banned or coalesce(p.suspended_until > now(), false)
-   from public.profiles p where p.id=(select auth.uid())), false)
+   from public.profiles p where p.id::text=(select auth.uid())::text), false)
 $$;
 revoke all on function public.is_current_user_banned() from public,anon;
 grant execute on function public.is_current_user_banned() to authenticated;
@@ -108,7 +108,7 @@ grant all on public.age_verifications to service_role;
 create table if not exists public.moderation_actions (
  id uuid primary key default gen_random_uuid(),
  target_user_id uuid references auth.users(id) on delete set null,
- report_id uuid references public.reports(id) on delete set null,
+ report_id uuid, -- sem FK: reports.id pode ser text em instalações antigas
  action text not null check (action in ('warning','suspension','ban','unban','lift_suspension','content_removed',
    'evidence_preserved','report_dismissed','bad_faith','age_verified','role_changed','room_ended','reversal','account_closed')),
  severity text check (severity is null or severity in ('none','bad_faith','light','grave','grave_repeat','gravissima')),
@@ -171,8 +171,8 @@ grant select,insert(user_id,moderation_action_id,channel,message) on public.appe
 grant all on public.appeals to service_role;
 drop policy if exists appeals_own_read on public.appeals;
 drop policy if exists appeals_own_insert on public.appeals;
-create policy appeals_own_read on public.appeals for select to authenticated using ((select auth.uid())=user_id);
-create policy appeals_own_insert on public.appeals for insert to authenticated with check ((select auth.uid())=user_id and channel='app');
+create policy appeals_own_read on public.appeals for select to authenticated using ((select auth.uid())::text=user_id::text);
+create policy appeals_own_insert on public.appeals for insert to authenticated with check ((select auth.uid())::text=user_id::text and channel='app');
 
 ------------------------------------------------------------------------------------------------
 -- 6. Trilha de auditoria imutável
@@ -273,8 +273,8 @@ grant select,insert(user_id,requester_email,kind,details) on public.lgpd_request
 grant all on public.lgpd_requests to service_role;
 drop policy if exists lgpd_own_read on public.lgpd_requests;
 drop policy if exists lgpd_own_insert on public.lgpd_requests;
-create policy lgpd_own_read on public.lgpd_requests for select to authenticated using ((select auth.uid())=user_id);
-create policy lgpd_own_insert on public.lgpd_requests for insert to authenticated with check ((select auth.uid())=user_id);
+create policy lgpd_own_read on public.lgpd_requests for select to authenticated using ((select auth.uid())::text=user_id::text);
+create policy lgpd_own_insert on public.lgpd_requests for insert to authenticated with check ((select auth.uid())::text=user_id::text);
 
 ------------------------------------------------------------------------------------------------
 -- 9. Programa de Monetização (80% criador / 20% Apollux)
@@ -302,7 +302,7 @@ revoke all on public.monetization_applications from public,anon,authenticated;
 grant select on public.monetization_applications to authenticated;
 grant all on public.monetization_applications to service_role;
 drop policy if exists monetization_own_read on public.monetization_applications;
-create policy monetization_own_read on public.monetization_applications for select to authenticated using ((select auth.uid())=user_id);
+create policy monetization_own_read on public.monetization_applications for select to authenticated using ((select auth.uid())::text=user_id::text);
 
 create table if not exists public.monetization_payouts (
  id uuid primary key default gen_random_uuid(),
@@ -323,7 +323,7 @@ revoke all on public.monetization_payouts from public,anon,authenticated;
 grant select on public.monetization_payouts to authenticated;
 grant all on public.monetization_payouts to service_role;
 drop policy if exists payouts_own_read on public.monetization_payouts;
-create policy payouts_own_read on public.monetization_payouts for select to authenticated using ((select auth.uid())=user_id);
+create policy payouts_own_read on public.monetization_payouts for select to authenticated using ((select auth.uid())::text=user_id::text);
 
 ------------------------------------------------------------------------------------------------
 -- 10. Incidentes de segurança (LGPD art. 48; Res. CD/ANPD 15/2024: 3 dias úteis)

@@ -73,3 +73,25 @@ test('Postgres: campos de equipe protegidos, suspensão bloqueia, trilha imutáv
     await assert.rejects(() => db.exec(`insert into public.reports(target_type,target_id,reason) values('post',gen_random_uuid(),'motivo')`), /null value|not-null/i);
   } finally { await db.close(); }
 });
+
+test('Postgres: instalação antiga com reports em text não quebra moderation.sql nem admin-moderation.sql (uuid = text)', async () => {
+  const db = new PGlite();
+  const user = '10000000-0000-4000-8000-000000000001', post = '30000000-0000-4000-8000-000000000001';
+  try {
+    await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create table auth.users(id uuid primary key,email text);
+      create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
+      grant usage on schema auth to authenticated,anon;grant execute on function auth.uid() to authenticated,anon;grant usage on schema public to authenticated,anon,service_role;
+      create table public.profiles(id uuid primary key references auth.users(id) on delete cascade,display_name text);
+      create table public.posts(id uuid primary key,author_id uuid,content text);
+      create table public.rooms(id uuid primary key default gen_random_uuid(),name text,created_by uuid);
+      create table public.room_messages(id uuid primary key default gen_random_uuid(),room_id uuid,author_id uuid);
+      create table public.reports(id text primary key,reporter_id text not null,target_type text not null check(target_type in ('post','room')),target_id text not null,reason text not null,status text not null default 'pending',created_at timestamptz not null default now());
+      insert into auth.users values('${user}','u@x.com');insert into public.profiles values('${user}','U');insert into public.posts values('${post}','${user}','oi');grant select on public.posts,public.rooms to authenticated;create policy feed_read on public.posts for select using(true);create policy rooms_read on public.rooms for select using(true);`);
+    await db.exec(readFileSync(new URL('../supabase/moderation.sql', import.meta.url), 'utf8'));
+    await db.exec(readFileSync(new URL('../supabase/admin-moderation.sql', import.meta.url), 'utf8'));
+    await db.exec(`set role authenticated;select set_config('request.jwt.claim.sub','${user}',false);
+      insert into public.reports(id,reporter_id,target_type,target_id,reason) values('40000000-0000-4000-8000-000000000001','${user}','post','${post}','motivo ok');`);
+    assert.equal((await db.query('select id from public.reports')).rows.length, 1);
+    await assert.rejects(() => db.exec(`insert into public.reports(id,reporter_id,target_type,target_id,reason) values('x2','${user}','post','${'9'.repeat(8)}-0000-4000-8000-000000000000','alvo inexistente')`), /row-level security/i);
+  } finally { await db.close(); }
+});

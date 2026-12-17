@@ -25,7 +25,7 @@ create trigger teenman_protect_ban_flag before insert or update or delete on pub
 
 create or replace function public.is_current_user_banned() returns boolean
 language sql stable security definer set search_path='' as $$
- select coalesce((select p.is_banned from public.profiles p where p.id=(select auth.uid())),false)
+ select coalesce((select p.is_banned from public.profiles p where p.id::text=(select auth.uid())::text),false)
 $$;
 revoke all on function public.is_current_user_banned() from public,anon;
 grant execute on function public.is_current_user_banned() to authenticated;
@@ -69,11 +69,11 @@ do $$ declare p record;begin
 end $$;
 drop policy if exists reports_own_read on public.reports;
 drop policy if exists reports_verified_insert on public.reports;
-create policy reports_own_read on public.reports for select to authenticated using((select auth.uid())=reporter_id);
+create policy reports_own_read on public.reports for select to authenticated using((select auth.uid())::text=reporter_id::text);
 create policy reports_verified_insert on public.reports for insert to authenticated with check(
- (select auth.uid())=reporter_id and (
- (target_type='post' and exists(select 1 from public.posts p where p.id=target_id))
- or (target_type='room' and exists(select 1 from public.rooms r where r.id=target_id))
+ (select auth.uid())::text=reporter_id::text and (
+ (target_type='post' and exists(select 1 from public.posts p where p.id::text=target_id::text))
+ or (target_type='room' and exists(select 1 from public.rooms r where r.id::text=target_id::text))
  ));
 do $$ begin
  if exists(select 1 from pg_publication where pubname='supabase_realtime') and not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='profiles') then alter publication supabase_realtime add table public.profiles;end if;
