@@ -95,3 +95,39 @@ test('Postgres: instalação antiga com reports em text não quebra moderation.s
     await assert.rejects(() => db.exec(`insert into public.reports(id,reporter_id,target_type,target_id,reason) values('x2','${user}','post','${'9'.repeat(8)}-0000-4000-8000-000000000000','alvo inexistente')`), /row-level security/i);
   } finally { await db.close(); }
 });
+
+test('painel não quebra: toda consulta falhando (uuid = text) e Auth fora do ar viram fallback vazio com causa no log', async () => {
+  const data = await import('../lib/admin/data');
+  const pgError = {code: '42883', message: 'operator does not exist: uuid = text', hint: 'No operator matches the given name and argument types.'};
+  const query: any = new Proxy(function () {}, { // eslint-disable-line @typescript-eslint/no-explicit-any
+    get: (_, key) => key === 'then' ? (resolve: (value: unknown) => void) => resolve({data: null, error: pgError, count: null}) : () => query,
+    apply: () => query,
+  });
+  const client: any = { // eslint-disable-line @typescript-eslint/no-explicit-any
+    from: () => query,
+    storage: {from: () => ({createSignedUrls: async () => { throw new Error('storage fora do ar'); }})},
+    auth: {admin: {listUsers: async () => { throw new Error('auth fora do ar'); }, getUserById: async () => { throw new Error('auth fora do ar'); }}},
+  };
+  const logged: string[] = [];
+  const original = console.error;
+  console.error = (...args: unknown[]) => { logged.push(args.map(String).join(' ')); };
+  try {
+    const dash = await data.dashboard(client);
+    assert.equal(dash.metrics.accounts, 0);
+    assert.equal(dash.metrics.reports, null);
+    assert.equal(dash.tablesMissing, true);
+    assert.deepEqual(await data.accounts(client), []);
+    assert.deepEqual(await data.reportQueue(client), []);
+    assert.deepEqual(await data.verificationQueue(client), []);
+    assert.deepEqual(await data.teenAccounts(client), []);
+    assert.deepEqual(await data.liveRooms(client), []);
+    assert.equal(await data.appealList(client), null);
+    assert.equal(await data.lgpdList(client), null);
+    assert.equal(await data.monetizationData(client), null);
+    assert.equal(await data.incidentList(client), null);
+    assert.equal(await data.logList(client, {}), null);
+    assert.equal(await data.accountDetail(client, '10000000-0000-4000-8000-000000000001'), null);
+  } finally { console.error = original; }
+  assert.ok(logged.some(line => line.includes('código 42883') && line.includes('uuid = text')), 'a causa exata do Postgres vai para o log');
+  assert.ok(logged.some(line => line.includes('auth fora do ar')), 'exceções do Auth vão para o log');
+});

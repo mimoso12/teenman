@@ -11,6 +11,7 @@ import {noStore, sameOrigin, verificationAdmin} from '../email-verification';
 import {serverSupabase} from '../supabase-server';
 import {hmac, isAdmin as isEmailAdmin} from '../verification';
 import {ACCESS_LOG_MONTHS} from './rules';
+import {describe, logDb} from './safe';
 
 export type Staff = {id: string; email: string; role: string; source: 'profile' | 'env'};
 export type Ctx = {ip: string; ua: string};
@@ -22,8 +23,14 @@ export async function staffFor(user: User | null, admin: SupabaseClient | null):
   if (!user) return null;
   const email = user.email || '';
   if (admin) {
-    const {data, error} = await admin.from('profiles').select('is_admin,staff_role').eq('id', user.id).maybeSingle();
-    if (!error && data?.is_admin === true) return {id: user.id, email, role: String(data.staff_role || 'admin'), source: 'profile'};
+    try {
+      const {data, error} = await admin.from('profiles').select('is_admin,staff_role').eq('id', user.id).maybeSingle();
+      // Coluna is_admin ausente (SQL do painel não rodou): cai para ADMIN_USER_IDS / APOLLUX_ADMIN_EMAILS.
+      if (error) logDb('profiles.is_admin (cargo da equipe)', error);
+      else if (data?.is_admin === true) return {id: user.id, email, role: String(data.staff_role || 'admin'), source: 'profile'};
+    } catch (error) {
+      console.error(`[admin] leitura do cargo lançou: ${describe(error)}`);
+    }
   }
   if (envIds().includes(user.id.toLowerCase()) || isEmailAdmin(user)) return {id: user.id, email, role: 'admin', source: 'env'};
   return null;
@@ -36,8 +43,17 @@ const ctxFrom = (get: (name: string) => string | null): Ctx => ({
 
 /** Páginas do /admin: sem sessão vai para "/", sem cargo vai para "/feed". */
 export async function requireAdminPage() {
-  const client = await serverSupabase();
-  const user = client ? (await client.auth.getUser()).data.user : null;
+  let user: User | null = null;
+  try {
+    const client = await serverSupabase();
+    if (client) {
+      const {data, error} = await client.auth.getUser();
+      if (error && error.name !== 'AuthSessionMissingError') logDb('auth.getUser (sessão do /admin)', error);
+      user = data.user ?? null;
+    }
+  } catch (error) {
+    console.error(`[admin] sessão do /admin lançou: ${describe(error)}`);
+  }
   if (!user) redirect('/');
   const admin = verificationAdmin();
   const staff = await staffFor(user, admin);
@@ -72,13 +88,17 @@ export type AuditEntry = {
 export async function audit(admin: SupabaseClient | null, staff: Pick<Staff, 'id' | 'email'> | null, ctx: Ctx | null, entry: AuditEntry) {
   if (!admin) return;
   const retention = entry.category === 'security_access' ? new Date(Date.now() + ACCESS_LOG_MONTHS * 30.5 * 86_400_000).toISOString() : null;
+  try {
   const {error} = await admin.from('audit_logs').insert({
     category: entry.category, action: entry.action, reason: entry.reason?.slice(0, 2000) || null,
     actor_id: staff?.id || null, actor_email: staff?.email || null,
     target_user_id: entry.targetUserId || null, target_type: entry.targetType || null, target_id: entry.targetId || null,
     metadata: entry.metadata || {}, ip_hash: ctx?.ip ? hmac(ctx.ip) : null, user_agent: ctx?.ua || null, retention_until: retention,
   });
-  if (error) console.error('[auditoria] falha ao registrar', entry.action, error.message);
+  if (error) logDb(`audit_logs (${entry.action})`, error);
+  } catch (error) {
+    console.error(`[admin] auditoria (${entry.action}) lançou: ${describe(error)}`);
+  }
 }
 
 /** Aceita UUID, @username ou e-mail e devolve o ID da conta. */
@@ -99,7 +119,8 @@ export async function listUsers(admin: SupabaseClient, cap = 20_000) {
   const all: User[] = [];
   for (let page = 1; all.length < cap; page++) {
     const {data, error} = await admin.auth.admin.listUsers({page, perPage: 1000});
-    if (error || !data.users.length) break;
+    if (error) { logDb(`auth.listUsers (página ${page})`, error); break; }
+    if (!data?.users?.length) break;
     all.push(...data.users);
     if (data.users.length < 1000) break;
   }
