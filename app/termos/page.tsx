@@ -1,12 +1,30 @@
 import Link from 'next/link';
+import {LegalContent, legalIndex, TERMS_UPDATED} from '../../components/legal/legal-content';
 
-export const metadata = { title: 'Termos de uso | Apollux' };
+export const metadata = {
+  title: 'Termos e Privacidade | Apollux',
+  description: 'Termos de Uso e Responsabilidades e Política de Privacidade do Apollux, conforme a LGPD e as orientações da ANPD.',
+};
 
 export default function Page() {
-  return <main style={{maxWidth: 720, margin: '0 auto', padding: '3rem 1.25rem', lineHeight: 1.7}}>
-    <Link href="/">Apollux</Link>
-    <h1>Termos de uso</h1>
-    <p>Respeite as outras pessoas e publique apenas conteúdo que você tem direito de compartilhar. Use o botão Denunciar para comunicar conteúdo ou conduta abusiva. A plataforma pode restringir publicações e participação em salas de contas banidas. Para dúvidas sobre o uso do Apollux, entre em contato.</p>
-    <a href="mailto:contato@apollux.com.br">contato@apollux.com.br</a>
-  </main>;
+  return <div className="legal-page">
+    <header className="legal-top">
+      <Link href="/" className="legal-brand">Apollux</Link>
+      <a href="#privacidade" className="legal-jump">Ir para Privacidade</a>
+    </header>
+    <div className="legal-hero">
+      <p className="legal-kicker">Atualizado em {TERMS_UPDATED}</p>
+      <h1>Termos &amp; <em>responsabilidades</em></h1>
+      <p>As regras do jogo e o que fazemos com seus dados. Sem juridiquês além do necessário.</p>
+    </div>
+    <div className="legal-grid">
+      <nav className="legal-nav" aria-label="Índice">
+        {legalIndex.map(part => <div key={part.id}>
+          <a href={`#${part.id}`} className="legal-nav-part">{part.label}</a>
+          <ol>{part.items.map(([id, label]) => <li key={id}><a href={`#${id}`}>{label}</a></li>)}</ol>
+        </div>)}
+      </nav>
+      <main><LegalContent/></main>
+    </div>
+  </div>;
 }

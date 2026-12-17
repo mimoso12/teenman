@@ -79,7 +79,8 @@ export default function AuthCard() {
     void restore();
     const authError = query.get('auth_error');
     if (authError) {
-      setMessage(authError === 'oauth_cancelled' ? 'Login com Google cancelado. Tente de novo quando quiser.'
+      setMessage(authError === 'terms_declined' ? 'Tudo bem. Sem aceitar os Termos não dá para usar o Apollux. Se mudar de ideia, é só entrar de novo.'
+        : authError === 'oauth_cancelled' ? 'Login com Google cancelado. Tente de novo quando quiser.'
         : authError === 'oauth' ? 'O Google não concluiu o login. Tente de novo ou entre com e-mail e senha.'
         : 'Não deu para concluir o login neste navegador. Se você abriu o link em outro aparelho, tente entrar de novo por aqui.');
       window.history.replaceState(window.history.state, '', window.location.pathname);
@@ -128,6 +129,7 @@ export default function AuthCard() {
       <OAuthButton provider="discord" compact disabled={locked} onError={setMessage}/>
       <OAuthButton provider="twitch" compact disabled={locked} onError={setMessage}/>
     </div>
+    <p className="auth-legal-note">Ao criar uma conta, você precisa ler e aceitar os <a href="/termos" target="_blank" rel="noreferrer">Termos e a Privacidade</a>.</p>
     <div className="auth-or" aria-hidden="true"><span/>ou com e-mail<span/></div>
     <form onSubmit={authenticate} aria-label="Entrar no Apollux">
       <label htmlFor="email">E-mail</label>

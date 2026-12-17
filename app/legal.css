@@ -1,0 +1,88 @@
+/* ---------- Termos & Privacidade (/termos e leitor do cadastro) ---------- */
+.legal-page{min-height:100svh;background:#000;color:#ecebf0;font-family:var(--font-jakarta),system-ui,sans-serif}
+.legal-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px clamp(16px,4vw,48px);background:#000000e6;border-bottom:1px solid #ffffff12}
+.legal-brand{color:#fff;font-family:var(--font-space),sans-serif;font-weight:700;font-size:18px;letter-spacing:-.04em;text-decoration:none}
+.legal-jump{padding:8px 14px;border:1px solid #ffffff24;border-radius:999px;color:#e4e2ea;font-size:13px;font-weight:600;text-decoration:none}
+.legal-jump:hover{border-color:#d4ff00;color:#d4ff00}
+.legal-hero{max-width:1120px;margin:0 auto;padding:clamp(40px,8vw,88px) clamp(16px,4vw,48px) 28px}
+.legal-kicker{margin:0 0 14px;color:#d4ff00;font:600 12px/1 var(--font-space),monospace;letter-spacing:.12em;text-transform:uppercase}
+.legal-hero h1{margin:0;font-family:var(--font-space),sans-serif;font-size:clamp(40px,7vw,84px);line-height:.95;letter-spacing:-.055em;text-wrap:balance}
+.legal-hero h1 em{font-style:normal;color:#000;background:#d4ff00;padding:0 .12em;border-radius:.12em}
+.legal-hero > p:last-child{max-width:520px;margin:18px 0 0;color:#9b99a4;font-size:16px;line-height:1.55}
+.legal-grid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:clamp(24px,5vw,72px);max-width:1120px;margin:0 auto;padding:12px clamp(16px,4vw,48px) 96px}
+.legal-nav{position:sticky;top:76px;align-self:start;max-height:calc(100svh - 96px);overflow-y:auto;display:grid;gap:22px;font-size:13px}
+.legal-nav-part{display:block;margin-bottom:8px;color:#fff;font-weight:700;text-decoration:none}
+.legal-nav ol{margin:0;padding:0;list-style:none;display:grid;gap:2px;border-left:1px solid #ffffff14}
+.legal-nav li a{display:block;padding:4px 0 4px 12px;margin-left:-1px;border-left:1px solid transparent;color:#86848f;text-decoration:none}
+.legal-nav li a:hover{color:#fff;border-left-color:#d4ff00}
+.legal-doc{max-width:680px;color:#cfcdd6;font-size:15px;line-height:1.7}
+.legal-doc a{color:#d4ff00;text-underline-offset:3px}
+.legal-doc p{margin:0 0 12px}
+.legal-doc ul{margin:0 0 12px;padding-left:18px}
+.legal-doc li{margin-bottom:6px}
+.legal-doc li::marker{color:#d4ff00}
+.legal-doc strong{color:#fff}
+.legal-tldr{margin:0 0 40px !important;padding:18px 20px;border:1px solid #d4ff0040;border-left:3px solid #d4ff00;border-radius:4px 16px 16px 4px;background:#0b0c06;color:#e4e2ea}
+.legal-part{display:grid;gap:6px;margin:56px 0 24px;padding-top:24px;border-top:1px solid #ffffff1a;color:#fff;font-family:var(--font-space),sans-serif;font-size:clamp(26px,3.4vw,36px);line-height:1.05;letter-spacing:-.045em;scroll-margin-top:80px}
+.legal-doc > .legal-part:first-of-type{margin-top:0}
+.legal-part span{color:#d4ff00;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
+.legal-lead{color:#9b99a4}
+.legal-section{padding:18px 0 6px;scroll-margin-top:80px}
+.legal-section h3{display:flex;align-items:baseline;gap:12px;margin:0 0 10px;color:#fff;font-size:18px;letter-spacing:-.02em}
+.legal-n{min-width:34px;color:#6f6d78;font:600 12px/1 var(--font-space),monospace}
+.legal-table{display:grid;margin:4px 0 14px;border:1px solid #ffffff1a;border-radius:16px;overflow:hidden;font-size:14px}
+.legal-row{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;padding:12px 16px;border-top:1px solid #ffffff12}
+.legal-row:first-child{border-top:0}
+.legal-row.is-head{background:#111114;color:#8b8994;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.legal-row span[role="cell"]:last-child{color:#fff}
+.legal-version{margin-top:40px !important;color:#6f6d78;font:500 12px/1.4 var(--font-space),monospace}
+@media(max-width:860px){
+  .legal-grid{grid-template-columns:1fr}
+  .legal-nav{position:static;max-height:none;padding:16px;border:1px solid #ffffff14;border-radius:18px}
+  .legal-row{grid-template-columns:1fr;gap:4px}
+}
+
+/* ---------- Aceite no cadastro ---------- */
+.signup-consent{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;margin:4px 0 6px;padding:12px 14px;border:1px solid #ffffff1a;border-radius:16px;background:#111114;transition:border-color .2s}
+.signup-consent.is-on{border-color:#d4ff0066}
+.signup-consent.is-missing{border-color:#ff8a6b}
+.signup-check{display:grid;place-items:center;width:22px;height:22px;padding:0;border:1.5px solid #ffffff4d;border-radius:7px;background:transparent;color:#000;cursor:pointer}
+.signup-check[aria-checked="true"]{border-color:#d4ff00;background:#d4ff00}
+.signup-check:focus-visible,.signup-consent button:focus-visible,.terms-reader button:focus-visible{outline:2px solid #d4ff00;outline-offset:2px}
+.signup-consent p{margin:0;color:#b9b7c2;font-size:12.5px;line-height:1.5}
+.signup-consent .signup-read{padding:0;border:0;background:none;color:#d4ff00;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.signup-consent small{display:block;margin:4px 0 0 !important;color:#7d7b86}
+.auth-legal-note{margin:10px 2px 0;color:#7d7b86;font-size:11.5px;line-height:1.5}
+.auth-legal-note a{color:#c9c7d0}
+
+.terms-reader{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;background:#0c0c0e}
+.terms-reader-head{display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:center;padding:18px 18px 12px;border-bottom:1px solid #ffffff12}
+.terms-reader-head h2{margin:0;font-size:18px;letter-spacing:-.03em}
+.terms-reader-head p{margin:2px 0 0;color:#8b8994;font-size:12px}
+.terms-reader-meter{height:3px;background:#ffffff12}
+.terms-reader-meter span{display:block;height:100%;background:#d4ff00;transition:width .12s linear}
+.terms-reader-scroll{flex:1;min-height:0;overflow-y:auto;padding:20px 20px 8px;overscroll-behavior:contain}
+.terms-reader-scroll .legal-doc{font-size:14px}
+.terms-reader-scroll .legal-part{margin-top:36px;font-size:24px;scroll-margin-top:0}
+.terms-reader-foot{display:grid;gap:8px;padding:14px 18px 18px;border-top:1px solid #ffffff12}
+.terms-reader-foot small{color:#8b8994;font-size:12px;text-align:center}
+.terms-reader-foot .auth-submit{width:100%}
+@media(prefers-reduced-motion:reduce){.terms-reader-meter span,.signup-consent{transition:none}}
+.signup-panel{position:relative}
+
+/* ---------- Aceite pós-login social (/termos/aceitar) ---------- */
+.legal-grid.is-single{grid-template-columns:minmax(0,1fr);padding-bottom:200px}
+.legal-grid.is-single .legal-doc{margin:0 auto}
+.legal-accept-bar{position:fixed;left:50%;bottom:16px;z-index:10;display:grid;gap:12px;width:min(680px,calc(100% - 24px));padding:16px 18px;transform:translateX(-50%);border:1px solid #ffffff1f;border-radius:22px;background:#0c0c0e;box-shadow:0 20px 60px #000}
+.legal-accept-check{display:grid;grid-template-columns:20px 1fr;gap:10px;align-items:start;color:#e4e2ea;font-size:13.5px;line-height:1.5;cursor:pointer}
+.legal-accept-check.is-locked{color:#8b8994;cursor:default}
+.legal-accept-check input{width:20px;height:20px;margin:1px 0 0;accent-color:#d4ff00}
+.legal-accept-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.legal-accept-go{min-width:180px;min-height:46px;padding:0 20px;border:0;border-radius:999px;background:#d4ff00;color:#0a0d00;font:inherit;font-weight:800;cursor:pointer}
+.legal-accept-go:hover:not(:disabled){background:#e2ff5c}
+.legal-accept-go:disabled{opacity:.5;cursor:default}
+.legal-accept-go:focus-visible,.legal-decline:focus-visible,.legal-accept-check input:focus-visible{outline:2px solid #d4ff00;outline-offset:2px}
+.legal-decline{padding:0 18px;min-height:46px;border:1px solid #ffffff24;border-radius:999px;background:transparent;color:#c9c7d0;font:inherit;font-weight:600;cursor:pointer}
+.legal-decline:hover{border-color:#ff8a6b;color:#ffb4a1}
+.legal-accept-bar .form-message{margin:0;color:#ffb4a1;font-size:13px}
+@media(max-width:600px){.legal-accept-actions > *{flex:1}}

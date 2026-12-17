@@ -1,4 +1,5 @@
 import {cleanEmail, issueCode, noStore as headers, readJson, sameOrigin, verificationAdmin, verificationConfigured} from '../../../../lib/email-verification';
+import {TERMS_VERSION, termsMetadata} from '../../../../lib/terms-consent';
 
 const usernamePattern = /^[a-z0-9_]{3,24}$/;
 const fail = (status: number, code: string, message: string) => Response.json({ok: false, code, message}, {status, headers});
@@ -18,9 +19,11 @@ export async function POST(request: Request) {
   if (!email) return fail(400, 'email_address_invalid', 'Esse e-mail não parece válido. Confira se está escrito certo.');
   if (password.length < 8 || password.length > 72) return fail(400, 'weak_password', 'Escolha uma senha entre 8 e 72 caracteres.');
   if (!name || !usernamePattern.test(username)) return fail(400, 'validation_failed', 'Confira seu nome e @username.');
+  // Aceite obrigatório dos Termos e da Política de Privacidade na versão em vigor.
+  if (body.acceptedTerms !== TERMS_VERSION) return fail(400, 'terms_required', 'Para criar a conta, leia e aceite os Termos e a Política de Privacidade.');
   if (!verificationConfigured()) return fail(503, 'not_configured', 'O envio do código ainda não foi configurado no servidor (RESEND_API_KEY / SUPABASE_SERVICE_ROLE_KEY).');
   const admin = verificationAdmin()!;
-  const metadata = {full_name: name, display_name: name, username};
+  const metadata = {full_name: name, display_name: name, username, ...termsMetadata()};
 
   try {
     let userId: string;

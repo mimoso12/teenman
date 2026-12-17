@@ -1,7 +1,7 @@
 'use client';
 import {useCallback,useEffect,useId,useRef,useState,type ChangeEvent,type FormEvent} from 'react';
 import {AnimatePresence,motion} from 'motion/react';
-import {ArrowLeft,Camera,ImagePlus,X} from 'lucide-react';
+import {ArrowLeft,Camera,Check,ImagePlus,X} from 'lucide-react';
 import {supabase} from '../../lib/supabase';
 import {isAllowedProfileImage} from '../../lib/profile';
 import {blobToDataUrl,cleanUsername,saveProfileMedia,savePendingProfile,usernamePattern,usernameTaken} from '../../lib/pending-profile';
@@ -10,13 +10,16 @@ import CodeStep from './code-step';
 import OAuthButton from './oauth-button';
 import {spring} from './stagger';
 import {authMessage} from './auth-messages';
+import TermsReader from './terms-reader';
+import {MIN_AGE,TERMS_VERSION} from '../legal/legal-content';
+import {rememberTermsConsent} from '../../lib/terms-consent';
 
 type Picked = {file: File; src: string; crop: Crop} | null;
 type Step = 1 | 2 | 3;
 class StepError extends Error {}
 const steps = {initial: (dir: number) => ({opacity: 0, x: dir * 36}), animate: {opacity: 1, x: 0}, exit: (dir: number) => ({opacity: 0, x: dir * -36})};
 const titles: Record<Step, string> = {1: 'Crie sua conta', 2: 'Monte seu perfil', 3: 'Confirme seu e-mail'};
-const backToForm = ['email_exists', 'user_already_exists', 'weak_password', 'email_address_invalid', 'validation_failed'];
+const backToForm = ['email_exists', 'user_already_exists', 'weak_password', 'email_address_invalid', 'validation_failed', 'terms_required'];
 
 export default function SignupModal({open, onClose}: {open: boolean; onClose: () => void}) {
   const id = useId();
@@ -27,8 +30,16 @@ export default function SignupModal({open, onClose}: {open: boolean; onClose: ()
   const [avatar, setAvatar] = useState<Picked>(null), [banner, setBanner] = useState<Picked>(null);
   const [busy, setBusy] = useState(false), [checking, setChecking] = useState(false), [message, setMessage] = useState(''), [done, setDone] = useState(''), [goFeed, setGoFeed] = useState(false);
   const [verify, setVerify] = useState({retryAfter: 60, notice: ''});
+  // Aceite obrigatório: só marca depois de ler os Termos até o fim no leitor.
+  const [termsRead, setTermsRead] = useState(false), [accepted, setAccepted] = useState(false), [reading, setReading] = useState(false), [consentMissing, setConsentMissing] = useState(false);
+  const closeReader = useCallback(() => setReading(false), []);
+  const agree = useCallback(() => { setTermsRead(true); setAccepted(true); setConsentMissing(false); setReading(false); rememberTermsConsent(true); }, []);
+  function toggleConsent() {
+    if (!termsRead) { setReading(true); return; }
+    rememberTermsConsent(!accepted); setAccepted(!accepted); setConsentMissing(false);
+  }
 
-  const close = useCallback(() => { if (!busy) onClose(); }, [busy, onClose]);
+  const close = useCallback(() => { if (!busy && !reading) onClose(); }, [busy, reading, onClose]);
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
@@ -46,6 +57,7 @@ export default function SignupModal({open, onClose}: {open: boolean; onClose: ()
   function go(next: Step, notice = '') { setDirection(next > step ? 1 : -1); setStep(next); setMessage(notice); }
   async function nextStep(event: FormEvent) {
     event.preventDefault();
+    if (!accepted) { setConsentMissing(true); return setMessage('Para criar a conta, leia e aceite os Termos e a Política de Privacidade.'); }
     const handle = cleanUsername(username);
     if (!name.trim()) return setMessage('Informe seu nome.');
     if (!usernamePattern.test(handle)) return setMessage('O @username precisa ter de 3 a 24 letras minúsculas, números ou _.');
@@ -82,7 +94,7 @@ export default function SignupModal({open, onClose}: {open: boolean; onClose: ()
       media.current = {avatar: await crop(avatar, {w: 400, h: 400}, 'a foto de perfil'), banner: await crop(banner, {w: 1500, h: 500}, 'a capa')};
       let response: Response;
       try {
-        response = await fetch('/api/auth/signup', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({email: address, password, name: displayName, username: handle})});
+        response = await fetch('/api/auth/signup', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({email: address, password, name: displayName, username: handle, acceptedTerms: TERMS_VERSION})});
       } catch (thrown) {
         console.error('[cadastro] falha de rede ao criar conta', thrown);
         throw new StepError('Sem conexão com o servidor de contas. Confira sua internet e tente novamente.');
@@ -136,10 +148,17 @@ export default function SignupModal({open, onClose}: {open: boolean; onClose: ()
                 : <motion.button type="button" className="auth-submit" whileTap={{scale: .97}} onClick={onClose}>Voltar para o login</motion.button>}
             </motion.div>
           : step === 1 ? <motion.form key="step1" className="signup-fields" variants={steps} custom={direction} initial="initial" animate="animate" exit="exit" transition={spring} onSubmit={nextStep} noValidate>
+              <div className={`signup-consent${accepted ? ' is-on' : ''}${consentMissing ? ' is-missing' : ''}`}>
+                <button type="button" role="checkbox" aria-checked={accepted} aria-labelledby={id + '-consent'} aria-describedby={id + '-consent-help'} className="signup-check" onClick={toggleConsent}>{accepted && <Check size={15} strokeWidth={3}/>}</button>
+                <div>
+                  <p id={id + '-consent'}>Li e concordo com os <button type="button" className="signup-read" onClick={() => setReading(true)}>Termos de Uso e a Política de Privacidade</button> do Apollux e declaro ter {MIN_AGE} anos ou mais.</p>
+                  <small id={id + '-consent-help'}>{termsRead ? 'Leitura concluída.' : 'Obrigatório. Abra e leia até o fim para liberar.'}</small>
+                </div>
+              </div>
               <div className="auth-oauth-row">
-                <OAuthButton provider="google" disabled={checking} onError={setMessage}/>
-                <OAuthButton provider="discord" disabled={checking} onError={setMessage}/>
-                <OAuthButton provider="twitch" disabled={checking} onError={setMessage}/>
+                <OAuthButton provider="google" disabled={checking || !accepted} onError={setMessage}/>
+                <OAuthButton provider="discord" disabled={checking || !accepted} onError={setMessage}/>
+                <OAuthButton provider="twitch" disabled={checking || !accepted} onError={setMessage}/>
               </div>
               <small className="signup-google-hint">Com Google, Discord ou Twitch, nome, foto e @username vêm da sua conta. Dá para trocar quando quiser em Editar perfil.</small>
               <div className="auth-or" aria-hidden="true"><span/>ou com e-mail<span/></div>
@@ -153,8 +172,7 @@ export default function SignupModal({open, onClose}: {open: boolean; onClose: ()
               <label htmlFor={id + '-pass'}>Senha</label>
               <input id={id + '-pass'} type="password" value={password} onChange={e => setPassword(e.target.value)} minLength={8} maxLength={72} autoComplete="new-password" placeholder="Pelo menos 8 caracteres" required/>
               {message && <p className="form-message" role="alert">{message}</p>}
-              <p className="signup-legal">Ao continuar, você aceita os <a href="/termos" target="_blank">Termos</a> e a <a href="/privacidade" target="_blank">Privacidade</a> do Apollux.</p>
-              <motion.button className="auth-submit" whileTap={{scale: .97}} disabled={checking || !supabase || !email.trim()}>{checking ? 'Conferindo @username…' : 'Continuar'}</motion.button>
+              <motion.button className="auth-submit" whileTap={{scale: .97}} disabled={checking || !supabase || !email.trim() || !accepted}>{checking ? 'Conferindo @username…' : 'Continuar'}</motion.button>
             </motion.form>
           : step === 2 ? <motion.div key="step2" className="signup-visual" variants={steps} custom={direction} initial="initial" animate="animate" exit="exit" transition={spring}>
               <div className="profile-preview">
@@ -181,6 +199,7 @@ export default function SignupModal({open, onClose}: {open: boolean; onClose: ()
             </motion.div>}
         </AnimatePresence>
       </div>
+      <AnimatePresence>{reading && <TermsReader read={termsRead} onAgree={agree} onClose={closeReader}/>}</AnimatePresence>
     </motion.div>
   </motion.div>}</AnimatePresence>;
 }
