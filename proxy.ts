@@ -6,7 +6,7 @@ export async function proxy(request: NextRequest) {
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   let response = NextResponse.next({ request });
   response.headers.set('Cache-Control', 'private, no-store');
-  const protectedRoute = request.nextUrl.pathname.startsWith('/feed') || request.nextUrl.pathname === '/profile' || request.nextUrl.pathname === '/music' || request.nextUrl.pathname === '/games' || ['/books','/sports','/explore','/notifications','/rooms'].includes(request.nextUrl.pathname);
+  const protectedRoute = request.nextUrl.pathname.startsWith('/feed') || request.nextUrl.pathname === '/profile' || request.nextUrl.pathname === '/music' || request.nextUrl.pathname === '/games' || ['/books','/sports','/explore','/notifications','/rooms'].includes(request.nextUrl.pathname) || request.nextUrl.pathname.startsWith('/admin');
   if (!url || !key) return protectedRoute ? NextResponse.redirect(new URL('/', request.url)) : response;
   const client = createServerClient(url, key, { cookies: {
     getAll: () => request.cookies.getAll(),
@@ -36,4 +36,4 @@ export async function proxy(request: NextRequest) {
   }
   return response;
 }
-export const config = { matcher: ['/', '/feed/:path*', '/profile/:path*', '/music', '/games', '/books', '/sports', '/explore', '/notifications', '/rooms', '/api/spotify/:path*', '/auth/callback', '/settings/:path*', '/sports/:path*', '/rooms/:path*'] };
+export const config = { matcher: ['/', '/feed/:path*', '/profile/:path*', '/music', '/games', '/books', '/sports', '/explore', '/notifications', '/rooms', '/api/spotify/:path*', '/auth/callback', '/settings/:path*', '/sports/:path*', '/rooms/:path*', '/admin/:path*'] };

@@ -49,3 +49,10 @@ Busca arredondada + "Em alta no cinema" com pôsteres grandes (grade de 3, propo
 - Chat lateral recolhível no desktop; gaveta deslizante abaixo de 1080px. Reações (🔥 ⚡ 💀 💚 👏) sobem pelo palco via broadcast.
 - Dock de controles em cápsula sólida (`rounded-full`), `whileTap={{ scale: 0.94 }}`; no celular fica acima da Dock de navegação, só ícones.
 - Tema e pauta ficam em `rooms.topic` / `rooms.agenda` (supabase/rooms-topics.sql); sem as colunas, o tema é deduzido do nome.
+
+## Estúdio de controle (/admin)
+- Só equipe: `profiles.is_admin` (ou `ADMIN_USER_IDS` / `APOLLUX_ADMIN_EMAILS`), conferido no servidor em toda página e rota `/api/admin/*`; quem não é equipe vai para `/feed`.
+- Trilho lateral `rounded-[28px]` em `#0C0C0E` com grupos (Visão geral, Pessoas, Moderação, Jurídico, Auditoria); pílula ativa desliza com `layoutId`, contagem pendente em lime.
+- O destaque da tela é a régua de prazos legais (contestação 15 dias, LGPD 15/30 dias, ANPD 3 dias úteis): cada pedido é uma barra que enche até vencer; lime no prazo, âmbar `#FFC24B` no último quarto, `#FF6B4A` em atraso.
+- Raio-X da conta em gaveta lateral (mola do motion; sem blur no fundo). Ações destrutivas pedem motivo e confirmação explícita.
+- SQL: `supabase/admin-moderation.sql`.

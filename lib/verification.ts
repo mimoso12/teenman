@@ -23,9 +23,13 @@ export function clientIp(request: Request) {
 export async function signupBlocked(admin: SupabaseClient, request: Request, email: string) {
   const ip = clientIp(request);
   const hashes = [ip && {kind: 'ip', value_hash: hmac(ip)}, email && {kind: 'email', value_hash: hmac(email)}].filter(Boolean) as {kind: string; value_hash: string}[];
+  const now = new Date().toISOString();
   for (const item of hashes) {
-    const {data} = await admin.from('signup_blocks').select('id').eq('kind', item.kind).eq('value_hash', item.value_hash).gt('expires_at', new Date().toISOString()).limit(1);
+    const {data} = await admin.from('signup_blocks').select('id').eq('kind', item.kind).eq('value_hash', item.value_hash).gt('expires_at', now).limit(1);
     if (data?.length) return true;
+    // Banimento gravíssimo aplicado pelo painel /admin (180 dias).
+    const banned = await admin.from('banned_hashes').select('id').eq('kind', item.kind).eq('value_hash', item.value_hash).gt('expires_at', now).limit(1);
+    if (banned.data?.length) return true;
   }
   return false;
 }
