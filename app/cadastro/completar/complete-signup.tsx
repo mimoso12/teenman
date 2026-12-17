@@ -38,7 +38,7 @@ export default function CompleteSignup() {
     try {
       const response = await fetch('/api/account/complete', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({acceptedTerms: TERMS_VERSION, ...agePayload(age)})});
       const result = await response.json().catch(() => ({})) as {ok?: boolean; code?: string; message?: string; gate?: string | null};
-      if (result.code === 'age_blocked') { rememberTermsConsent(false); await supabase?.auth.signOut().catch(() => undefined); setBlocked(result.message || ''); return; }
+      if (result.code === 'age_blocked' || result.code === 'signup_blocked') { rememberTermsConsent(false); await supabase?.auth.signOut().catch(() => undefined); setBlocked(result.message || ''); return; }
       if (!response.ok || !result.ok) { setMessage(result.message || 'Não foi possível concluir agora. Tente de novo.'); return; }
       rememberTermsConsent(false);
       await supabase?.auth.refreshSession().catch(() => undefined);

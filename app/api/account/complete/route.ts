@@ -3,6 +3,7 @@ import {serverSupabase} from '../../../../lib/supabase-server';
 import {ageFrom, ageGroup, ageMetadata, blockedMessage} from '../../../../lib/age-policy';
 import {TERMS_VERSION, termsMetadata} from '../../../../lib/terms-consent';
 import {cleanGuardian, createGuardianLink, deleteAccount} from '../../../../lib/guardian';
+import {blockedSignupMessage, signupBlocked} from '../../../../lib/verification';
 
 export const runtime = 'nodejs';
 const fail = (status: number, code: string, message: string) => Response.json({ok: false, code, message}, {status, headers});
@@ -18,6 +19,11 @@ export async function POST(request: Request) {
   if (!user) return fail(401, 'unauthorized', 'Sua sessão expirou. Entre de novo.');
   const admin = verificationAdmin();
   if (!admin) return fail(503, 'not_configured', 'O servidor de contas não está configurado.');
+  if (await signupBlocked(admin, request, user.email || '')) {
+    try { await deleteAccount(admin, user.id); } catch { /* segue para o aviso */ }
+    await client!.auth.signOut().catch(() => undefined);
+    return fail(403, 'signup_blocked', blockedSignupMessage);
+  }
   const body = await readJson(request, 4096);
   if (body?.acceptedTerms !== TERMS_VERSION) return fail(400, 'terms_required', 'Leia e aceite os Termos e a Política de Privacidade para continuar.');
   const age = ageFrom(body.birthDate);

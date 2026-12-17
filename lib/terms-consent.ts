@@ -2,7 +2,7 @@
  * Versão dos Termos/Política em vigor e registro do aceite. Cabe ao controlador provar
  * o consentimento (LGPD art. 8º, § 2º): versão e data do aceite ficam no app_metadata da conta.
  */
-export const TERMS_VERSION = '2026-12-17.2';
+export const TERMS_VERSION = '2026-12-17.3';
 export const TERMS_UPDATED = '17 de dezembro de 2026';
 export const TERMS_COOKIE = 'apollux_terms';
 

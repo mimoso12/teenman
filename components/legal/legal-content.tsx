@@ -26,6 +26,7 @@ export const CONTROLLER = {
 export const legalIndex = [
   {id: 'termos', label: 'Termos de uso', items: [
     ['sobre', 'O que é o Apollux'], ['aceite', 'Aceite e vigência'], ['idade', 'Idade e contas de adolescentes'],
+    ['artistas', 'Artistas mirins'], ['verificacao', 'Verificação de idade e punições'],
     ['conta', 'Sua conta'], ['convivencia', 'Regras de convivência'], ['conteudo', 'Seu conteúdo'],
     ['salas', 'Salas ao vivo'], ['moderacao', 'Denúncias e moderação'], ['responsabilidades', 'Responsabilidades'],
     ['terceiros', 'Serviços de terceiros'], ['encerramento', 'Encerrar a conta'], ['mudancas', 'Mudanças nos termos'],
@@ -62,6 +63,8 @@ export function LegalContent() {
       <ul>
         <li>O Apollux é uma rede social para falar de música, filmes, séries, games e livros.</li>
         <li>É preciso ter <strong>{MIN_AGE} anos ou mais</strong>. De {MIN_AGE} a {LINK_AGE - 1} anos, a conta só funciona <strong>vinculada a um responsável legal</strong>, que autoriza por e-mail e pode encerrar a conta quando quiser.</li>
+        <li>Abaixo de {MIN_AGE} anos, só artistas mirins, por conta de empresa ou no nome do responsável, operada 100% por adulto.</li>
+        <li>Para entrar no palco das salas ao vivo, é preciso comprovar a idade por documento ou selfie. Mentir a idade dá banimento.</li>
         <li>O que você posta é seu, e você responde por isso. Respeito é obrigatório.</li>
         <li>Usamos seus dados só para a plataforma funcionar e ficar segura. Não vendemos dados e não fazemos publicidade direcionada a adolescentes.</li>
         <li>Você pode pedir acesso, correção ou exclusão dos seus dados a qualquer momento.</li>
@@ -83,12 +86,12 @@ export function LegalContent() {
     <Section id="idade" n="1.3" title="Idade e contas de adolescentes">
       <p>As regras mudam conforme a faixa de idade:</p>
       <div className="legal-ages">
-        <div className="legal-age is-blocked"><strong>Menos de {MIN_AGE} anos</strong><span>Não pode ter conta.</span></div>
+        <div className="legal-age is-blocked"><strong>Menos de {MIN_AGE} anos</strong><span>Não pode ter conta pessoal. Exceção: artista mirim (item 1.4).</span></div>
         <div className="legal-age is-linked"><strong>{MIN_AGE} a {LINK_AGE - 1} anos</strong><span>Conta vinculada a um responsável legal, que precisa autorizar.</span></div>
         <div className="legal-age"><strong>{LINK_AGE} e {ADULT_AGE - 1} anos</strong><span>Conta própria, com o conhecimento do responsável.</span></div>
         <div className="legal-age"><strong>{ADULT_AGE} anos ou mais</strong><span>Conta própria.</span></div>
       </div>
-      <p><strong>Menos de {MIN_AGE} anos.</strong> O Apollux não é feito para crianças e não aceita contas de quem tem menos de {MIN_AGE} anos. Essa é uma regra da plataforma, adotada para dar à criança a proteção especial prevista no Estatuto da Criança e do Adolescente (art. 2º), na LGPD (art. 14) e no ECA Digital. Quando houver indícios fundados de que uma conta é usada por alguém abaixo dessa idade, a conta é suspensa. O responsável pode contestar a suspensão por um procedimento rápido e acessível (ECA Digital, art. 24, § 4º). Confirmada a idade, a conta e os dados são excluídos.</p>
+      <p><strong>Menos de {MIN_AGE} anos.</strong> O Apollux não é feito para crianças e não aceita contas pessoais de quem tem menos de {MIN_AGE} anos. A única exceção é a do artista mirim, explicada no item 1.4. Essa é uma regra da plataforma, adotada para dar à criança a proteção especial prevista no Estatuto da Criança e do Adolescente (art. 2º), na LGPD (art. 14) e no ECA Digital. Quando houver indícios fundados de que uma conta é usada por alguém abaixo dessa idade, a conta é suspensa. O responsável pode contestar a suspensão por um procedimento rápido e acessível (ECA Digital, art. 24, § 4º). Confirmada a idade, a conta e os dados são excluídos.</p>
       <p><strong>De {MIN_AGE} a {LINK_AGE - 1} anos.</strong> O ECA Digital (art. 24) exige que contas de quem tem até 16 anos em redes sociais fiquem vinculadas a um responsável legal. Além disso, o Código Civil (art. 3º) considera quem tem menos de 16 anos absolutamente incapaz para os atos da vida civil: quem contrata em nome dele é o responsável (art. 1.634, VII). Por isso:</p>
       <ul>
         <li>no cadastro, você informa sua data de nascimento e o nome e o e-mail do seu responsável legal;</li>
@@ -98,10 +101,49 @@ export function LegalContent() {
         <li>o responsável pode pedir informações, correção ou exclusão dos dados pelo {mail}.</li>
       </ul>
       <p><strong>{LINK_AGE} e {ADULT_AGE - 1} anos.</strong> Você é relativamente incapaz (Código Civil, art. 4º, I) e deve usar o Apollux com o conhecimento do seu responsável, que pode falar com a gente pelo {mail}.</p>
-      <p><strong>Verificação.</strong> A idade é informada no cadastro e confirmada, até {LINK_AGE - 1} anos, pela autorização do responsável. Havendo indícios fundados de idade ou de vínculo falsos, podemos pedir confirmação adicional de identidade ou de idade (ECA Digital, art. 24, § 3º). Os dados usados para verificar a idade servem só para isso (ECA Digital, art. 13). Mentir sobre a idade ou sobre quem é o responsável viola estes Termos e leva à suspensão da conta.</p>
+      <p>Como a idade é comprovada e o que acontece se ela estiver errada está no item 1.5.</p>
     </Section>
 
-    <Section id="conta" n="1.4" title="Sua conta">
+    <Section id="artistas" n="1.4" title="Artistas mirins">
+      <p>Atores, atrizes, cantores, modelos e outros artistas com menos de {MIN_AGE} anos podem ter presença no Apollux, mas <strong>nunca com uma conta própria</strong>. A participação de crianças em atividades artísticas é uma exceção admitida pela lei, desde que haja autorização judicial individual (Constituição Federal, art. 7º, XXXIII; Convenção nº 138 da OIT, art. 8º, promulgada pelo Decreto nº 4.134/2002; ECA, art. 149, II). O tratamento de dados de criança exige o consentimento específico de pelo menos um dos pais ou do responsável legal (LGPD, art. 14, § 1º). Por isso, a conta só pode ser de um destes dois tipos:</p>
+      <ul>
+        <li><strong>Conta Empresa:</strong> criada pela agência, produtora ou empresa que representa o artista, com CNPJ válido, e operada por um adulto que representa a empresa;</li>
+        <li><strong>Conta Artista mirim:</strong> criada no nome do responsável legal, maior de 18 anos, que é o titular da conta.</li>
+      </ul>
+      <p>Nos dois casos:</p>
+      <ul>
+        <li>a conta é operada <strong>100% por um adulto</strong>. O artista mirim não recebe a senha, não publica sozinho, não conversa por mensagens e não entra no palco das salas ao vivo;</li>
+        <li>a conta só é liberada depois que conferimos os documentos de quem a opera e, até {LINK_AGE - 1} anos, o alvará judicial da atividade artística;</li>
+        <li>o conteúdo precisa ser compatível com a idade do artista. É proibido monetizar ou impulsionar conteúdo que erotize crianças ou adolescentes (ECA Digital, art. 23), e a imagem e a dignidade do artista são protegidas (ECA, arts. 17 e 18);</li>
+        <li>quem monetiza ou impulsiona conteúdo com a imagem de um artista mirim deve ter a autorização judicial exigida pela legislação, e podemos pedir esse documento a qualquer momento;</li>
+        <li>o adulto titular responde por tudo o que é publicado na conta.</li>
+      </ul>
+    </Section>
+
+    <Section id="verificacao" n="1.5" title="Verificação de idade e punições">
+      <p><strong>Quando pedimos comprovação.</strong> A idade é informada no cadastro e, até {LINK_AGE - 1} anos, confirmada pela autorização do responsável. Pedimos a comprovação da idade:</p>
+      <ul>
+        <li>para entrar no <strong>palco das salas ao vivo</strong>, onde há conversa por voz em tempo real com desconhecidos, um dos ambientes de maior risco para adolescentes;</li>
+        <li>para liberar contas de Empresa e de Artista mirim;</li>
+        <li>quando houver indícios fundados de que a idade ou o vínculo informados são falsos (ECA Digital, art. 24, § 3º).</li>
+      </ul>
+      <p>Essas exigências fazem parte da gestão de riscos que a lei impõe às redes sociais (ECA Digital, arts. 6º, 8º e 24, § 1º, III).</p>
+      <p><strong>Como comprovar.</strong> Você escolhe entre:</p>
+      <ul>
+        <li><strong>foto de um documento oficial</strong> (RG, CNH, passaporte ou carteira de identidade) que mostre a foto, o nome e a data de nascimento. Você pode cobrir os outros dados;</li>
+        <li><strong>selfie</strong>, que uma pessoa da equipe usa para estimar a faixa de idade. Não usamos reconhecimento facial automático. Se a estimativa ficar no limite entre faixas, pedimos o documento.</li>
+      </ul>
+      <p>A selfie é um dado biométrico, e o documento pode conter dados sensíveis (LGPD, art. 5º, II). Por isso, tratamos esses dados só para verificar a idade (ECA Digital, art. 13). A base legal é o cumprimento de obrigação legal e a prevenção à fraude e à segurança do titular (LGPD, art. 11, II, "a" e "g"). As imagens ficam num armazenamento privado, são vistas só pela equipe de verificação e são <strong>apagadas assim que a análise termina</strong>. Guardamos apenas o resultado e a data.</p>
+      <p><strong>Se a idade não conferir.</strong> Se a verificação mostrar que a idade é diferente da informada, ou que o documento é falso ou de outra pessoa:</p>
+      <ul>
+        <li>a conta é <strong>banida</strong>;</li>
+        <li>novos cadastros feitos a partir do mesmo endereço IP e do mesmo e-mail ficam <strong>bloqueados por 6 meses</strong>.</li>
+      </ul>
+      <p>Como um mesmo IP pode ser compartilhado por muitas pessoas (na mesma casa, na escola ou pela operadora, com o CGNAT), o bloqueio vale só para criar contas novas, não impede ninguém de navegar e tem prazo definido. É a medida proporcional para evitar que a fraude se repita (LGPD, art. 6º, III; ECA Digital, art. 33, § 1º). Guardamos só um código criptográfico (hash) do IP e do e-mail, nunca o IP em si.</p>
+      <p>Se a conta for de alguém com menos de {MIN_AGE} anos, ela é suspensa, e o responsável tem um procedimento rápido para contestar antes da exclusão (ECA Digital, art. 24, § 4º). Qualquer punição pode ser contestada pelo {mail} (ECA Digital, art. 30). Usar documento falso ou se passar por outra pessoa também pode ser crime (Código Penal, arts. 297, 298 e 307).</p>
+    </Section>
+
+    <Section id="conta" n="1.6" title="Sua conta">
       <ul>
         <li>Use dados verdadeiros no cadastro e mantenha seu e-mail atualizado.</li>
         <li>A conta é pessoal e intransferível. Não compartilhe sua senha nem os códigos de verificação com ninguém.</li>
@@ -110,7 +152,7 @@ export function LegalContent() {
       </ul>
     </Section>
 
-    <Section id="convivencia" n="1.5" title="Regras de convivência">
+    <Section id="convivencia" n="1.7" title="Regras de convivência">
       <p>Discordar faz parte. Atacar pessoas, não. No Apollux é proibido publicar, transmitir, compartilhar ou incentivar:</p>
       <ul>
         <li>discurso de ódio ou discriminação por raça, cor, etnia, religião, origem, gênero, orientação sexual, identidade de gênero ou deficiência;</li>
@@ -125,16 +167,16 @@ export function LegalContent() {
       </ul>
     </Section>
 
-    <Section id="conteudo" n="1.6" title="Seu conteúdo">
+    <Section id="conteudo" n="1.8" title="Seu conteúdo">
       <p>O que você publica (textos, imagens, áudio, avaliações e comentários) continua sendo seu. Para que o Apollux funcione, você nos dá uma licença gratuita, não exclusiva e válida no mundo todo para hospedar, exibir, adaptar o formato e distribuir esse conteúdo dentro da plataforma, só enquanto ele estiver publicado.</p>
       <p>Você garante que tem os direitos sobre o que publica, inclusive os direitos autorais (Lei nº 9.610/1998) e de imagem de quem aparece no conteúdo, e responde por ele. Publicações e informações públicas do perfil podem ser vistas por qualquer pessoa.</p>
     </Section>
 
-    <Section id="salas" n="1.7" title="Salas ao vivo">
-      <p>Nas salas, o áudio é transmitido em tempo real para quem está ouvindo. As regras de convivência valem para a voz e para o chat. Quem cria a sala pode silenciar ou remover participantes. Não grave nem divulgue a voz de outras pessoas sem autorização delas.</p>
+    <Section id="salas" n="1.9" title="Salas ao vivo">
+      <p>Nas salas, o áudio é transmitido em tempo real para quem está ouvindo. Para entrar no palco, é preciso ter a idade comprovada (item 1.5). As regras de convivência valem para a voz e para o chat. Quem cria a sala pode silenciar ou remover participantes. Não grave nem divulgue a voz de outras pessoas sem autorização delas.</p>
     </Section>
 
-    <Section id="moderacao" n="1.8" title="Denúncias e moderação">
+    <Section id="moderacao" n="1.10" title="Denúncias e moderação">
       <p><strong>Como denunciar.</strong> Use o botão <strong>Denunciar</strong> em publicações, perfis e salas, ou escreva para {mail}. A denúncia é feita pela sua conta, e não aceitamos denúncias anônimas (ECA Digital, arts. 28 e 29, §§ 2º e 3º). Quem denuncia de má-fé ou abusa do canal também pode ser penalizado (arts. 32 e 33).</p>
       <p><strong>Proteção de crianças e adolescentes.</strong> Quando recebemos uma notificação, removemos conteúdo que viole direitos de crianças e adolescentes sem precisar de ordem judicial (ECA Digital, art. 29). Conteúdo com aparente exploração ou abuso sexual, sequestro ou aliciamento é removido, comunicado às autoridades competentes e preservado pelo prazo legal (art. 27).</p>
       <p><strong>Outros conteúdos.</strong> Imagens íntimas divulgadas sem consentimento são removidas a pedido da pessoa exposta (Marco Civil, art. 21). O restante é analisado com base nestes Termos e na lei, e cumprimos as ordens judiciais.</p>
@@ -142,26 +184,26 @@ export function LegalContent() {
       <p><strong>Contestação.</strong> Quando um conteúdo seu for removido ou sua conta for restringida, avisamos o motivo e dizemos se a análise foi humana ou automatizada. Você pode recorrer pelo {mail}. A resposta sai em até 15 dias, e na revisão sempre há análise humana (ECA Digital, art. 30).</p>
     </Section>
 
-    <Section id="responsabilidades" n="1.9" title="Responsabilidades">
+    <Section id="responsabilidades" n="1.11" title="Responsabilidades">
       <p><strong>Suas:</strong> usar o Apollux de forma lícita, seguir estes Termos e responder pelos danos que seu conteúdo ou sua conduta causarem a outras pessoas ou ao Apollux.</p>
       <p><strong>Do responsável legal</strong> (contas de {MIN_AGE} a {LINK_AGE - 1} anos): acompanhar o uso da plataforma pelo adolescente e responder por ele nos termos da lei civil.</p>
       <p><strong>Nossas:</strong> manter a plataforma funcionando com cuidado e segurança, proteger seus dados como descrito na Parte 2, agir sobre as denúncias e cumprir as obrigações de proteção de crianças e adolescentes. O Apollux pode passar por manutenções e instabilidades, e as funções podem mudar. As opiniões dos usuários não representam o Apollux.</p>
       <p>Nada nestes Termos limita os direitos que você tem como consumidor pelo Código de Defesa do Consumidor.</p>
     </Section>
 
-    <Section id="terceiros" n="1.10" title="Serviços de terceiros">
+    <Section id="terceiros" n="1.12" title="Serviços de terceiros">
       <p>Alguns recursos usam serviços de terceiros, como login com Google, Discord ou Twitch, prévias e reprodução do Spotify e informações de catálogo (TMDB, RAWG, Google Books e Open Library). Ao usá-los, os termos e as políticas desses serviços também se aplicam. Não controlamos o conteúdo nem a disponibilidade deles.</p>
     </Section>
 
-    <Section id="encerramento" n="1.11" title="Encerrar a conta">
+    <Section id="encerramento" n="1.13" title="Encerrar a conta">
       <p>Você pode encerrar sua conta quando quiser, em Configurações ou pelo {mail}. Nas contas vinculadas, o responsável também pode encerrar pelo link de gerenciamento. Também podemos encerrar contas que violem estes Termos de forma grave ou repetida. Depois do encerramento, os dados seguem o item 2.7.</p>
     </Section>
 
-    <Section id="mudancas" n="1.12" title="Mudanças nos termos">
+    <Section id="mudancas" n="1.14" title="Mudanças nos termos">
       <p>Se mudarmos algo importante nestes Termos ou na Política de Privacidade, avisamos na plataforma ou por e-mail antes de a mudança valer. Se a mudança afetar seus direitos ou a forma como tratamos seus dados, pedimos um novo aceite. A versão em vigor fica indicada no fim deste documento.</p>
     </Section>
 
-    <Section id="foro" n="1.13" title="Lei aplicável e foro">
+    <Section id="foro" n="1.15" title="Lei aplicável e foro">
       <p>Estes Termos seguem a lei brasileira, em especial a LGPD (Lei nº 13.709/2018), o ECA Digital (Lei nº 15.211/2025), o Estatuto da Criança e do Adolescente (Lei nº 8.069/1990), o Marco Civil da Internet (Lei nº 12.965/2014), o Código Civil e o Código de Defesa do Consumidor. Qualquer disputa será resolvida no foro do seu domicílio (CDC, art. 101, I).</p>
     </Section>
 
@@ -177,6 +219,9 @@ export function LegalContent() {
       <ul>
         <li><strong>Cadastro:</strong> nome, @username, e-mail, senha (guardada só como hash criptográfico), data de nascimento e o registro do seu aceite (versão e data).</li>
         <li><strong>Responsável legal</strong> (contas de {MIN_AGE} a {LINK_AGE - 1} anos): nome e e-mail do responsável e o registro da autorização (data, hora, endereço IP e navegador).</li>
+        <li><strong>Verificação de idade:</strong> foto de documento ou selfie, apagadas logo depois da análise, e o resultado (aprovado ou não e a data).</li>
+        <li><strong>Contas de Empresa e de Artista mirim:</strong> razão social e CNPJ, ou nome artístico, data de nascimento e nº do alvará judicial do artista mirim, além dos documentos enviados para a liberação, também apagados depois da análise.</li>
+        <li><strong>Bloqueio de recadastro:</strong> hash do IP e do e-mail de contas banidas por fraude de idade, por 6 meses.</li>
         <li><strong>Login social:</strong> se você entra com Google, Discord ou Twitch, recebemos nome, e-mail, foto e o identificador da conta.</li>
         <li><strong>Perfil e conteúdo:</strong> foto, capa, bio, gostos culturais, publicações, comentários, curtidas, quem você segue e mensagens nas salas.</li>
         <li><strong>Salas ao vivo:</strong> sua voz, transmitida em tempo real enquanto você fala.</li>
@@ -184,7 +229,7 @@ export function LegalContent() {
         <li><strong>Técnicos:</strong> endereço IP, data e hora de acesso, navegador e dispositivo e, se você ativar, o identificador das notificações push.</li>
         <li><strong>Segurança e moderação:</strong> as denúncias que você faz e recebe e as medidas aplicadas.</li>
       </ul>
-      <p>Não pedimos dados pessoais sensíveis (LGPD, art. 5º, II). A data de nascimento não aparece no seu perfil.</p>
+      <p>Fora da verificação de idade (item 1.5), não pedimos dados pessoais sensíveis (LGPD, art. 5º, II). A data de nascimento não aparece no seu perfil.</p>
     </Section>
 
     <Section id="bases" n="2.3" title="Finalidades e bases legais">
@@ -193,6 +238,10 @@ export function LegalContent() {
         <Row what="Criar e manter sua conta, login, perfil, publicações e salas ao vivo" basis="Execução de contrato (LGPD, art. 7º, V)"/>
         <Row what="Enviar códigos de verificação e avisos essenciais da conta" basis="Execução de contrato (art. 7º, V)"/>
         <Row what="Verificar a idade, vincular e notificar o responsável legal de contas de 13 a 15 anos" basis="Cumprimento de obrigação legal (art. 7º, II; ECA Digital, arts. 13 e 24)"/>
+        <Row what="Verificar a idade por documento ou selfie (palco ao vivo e indícios de fraude)" basis="Dado sensível: obrigação legal e prevenção à fraude e à segurança do titular (art. 11, II, a e g; ECA Digital, arts. 13 e 24, § 3º)"/>
+        <Row what="Conta de Artista mirim: dados do artista e do alvará" basis="Consentimento específico do responsável legal (art. 14, § 1º) e execução de contrato com o titular adulto (art. 7º, V)"/>
+        <Row what="Conta de Empresa: razão social, CNPJ e documento do operador" basis="Execução de contrato (art. 7º, V)"/>
+        <Row what="Banir contas e bloquear recadastro por 6 meses após fraude de idade" basis="Legítimo interesse e proteção de crianças e adolescentes (art. 7º, IX; ECA Digital, arts. 24 e 33)"/>
         <Row what="Guardar registros de acesso (IP, data e hora) por 6 meses" basis="Cumprimento de obrigação legal (art. 7º, II; Marco Civil, art. 15)"/>
         <Row what="Remover e comunicar às autoridades conteúdo de abuso contra crianças e adolescentes" basis="Cumprimento de obrigação legal (art. 7º, II; ECA Digital, art. 27)"/>
         <Row what="Moderação, prevenção a fraudes e defesa em processos" basis="Legítimo interesse (art. 7º, IX) e exercício regular de direitos (art. 7º, VI)"/>
@@ -206,7 +255,8 @@ export function LegalContent() {
       <p>Todo tratamento de dados de adolescentes segue o seu <strong>melhor interesse</strong> (LGPD, art. 14, e Enunciado CD/ANPD nº 1/2023). Na prática:</p>
       <ul>
         <li>não criamos perfis comportamentais de crianças e adolescentes para publicidade, e não fazemos análise emocional com esse fim (ECA Digital, arts. 22 e 26);</li>
-        <li>os dados usados para verificar a idade e o vínculo servem só para isso (ECA Digital, art. 13);</li>
+        <li>os dados usados para verificar a idade e o vínculo servem só para isso e são apagados logo depois (ECA Digital, art. 13);</li>
+        <li>artistas mirins nunca operam a conta: quem decide sobre os dados deles é o adulto titular (LGPD, art. 14, § 1º);</li>
         <li>coletamos só o necessário e explicamos tudo em linguagem simples (LGPD, art. 14, § 6º);</li>
         <li>de {MIN_AGE} a {LINK_AGE - 1} anos, o responsável exerce os direitos do titular junto com o adolescente e pode, a qualquer momento, encerrar a conta;</li>
         <li>se descobrirmos dados de alguém com menos de {MIN_AGE} anos, eles são excluídos.</li>
@@ -219,7 +269,7 @@ export function LegalContent() {
         <li><strong>Supabase:</strong> banco de dados, autenticação e armazenamento de imagens;</li>
         <li><strong>Resend:</strong> envio de e-mails, como os códigos e os pedidos de autorização ao responsável;</li>
         <li><strong>LiveKit:</strong> transmissão de áudio das salas ao vivo;</li>
-        <li><strong>Google (Gemini):</strong> geração de sugestões com inteligência artificial, sem envio do seu e-mail, senha ou data de nascimento;</li>
+        <li><strong>Google (Gemini):</strong> geração de sugestões com inteligência artificial, sem envio do seu e-mail, senha, data de nascimento ou imagens de verificação;</li>
         <li>provedores de hospedagem e o serviço de notificações push do seu navegador.</li>
       </ul>
       <p>Também compartilhamos dados quando a lei ou uma ordem judicial exige, nas comunicações obrigatórias do ECA Digital (art. 27) e com Google, Discord, Twitch ou Spotify quando você escolhe se conectar a eles.</p>
@@ -234,6 +284,8 @@ export function LegalContent() {
         <li><strong>Conta, perfil e conteúdo:</strong> enquanto a conta existir.</li>
         <li><strong>Registro do aceite e da autorização do responsável:</strong> enquanto a conta existir, como prova do consentimento (LGPD, art. 8º, § 2º).</li>
         <li><strong>Registros de acesso:</strong> 6 meses (Marco Civil, art. 15).</li>
+        <li><strong>Imagens de documentos e selfies:</strong> apagadas assim que a análise termina. Fica só o resultado.</li>
+        <li><strong>Bloqueio de recadastro:</strong> 6 meses, e depois apagado.</li>
         <li><strong>Conteúdo denunciado às autoridades:</strong> pelo prazo exigido pela lei ou pela autoridade (ECA Digital, art. 27, § 2º).</li>
         <li><strong>Depois do encerramento da conta:</strong> os dados são eliminados ou anonimizados em até 30 dias. Só guardamos o que a lei manda ou o que for necessário para exercer direitos em processos (LGPD, art. 16).</li>
         <li><strong>Conta recusada pelo responsável ou de quem tem menos de {MIN_AGE} anos:</strong> excluída na hora.</li>
@@ -259,7 +311,7 @@ export function LegalContent() {
     </Section>
 
     <Section id="seguranca" n="2.9" title="Segurança e incidentes">
-      <p>Protegemos seus dados com conexão criptografada (HTTPS), senhas com hash, controle de acesso por linha no banco de dados, verificação de e-mail por código, links de responsável guardados só como hash e acesso interno restrito (LGPD, art. 46). Nenhum sistema é 100% invulnerável. Se ocorrer um incidente de segurança que possa causar risco ou dano relevante, comunicamos a ANPD e as pessoas afetadas em até 3 dias úteis, como manda a Resolução CD/ANPD nº 15/2024 (LGPD, art. 48).</p>
+      <p>Protegemos seus dados com conexão criptografada (HTTPS), senhas com hash, controle de acesso por linha no banco de dados, verificação de e-mail por código, links de responsável guardados só como hash, imagens de verificação em armazenamento privado e apagadas após a análise e acesso interno restrito (LGPD, art. 46). Nenhum sistema é 100% invulnerável. Se ocorrer um incidente de segurança que possa causar risco ou dano relevante, comunicamos a ANPD e as pessoas afetadas em até 3 dias úteis, como manda a Resolução CD/ANPD nº 15/2024 (LGPD, art. 48).</p>
     </Section>
 
     <Section id="cookies" n="2.10" title="Cookies e armazenamento">

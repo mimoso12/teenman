@@ -8,6 +8,11 @@ async function handle(request: Request) {
     if ((request.method === 'POST' || origin) && origin !== new URL(request.url).origin) return Response.json({error: 'Origem inválida.'}, {status: 403, headers});
     const client = await serverSupabase(), user = client && (await client.auth.getUser()).data.user;
     if (!client || !user) return Response.json({error: 'Entre na sua conta para participar do palco.'}, {status: 401, headers});
+    // Palco ao vivo exige idade comprovada (documento ou selfie revisados). Artista mirim não entra no palco.
+    const meta = user.app_metadata || {};
+    if (meta.account_kind === 'managed_minor') return Response.json({error: 'Contas de artista mirim não participam do palco ao vivo.', code: 'managed_minor'}, {status: 403, headers});
+    const verified = meta.age_verification === 'approved' || (meta.account_kind === 'business' && meta.account_review === 'approved');
+    if (!verified) return Response.json({error: meta.age_verification === 'pending' ? 'Sua verificação de idade está em análise. Assim que for aprovada, o palco libera.' : 'Para entrar no palco ao vivo, comprove sua idade. Leva 1 minuto.', code: 'age_verification_required'}, {status: 403, headers});
     let roomId: unknown;
     if (request.method === 'GET') roomId = new URL(request.url).searchParams.get('roomId');
     else {

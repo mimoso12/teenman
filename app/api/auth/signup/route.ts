@@ -2,6 +2,8 @@ import {cleanEmail, issueCode, noStore as headers, readJson, sameOrigin, verific
 import {TERMS_VERSION, termsMetadata} from '../../../../lib/terms-consent';
 import {ageFrom, ageGroup, ageMetadata, blockedMessage} from '../../../../lib/age-policy';
 import {cleanGuardian, createGuardianLink} from '../../../../lib/guardian';
+import {checkKind, kindMetadata} from '../../../../lib/account-kind';
+import {blockedSignupMessage, signupBlocked} from '../../../../lib/verification';
 
 const usernamePattern = /^[a-z0-9_]{3,24}$/;
 const fail = (status: number, code: string, message: string) => Response.json({ok: false, code, message}, {status, headers});
@@ -27,13 +29,17 @@ export async function POST(request: Request) {
   const age = ageFrom(body.birthDate);
   if (age === null) return fail(400, 'birth_date_invalid', 'Informe uma data de nascimento válida.');
   const group = ageGroup(age);
+  // Empresa e artista mirim: quem cria e opera a conta é sempre um adulto (LGPD art. 14, § 1º; ECA art. 149).
+  const kind = checkKind(body, body.birthDate as string);
+  if (typeof kind === 'string') return fail(400, 'kind_invalid', kind);
   if (group === 'blocked') return fail(403, 'age_blocked', blockedMessage);
-  const guardian = group === 'teen_linked' ? cleanGuardian(body, email) : null;
+  const guardian = group === 'teen_linked' && kind.kind === 'personal' ? cleanGuardian(body, email) : null;
   if (typeof guardian === 'string') return fail(400, 'guardian_invalid', guardian);
   if (!verificationConfigured()) return fail(503, 'not_configured', 'O envio do código ainda não foi configurado no servidor (RESEND_API_KEY / SUPABASE_SERVICE_ROLE_KEY).');
   const admin = verificationAdmin()!;
+  if (await signupBlocked(admin, request, email)) return fail(403, 'signup_blocked', blockedSignupMessage);
   const metadata = {full_name: name, display_name: name, username};
-  const appMetadata = {...ageMetadata(body.birthDate as string, group), ...termsMetadata()};
+  const appMetadata = {...ageMetadata(body.birthDate as string, group), ...kindMetadata(kind), ...termsMetadata()};
 
   try {
     let userId: string;

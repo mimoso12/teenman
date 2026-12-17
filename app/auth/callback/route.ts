@@ -3,7 +3,7 @@ import { serverSupabase } from '../../../lib/supabase-server';
 import { after } from 'next/server';
 import { sendWelcomeEmail } from '../../../lib/welcome-email';
 import { ensureOAuthProfile } from '../../../lib/oauth-profile';
-import { accessGate } from '../../../lib/age-policy';
+import { accessGate, gatePath } from '../../../lib/age-policy';
 
 /** Volta do Google (OAuth/PKCE) e de links de e-mail: troca o código pela sessão, completa o perfil e segue para o feed. */
 export async function GET(request: NextRequest) {
@@ -22,7 +22,8 @@ export async function GET(request: NextRequest) {
       }
       // Conta nova pelo login social: data de nascimento, aceite dos Termos e, se preciso, responsável antes do feed.
       const gate = accessGate(user);
-      if (gate) return NextResponse.redirect(new URL(gate === 'complete' ? '/cadastro/completar' : '/responsavel/aguardando', request.url));
+      const gated = gatePath(gate);
+      if (gated) return NextResponse.redirect(new URL(gated, request.url));
       // Conectar uma conta social em Configurações volta para lá; qualquer outro destino é ignorado.
       const next = params.get('next') || '';
       return NextResponse.redirect(new URL(/^\/settings(\?tab=[a-z]+)?$/.test(next) ? next : '/feed', request.url));

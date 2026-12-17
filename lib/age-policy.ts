@@ -29,7 +29,8 @@ export function ageGroup(age: number): AgeGroup {
   return 'adult';
 }
 
-export const blockedMessage = `O Apollux é para quem tem ${MIN_AGE} anos ou mais. Por lei, crianças precisam de proteção especial na internet, então não dá para criar uma conta antes dessa idade.`;
+export const blockedMessage = `O Apollux é para quem tem ${MIN_AGE} anos ou mais. Crianças têm proteção especial na internet, então não dá para criar uma conta pessoal antes dessa idade.`;
+export const actorMessage = 'É ator ou atriz mirim? A conta precisa ser criada pela empresa que te representa (conta Empresa) ou pelo seu responsável legal, no nome dele (conta Artista mirim). Quem opera a conta é sempre um adulto.';
 
 /** Dados de idade que vão para app_metadata (só o servidor escreve ali). */
 export function ageMetadata(birthDate: string, group: Exclude<AgeGroup, 'blocked'>) {
@@ -41,10 +42,14 @@ export function ageMetadata(birthDate: string, group: Exclude<AgeGroup, 'blocked
  * Contas criadas antes do aceite com idade (TERMS cutoff) não são obrigadas a completar agora.
  */
 export const AGE_CUTOFF = '2026-12-17T00:00:00Z';
-export function accessGate(user: {created_at?: string; app_metadata?: Record<string, unknown>} | null): null | 'complete' | 'guardian' {
+export type Gate = null | 'complete' | 'guardian' | 'review';
+export function accessGate(user: {created_at?: string; app_metadata?: Record<string, unknown>} | null): Gate {
   if (!user) return null;
   const meta = user.app_metadata || {};
   if (!meta.birth_date) return user.created_at && user.created_at >= AGE_CUTOFF ? 'complete' : null;
   if (meta.age_group === 'teen_linked' && meta.guardian_status !== 'confirmed') return 'guardian';
+  // Empresa e artista mirim: só depois da revisão dos documentos.
+  if ((meta.account_kind === 'business' || meta.account_kind === 'managed_minor') && meta.account_review !== 'approved') return 'review';
   return null;
 }
+export const gatePath = (gate: Gate) => gate === 'complete' ? '/cadastro/completar' : gate === 'guardian' ? '/responsavel/aguardando' : gate === 'review' ? '/verificacao' : null;

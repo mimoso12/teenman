@@ -145,7 +145,7 @@ function StageContent({members, hand, onHand, onInvite, onLeaveRoom, onError}: O
 }
 
 export default function LiveStage({roomId, members, hand, onHand, onInvite, onLeaveRoom, preview}: StageProps) {
-  const [session, setSession] = useState<Session | null>(null), [joining, setJoining] = useState(false), [error, setError] = useState('');
+  const [session, setSession] = useState<Session | null>(null), [joining, setJoining] = useState(false), [error, setError] = useState(''), [needsAge, setNeedsAge] = useState(false);
   const request = useRef<AbortController | null>(null), mounted = useRef(true);
   const connectionError = useCallback(() => setError('Não foi possível conectar ao palco. Confira sua conexão e tente novamente.'), []);
   const mediaError = useCallback(() => setError('Não foi possível acessar o dispositivo. Confira as permissões do navegador.'), []);
@@ -160,6 +160,7 @@ export default function LiveStage({roomId, members, hand, onHand, onInvite, onLe
     try {
       const response = await fetch('/api/livekit/token', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({roomId}), signal: controller.signal, cache: 'no-store'});
       const result = await response.json();
+      if (result.code === 'age_verification_required' && mounted.current) setNeedsAge(true);
       if (!response.ok || !result.token || !result.serverUrl) throw new Error(result.error || 'Não foi possível entrar no palco.');
       if (mounted.current) setSession(result);
     } catch (error) {if (mounted.current) setError(error instanceof Error && error.name !== 'AbortError' ? error.message : 'A conexão demorou a responder. Tente novamente.');}
@@ -167,7 +168,7 @@ export default function LiveStage({roomId, members, hand, onHand, onInvite, onLe
   }
 
   return <section className="rx-stage-area" aria-label="Palco ao vivo">
-    {error && <p className="rx-stage-error" role="status">{error}</p>}
+    {error && <p className="rx-stage-error" role="status">{error}{needsAge && <> <a href="/verificacao" className="rx-stage-verify">Comprovar idade</a></>}</p>}
     {session ? <LiveKitRoom className="rx-lk" serverUrl={session.serverUrl || process.env.NEXT_PUBLIC_LIVEKIT_URL} token={session.token} connect={true} audio={false} video={false} screen={false} options={{adaptiveStream: true, dynacast: true}} onError={connectionError} onMediaDeviceFailure={mediaError} onDisconnected={disconnected}>
       <StageContent members={members} hand={hand} onHand={onHand} onInvite={onInvite} onLeaveRoom={onLeaveRoom} onError={setError}/>
     </LiveKitRoom> : <>

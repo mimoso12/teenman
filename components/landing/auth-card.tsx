@@ -130,7 +130,7 @@ export default function AuthCard() {
       <OAuthButton provider="discord" compact disabled={locked} onError={setMessage}/>
       <OAuthButton provider="twitch" compact disabled={locked} onError={setMessage}/>
     </div>
-    <p className="auth-legal-note">Para ter conta é preciso ter <strong>13 anos ou mais</strong>. De 13 a 15 anos, a conta fica vinculada a um responsável legal, que autoriza por e-mail (<a href="/termos#idade" target="_blank" rel="noreferrer">ECA Digital</a>). Ao criar a conta, você lê e aceita os <a href="/termos" target="_blank" rel="noreferrer">Termos e a Privacidade</a>.</p>
+    <p className="auth-legal-note">Para ter conta é preciso ter <strong>13 anos ou mais</strong>. De 13 a 15 anos, a conta fica vinculada a um responsável legal, que autoriza por e-mail (<a href="/termos#idade" target="_blank" rel="noreferrer">ECA Digital</a>). Artistas mirins com menos de 13 anos só por conta de <a href="/termos#artistas" target="_blank" rel="noreferrer">Empresa ou do responsável</a>, operada por adulto. O palco ao vivo pede comprovação de idade. Ao criar a conta, você lê e aceita os <a href="/termos" target="_blank" rel="noreferrer">Termos e a Privacidade</a>.</p>
     <div className="auth-or" aria-hidden="true"><span/>ou com e-mail<span/></div>
     <form onSubmit={authenticate} aria-label="Entrar no Apollux">
       <label htmlFor="email">E-mail</label>
