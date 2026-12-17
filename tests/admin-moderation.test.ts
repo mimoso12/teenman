@@ -161,3 +161,35 @@ test('erros do admin: mensagem real ligada ao digest e respostas fora do formato
     assert.match(String((await callAdmin('/api/admin/reports')).message), /fetch failed/);
   } finally { globalThis.fetch = realFetch; }
 });
+
+test('fronteira servidor/cliente: Server Components só importam componentes (ou tipos) de arquivos "use client"', async () => {
+  const {readdirSync, statSync, existsSync} = await import('node:fs');
+  const {join, dirname, resolve} = await import('node:path');
+  const root = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+  const walk = (dir: string): string[] => readdirSync(dir).flatMap(name => {
+    const path = join(dir, name);
+    return statSync(path).isDirectory() ? walk(path) : /\.(ts|tsx)$/.test(name) ? [path] : [];
+  });
+  const isClient = (file: string) => /^\s*['"]use client['"]/.test(readFileSync(file, 'utf8'));
+  const resolveImport = (from: string, spec: string) => {
+    const base = resolve(dirname(from), spec);
+    return [base, `${base}.tsx`, `${base}.ts`, join(base, 'index.tsx'), join(base, 'index.ts')].find(path => existsSync(path) && statSync(path).isFile());
+  };
+  const isComponent = (name: string) => /^[A-Z]/.test(name) && /[a-z]/.test(name);
+  const problems: string[] = [];
+  // app/ (páginas, layouts e rotas) e lib/admin/ são sempre servidor; outros lib/ podem ser só do navegador.
+  for (const file of [...walk(join(root, 'app')), ...walk(join(root, 'lib', 'admin'))].filter(file => !isClient(file))) {
+    const source = readFileSync(file, 'utf8');
+    for (const match of source.matchAll(/^import\s+(?!type\b)(.+?)\s+from\s+'(\.[^']+)';/gm)) {
+      const target = resolveImport(file, match[2]);
+      if (!target || !isClient(target)) continue;
+      const named = /\{([^}]*)\}/.exec(match[1])?.[1] ?? '';
+      for (const raw of named.split(',').map(part => part.trim()).filter(Boolean)) {
+        if (raw.startsWith('type ')) continue;
+        const name = raw.split(/\s+as\s+/)[0];
+        if (!isComponent(name)) problems.push(`${file.slice(root.length)} importa "${name}" de ${match[2]} ('use client')`);
+      }
+    }
+  }
+  assert.deepEqual(problems, []);
+});

@@ -8,7 +8,7 @@ import {AccountDrawer} from './accounts-panel';
 import {Countdown, DueBar, Empty, Feedback, Tone, useAdminAction, when, WINDOW} from './admin-ui';
 
 const TARGET: Record<string, string> = {post: 'Publicação', room: 'Sala', profile: 'Perfil', comment: 'Comentário', message: 'Mensagem'};
-const REPORT_STATUS: Record<string, string> = {pending: 'Abertas', actioned: 'Com medida', dismissed: 'Arquivadas', bad_faith: 'Má-fé', all: 'Todas'};
+import {REPORT_STATUS} from '../../lib/admin/constants';
 
 /* ---------------- Denúncias ---------------- */
 export function ReportsPanel({items, status}: {items: ReportItem[]; status: string}) {

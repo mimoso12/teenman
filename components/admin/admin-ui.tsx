@@ -51,9 +51,8 @@ export function Feedback({msg}: {msg: {ok: boolean; text: string} | null}) {
   return <p className={`adm-feedback ${msg.ok ? 'is-ok' : 'is-err adm-feedback-tech'}`} role={msg.ok ? 'status' : 'alert'}>{msg.text}</p>;
 }
 
-export const when = (value: string | null | undefined, withTime = true) => value
-  ? new Date(value).toLocaleString('pt-BR', withTime ? {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo'} : {day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'America/Sao_Paulo'})
-  : '—';
+// Helpers neutros (também usados no servidor) vivem em lib/admin/constants.ts.
+export {when, WINDOW} from '../../lib/admin/constants';
 
 /** Relógio compartilhado: atualiza a cada segundo (ou a cada minuto com movimento reduzido). */
 function useNow(step = 1000) {
@@ -124,4 +123,3 @@ export function LiveRefresh() {
   return <span className="adm-live" aria-live="off"><i aria-hidden="true"/>Atualizado {ago < 5 ? 'agora' : `há ${ago}s`}</span>;
 }
 
-export const WINDOW = {appeal: 15 * DAY, lgpd: 15 * DAY, deletion: 30 * DAY};

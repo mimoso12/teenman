@@ -2,7 +2,9 @@ import Link from 'next/link';
 import {unstable_rethrow} from 'next/navigation';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import './admin.css';
-import AdminShell, {TAB_IDS, type TabId} from '../../components/admin/admin-shell';
+// Server Component: de arquivos 'use client' importe só componentes; constantes vêm de lib/admin/constants.
+import AdminShell from '../../components/admin/admin-shell';
+import {DEFAULT_TAB, isReportStatus, isTabId, type TabId} from '../../lib/admin/constants';
 import AccountsPanel from '../../components/admin/accounts-panel';
 import VerificationPanel from '../../components/admin/verification-panel';
 import {AppealsPanel, ReportsPanel, RoomsPanel} from '../../components/admin/moderation-panels';
@@ -41,7 +43,8 @@ export default async function AdminPage({searchParams}: PageProps<'/admin'>) {
   const {admin, staff, ctx} = await requireAdminPage();
   const params = await safe('parâmetros da URL', () => searchParams, {} as Record<string, string | string[] | undefined>);
   const pick = (key: string) => { const value = params[key]; return typeof value === 'string' ? value : ''; };
-  const tab: TabId = TAB_IDS.includes(pick('tab') as TabId) ? pick('tab') as TabId : 'painel';
+  const requested = pick('tab');
+  const tab: TabId = isTabId(requested) ? requested : DEFAULT_TAB;
   const shellStaff = {email: staff.email, role: staff.role};
 
   if (!admin) {
@@ -74,7 +77,7 @@ async function renderTab(tab: TabId, admin: SupabaseClient, pick: (key: string) 
       return <VerificationPanel items={items} teens={teens}/>;
     }
     case 'denuncias': {
-      const status = ['pending', 'actioned', 'dismissed', 'bad_faith', 'all'].includes(pick('status')) ? pick('status') : 'pending';
+      const status = isReportStatus(pick('status')) ? pick('status') : 'pending';
       return <ReportsPanel items={await safe('fila de denúncias', () => reportQueue(admin, status), [])} status={status}/>;
     }
     case 'salas':
