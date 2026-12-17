@@ -2,7 +2,7 @@ import Link from 'next/link';
 import {LegalContent, legalIndex, TERMS_UPDATED} from '../../components/legal/legal-content';
 
 export const metadata = {
-  title: 'Termos e Privacidade | Apollux',
+  title: 'Termos, Privacidade e Regras | Apollux',
   description: 'Termos de Uso e Responsabilidades e Política de Privacidade do Apollux, conforme a LGPD e as orientações da ANPD.',
 };
 
@@ -10,7 +10,7 @@ export default function Page() {
   return <div className="legal-page">
     <header className="legal-top">
       <Link href="/" className="legal-brand">Apollux</Link>
-      <a href="#privacidade" className="legal-jump">Ir para Privacidade</a>
+      <nav className="legal-top-links" aria-label="Documentos"><a href="#privacidade" className="legal-jump">Privacidade</a><a href="#regras" className="legal-jump">Regras</a><Link href="/monetizacao" className="legal-jump">Monetização</Link></nav>
     </header>
     <div className="legal-hero">
       <p className="legal-kicker">Atualizado em {TERMS_UPDATED}</p>

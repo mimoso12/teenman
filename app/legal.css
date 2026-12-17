@@ -174,3 +174,4 @@
 .kind-declare{display:grid !important;grid-template-columns:18px 1fr;gap:8px;align-items:start;margin-top:8px !important;color:#c9c7d0;font-size:12px !important;font-weight:500 !important;line-height:1.45}
 .kind-declare input{width:18px !important;height:18px;min-height:0 !important;margin:1px 0 0;padding:0 !important;accent-color:#d4ff00}
 @media(max-width:420px){.kind-switch{grid-template-columns:1fr}}
+.legal-top-links{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}@media(max-width:520px){.legal-top-links .legal-jump{padding:6px 10px;font-size:12px}}

@@ -28,6 +28,6 @@ export default async function Home() {
       </Stagger>
       <Showcase art={art}/>
     </main>
-    <footer className="ax-footer"><span>Apollux © {new Date().getFullYear()}</span><small className="ax-credits">Capas: TMDB, Spotify, Google Books e Open Library. Retratos via Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:Portrait_of_a_smiling_black_male_model_on_blue_background.jpg">Faceofinternet</a> e <a href="https://commons.wikimedia.org/wiki/File:Young_man_with_hoodie.jpg">Rezasaad.art</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>), rawpixel, Jeremy Bishop e Petr Kratochvil (CC0).</small><nav aria-label="Links legais"><a href="/privacidade">Privacidade</a><a href="/termos">Termos</a></nav></footer>
+    <footer className="ax-footer"><span>Apollux © {new Date().getFullYear()}</span><small className="ax-credits">Capas: TMDB, Spotify, Google Books e Open Library. Retratos via Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:Portrait_of_a_smiling_black_male_model_on_blue_background.jpg">Faceofinternet</a> e <a href="https://commons.wikimedia.org/wiki/File:Young_man_with_hoodie.jpg">Rezasaad.art</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>), rawpixel, Jeremy Bishop e Petr Kratochvil (CC0).</small><nav aria-label="Links legais"><a href="/privacidade">Privacidade</a><a href="/termos">Termos</a><a href="/termos#regras">Regras</a><a href="/monetizacao">Monetização</a></nav></footer>
   </div>;
 }

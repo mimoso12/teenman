@@ -12,6 +12,7 @@
  */
 import {ADULT_AGE, LINK_AGE, MIN_AGE} from '../../lib/age-policy';
 import {TERMS_UPDATED, TERMS_VERSION} from '../../lib/terms-consent';
+import {APOLLUX_SHARE, CREATOR_SHARE} from '../../lib/monetization';
 export {TERMS_UPDATED, TERMS_VERSION} from '../../lib/terms-consent';
 export {MIN_AGE} from '../../lib/age-policy';
 export const LEGAL_EMAIL = 'contato@apollux.com.br';
@@ -27,7 +28,7 @@ export const legalIndex = [
   {id: 'termos', label: 'Termos de uso', items: [
     ['sobre', 'O que é o Apollux'], ['aceite', 'Aceite e vigência'], ['idade', 'Idade e contas de adolescentes'],
     ['artistas', 'Artistas mirins'], ['verificacao', 'Verificação de idade e punições'],
-    ['conta', 'Sua conta'], ['convivencia', 'Regras de convivência'], ['conteudo', 'Seu conteúdo'],
+    ['conta', 'Sua conta'], ['convivencia', 'Regras de convivência'], ['conteudo', 'Seu conteúdo'], ['monetizacao', 'Monetização'],
     ['salas', 'Salas ao vivo'], ['moderacao', 'Denúncias e moderação'], ['responsabilidades', 'Responsabilidades'],
     ['terceiros', 'Serviços de terceiros'], ['encerramento', 'Encerrar a conta'], ['mudancas', 'Mudanças nos termos'],
     ['foro', 'Lei aplicável e foro'],
@@ -38,6 +39,13 @@ export const legalIndex = [
     ['internacional', 'Transferência internacional'], ['retencao', 'Por quanto tempo'], ['direitos', 'Seus direitos'],
     ['seguranca', 'Segurança e incidentes'], ['cookies', 'Cookies e armazenamento'],
     ['automatizadas', 'Decisões automatizadas'], ['contato', 'Fale com a gente'],
+  ]},
+  {id: 'regras', label: 'Regras da Comunidade', items: [
+    ['r-principios', 'Princípios'], ['r-menores', 'Proteção de crianças e adolescentes'], ['r-odio', 'Ódio e discriminação'],
+    ['r-assedio', 'Assédio e bullying'], ['r-sexual', 'Conteúdo sexual e nudez'], ['r-violencia', 'Violência e autolesão'],
+    ['r-golpes', 'Golpes, spam e comércio'], ['r-autenticidade', 'Autenticidade e IA'], ['r-privacidade', 'Privacidade de terceiros'],
+    ['r-autoral', 'Direitos autorais'], ['r-desinformacao', 'Desinformação perigosa'], ['r-salas', 'Salas ao vivo'],
+    ['r-punicoes', 'Punições e contestação'],
   ]},
 ] as const;
 
@@ -65,7 +73,8 @@ export function LegalContent() {
         <li>É preciso ter <strong>{MIN_AGE} anos ou mais</strong>. De {MIN_AGE} a {LINK_AGE - 1} anos, a conta só funciona <strong>vinculada a um responsável legal</strong>, que autoriza por e-mail e pode encerrar a conta quando quiser.</li>
         <li>Abaixo de {MIN_AGE} anos, só artistas mirins, por conta de empresa ou no nome do responsável, operada 100% por adulto.</li>
         <li>Para entrar no palco das salas ao vivo, é preciso comprovar a idade por documento ou selfie. Mentir a idade dá banimento.</li>
-        <li>O que você posta é seu, e você responde por isso. Respeito é obrigatório.</li>
+        <li>O que você posta é seu, e você responde por isso. As Regras da Comunidade (Parte 3) valem para todo mundo.</li>
+        <li>Monetização: proibida para menores de 13 anos. De 13 a 15 anos, com alvará e pagamento ao responsável legal. A partir dos 16, em nome próprio. O criador fica com {Math.round(CREATOR_SHARE * 100)}% e o Apollux com {Math.round(APOLLUX_SHARE * 100)}%.</li>
         <li>Usamos seus dados só para a plataforma funcionar e ficar segura. Não vendemos dados e não fazemos publicidade direcionada a adolescentes.</li>
         <li>Você pode pedir acesso, correção ou exclusão dos seus dados a qualquer momento.</li>
       </ul>
@@ -115,7 +124,7 @@ export function LegalContent() {
         <li>a conta é operada <strong>100% por um adulto</strong>. O artista mirim não recebe a senha, não publica sozinho, não conversa por mensagens e não entra no palco das salas ao vivo;</li>
         <li>a conta só é liberada depois que conferimos os documentos de quem a opera e, até {LINK_AGE - 1} anos, o alvará judicial da atividade artística;</li>
         <li>o conteúdo precisa ser compatível com a idade do artista. É proibido monetizar ou impulsionar conteúdo que erotize crianças ou adolescentes (ECA Digital, art. 23), e a imagem e a dignidade do artista são protegidas (ECA, arts. 17 e 18);</li>
-        <li>quem monetiza ou impulsiona conteúdo com a imagem de um artista mirim deve ter a autorização judicial exigida pela legislação, e podemos pedir esse documento a qualquer momento;</li>
+        <li><strong>contas e conteúdos de artistas com menos de {MIN_AGE} anos nunca são monetizados nem impulsionados</strong>. De {MIN_AGE} a {LINK_AGE - 1} anos, só com alvará judicial, nas condições do Programa de Monetização (item 1.9);</li>
         <li>o adulto titular responde por tudo o que é publicado na conta.</li>
       </ul>
     </Section>
@@ -153,18 +162,7 @@ export function LegalContent() {
     </Section>
 
     <Section id="convivencia" n="1.7" title="Regras de convivência">
-      <p>Discordar faz parte. Atacar pessoas, não. No Apollux é proibido publicar, transmitir, compartilhar ou incentivar:</p>
-      <ul>
-        <li>discurso de ódio ou discriminação por raça, cor, etnia, religião, origem, gênero, orientação sexual, identidade de gênero ou deficiência;</li>
-        <li>assédio, ameaça, perseguição, bullying ou cyberbullying, inclusive contra figuras públicas;</li>
-        <li><strong>qualquer conteúdo sexual envolvendo crianças ou adolescentes</strong>, aliciamento ou tentativa de contato com essa intenção;</li>
-        <li>nudez, conteúdo sexual explícito ou imagens íntimas de qualquer pessoa sem consentimento;</li>
-        <li>violência gráfica, apologia a crimes, incentivo à automutilação, ao suicídio ou a desafios perigosos;</li>
-        <li>dados pessoais de outras pessoas sem autorização, como endereço, telefone, documentos ou fotos (doxxing);</li>
-        <li>golpes, spam, links maliciosos, apostas, venda de produtos ilegais ou manipulação de curtidas e seguidores;</li>
-        <li>conteúdo que viole direitos autorais, de imagem ou de marca;</li>
-        <li>tentativas de invadir, sobrecarregar, copiar em massa (scraping) ou explorar falhas da plataforma.</li>
-      </ul>
+      <p>As <a href="#regras">Regras da Comunidade</a> (Parte 3) fazem parte destes Termos. Elas detalham o que é proibido, as proteções especiais para crianças e adolescentes, as regras das salas ao vivo e a escala de punições. Ao aceitar os Termos, você aceita também as Regras.</p>
     </Section>
 
     <Section id="conteudo" n="1.8" title="Seu conteúdo">
@@ -172,11 +170,21 @@ export function LegalContent() {
       <p>Você garante que tem os direitos sobre o que publica, inclusive os direitos autorais (Lei nº 9.610/1998) e de imagem de quem aparece no conteúdo, e responde por ele. Publicações e informações públicas do perfil podem ser vistas por qualquer pessoa.</p>
     </Section>
 
-    <Section id="salas" n="1.9" title="Salas ao vivo">
-      <p>Nas salas, o áudio é transmitido em tempo real para quem está ouvindo. Para entrar no palco, é preciso ter a idade comprovada (item 1.5). As regras de convivência valem para a voz e para o chat. Quem cria a sala pode silenciar ou remover participantes. Não grave nem divulgue a voz de outras pessoas sem autorização delas.</p>
+    <Section id="monetizacao" n="1.9" title="Monetização">
+      <p>Ganhar dinheiro com o seu conteúdo no Apollux depende de adesão ao <a href="/monetizacao">Programa de Monetização</a>, um contrato à parte, aceito no momento da adesão. Em resumo:</p>
+      <ul>
+        <li><strong>menos de {MIN_AGE} anos:</strong> monetização estritamente proibida, em qualquer tipo de conta, inclusive para conteúdo de adultos ou de empresas que explore de forma habitual a imagem de uma criança dessa idade;</li>
+        <li><strong>{MIN_AGE} a {LINK_AGE - 1} anos:</strong> só com conta vinculada, alvará judicial (ECA, art. 149, II) e adesão assinada pelo responsável legal. O pagamento vai para a conta indicada no alvará ou para uma conta do responsável legal vinculado (mãe, pai ou tutor), e o dinheiro pertence ao adolescente (Código Civil, arts. 1.689 a 1.691);</li>
+        <li><strong>{LINK_AGE} anos ou mais:</strong> monetização em nome próprio e na própria conta, com independência sobre os ganhos (Código Civil, art. 1.693, II). Até os 18 anos, a adesão é assinada com a assistência do responsável, salvo emancipação;</li>
+        <li>o criador fica com <strong>{Math.round(CREATOR_SHARE * 100)}%</strong> de toda a receita gerada, e o Apollux com <strong>{Math.round(APOLLUX_SHARE * 100)}%</strong>, que já incluem as taxas de pagamento.</li>
+      </ul>
     </Section>
 
-    <Section id="moderacao" n="1.10" title="Denúncias e moderação">
+    <Section id="salas" n="1.10" title="Salas ao vivo">
+      <p>Nas salas, o áudio é transmitido em tempo real para quem está ouvindo. Para entrar no palco, é preciso ter a idade comprovada (item 1.5). As Regras da Comunidade valem para a voz e para o chat, e as regras próprias das salas estão no item 3.12. Quem cria a sala pode silenciar ou remover participantes. Não grave nem divulgue a voz de outras pessoas sem autorização delas.</p>
+    </Section>
+
+    <Section id="moderacao" n="1.11" title="Denúncias e moderação">
       <p><strong>Como denunciar.</strong> Use o botão <strong>Denunciar</strong> em publicações, perfis e salas, ou escreva para {mail}. A denúncia é feita pela sua conta, e não aceitamos denúncias anônimas (ECA Digital, arts. 28 e 29, §§ 2º e 3º). Quem denuncia de má-fé ou abusa do canal também pode ser penalizado (arts. 32 e 33).</p>
       <p><strong>Proteção de crianças e adolescentes.</strong> Quando recebemos uma notificação, removemos conteúdo que viole direitos de crianças e adolescentes sem precisar de ordem judicial (ECA Digital, art. 29). Conteúdo com aparente exploração ou abuso sexual, sequestro ou aliciamento é removido, comunicado às autoridades competentes e preservado pelo prazo legal (art. 27).</p>
       <p><strong>Outros conteúdos.</strong> Imagens íntimas divulgadas sem consentimento são removidas a pedido da pessoa exposta (Marco Civil, art. 21). O restante é analisado com base nestes Termos e na lei, e cumprimos as ordens judiciais.</p>
@@ -184,26 +192,26 @@ export function LegalContent() {
       <p><strong>Contestação.</strong> Quando um conteúdo seu for removido ou sua conta for restringida, avisamos o motivo e dizemos se a análise foi humana ou automatizada. Você pode recorrer pelo {mail}. A resposta sai em até 15 dias, e na revisão sempre há análise humana (ECA Digital, art. 30).</p>
     </Section>
 
-    <Section id="responsabilidades" n="1.11" title="Responsabilidades">
+    <Section id="responsabilidades" n="1.12" title="Responsabilidades">
       <p><strong>Suas:</strong> usar o Apollux de forma lícita, seguir estes Termos e responder pelos danos que seu conteúdo ou sua conduta causarem a outras pessoas ou ao Apollux.</p>
       <p><strong>Do responsável legal</strong> (contas de {MIN_AGE} a {LINK_AGE - 1} anos): acompanhar o uso da plataforma pelo adolescente e responder por ele nos termos da lei civil.</p>
       <p><strong>Nossas:</strong> manter a plataforma funcionando com cuidado e segurança, proteger seus dados como descrito na Parte 2, agir sobre as denúncias e cumprir as obrigações de proteção de crianças e adolescentes. O Apollux pode passar por manutenções e instabilidades, e as funções podem mudar. As opiniões dos usuários não representam o Apollux.</p>
       <p>Nada nestes Termos limita os direitos que você tem como consumidor pelo Código de Defesa do Consumidor.</p>
     </Section>
 
-    <Section id="terceiros" n="1.12" title="Serviços de terceiros">
+    <Section id="terceiros" n="1.13" title="Serviços de terceiros">
       <p>Alguns recursos usam serviços de terceiros, como login com Google, Discord ou Twitch, prévias e reprodução do Spotify e informações de catálogo (TMDB, RAWG, Google Books e Open Library). Ao usá-los, os termos e as políticas desses serviços também se aplicam. Não controlamos o conteúdo nem a disponibilidade deles.</p>
     </Section>
 
-    <Section id="encerramento" n="1.13" title="Encerrar a conta">
+    <Section id="encerramento" n="1.14" title="Encerrar a conta">
       <p>Você pode encerrar sua conta quando quiser, em Configurações ou pelo {mail}. Nas contas vinculadas, o responsável também pode encerrar pelo link de gerenciamento. Também podemos encerrar contas que violem estes Termos de forma grave ou repetida. Depois do encerramento, os dados seguem o item 2.7.</p>
     </Section>
 
-    <Section id="mudancas" n="1.14" title="Mudanças nos termos">
+    <Section id="mudancas" n="1.15" title="Mudanças nos termos">
       <p>Se mudarmos algo importante nestes Termos ou na Política de Privacidade, avisamos na plataforma ou por e-mail antes de a mudança valer. Se a mudança afetar seus direitos ou a forma como tratamos seus dados, pedimos um novo aceite. A versão em vigor fica indicada no fim deste documento.</p>
     </Section>
 
-    <Section id="foro" n="1.15" title="Lei aplicável e foro">
+    <Section id="foro" n="1.16" title="Lei aplicável e foro">
       <p>Estes Termos seguem a lei brasileira, em especial a LGPD (Lei nº 13.709/2018), o ECA Digital (Lei nº 15.211/2025), o Estatuto da Criança e do Adolescente (Lei nº 8.069/1990), o Marco Civil da Internet (Lei nº 12.965/2014), o Código Civil e o Código de Defesa do Consumidor. Qualquer disputa será resolvida no foro do seu domicílio (CDC, art. 101, I).</p>
     </Section>
 
@@ -221,6 +229,7 @@ export function LegalContent() {
         <li><strong>Responsável legal</strong> (contas de {MIN_AGE} a {LINK_AGE - 1} anos): nome e e-mail do responsável e o registro da autorização (data, hora, endereço IP e navegador).</li>
         <li><strong>Verificação de idade:</strong> foto de documento ou selfie, apagadas logo depois da análise, e o resultado (aprovado ou não e a data).</li>
         <li><strong>Contas de Empresa e de Artista mirim:</strong> razão social e CNPJ, ou nome artístico, data de nascimento e nº do alvará judicial do artista mirim, além dos documentos enviados para a liberação, também apagados depois da análise.</li>
+        <li><strong>Programa de Monetização</strong> (só para quem adere): CPF ou CNPJ, endereço, dados bancários, documento com foto, alvará judicial (de 13 a 15 anos) e o histórico de receitas e pagamentos.</li>
         <li><strong>Bloqueio de recadastro:</strong> hash do IP e do e-mail de contas banidas por fraude de idade, por 6 meses.</li>
         <li><strong>Login social:</strong> se você entra com Google, Discord ou Twitch, recebemos nome, e-mail, foto e o identificador da conta.</li>
         <li><strong>Perfil e conteúdo:</strong> foto, capa, bio, gostos culturais, publicações, comentários, curtidas, quem você segue e mensagens nas salas.</li>
@@ -242,6 +251,7 @@ export function LegalContent() {
         <Row what="Conta de Artista mirim: dados do artista e do alvará" basis="Consentimento específico do responsável legal (art. 14, § 1º) e execução de contrato com o titular adulto (art. 7º, V)"/>
         <Row what="Conta de Empresa: razão social, CNPJ e documento do operador" basis="Execução de contrato (art. 7º, V)"/>
         <Row what="Banir contas e bloquear recadastro por 6 meses após fraude de idade" basis="Legítimo interesse e proteção de crianças e adolescentes (art. 7º, IX; ECA Digital, arts. 24 e 33)"/>
+        <Row what="Programa de Monetização: identificar quem recebe, pagar, reter tributos e prevenir lavagem de dinheiro" basis="Execução de contrato (art. 7º, V) e obrigação legal tributária e de prevenção à lavagem de dinheiro (art. 7º, II; Lei nº 9.613/1998)"/>
         <Row what="Guardar registros de acesso (IP, data e hora) por 6 meses" basis="Cumprimento de obrigação legal (art. 7º, II; Marco Civil, art. 15)"/>
         <Row what="Remover e comunicar às autoridades conteúdo de abuso contra crianças e adolescentes" basis="Cumprimento de obrigação legal (art. 7º, II; ECA Digital, art. 27)"/>
         <Row what="Moderação, prevenção a fraudes e defesa em processos" basis="Legítimo interesse (art. 7º, IX) e exercício regular de direitos (art. 7º, VI)"/>
@@ -258,6 +268,7 @@ export function LegalContent() {
         <li>os dados usados para verificar a idade e o vínculo servem só para isso e são apagados logo depois (ECA Digital, art. 13);</li>
         <li>artistas mirins nunca operam a conta: quem decide sobre os dados deles é o adulto titular (LGPD, art. 14, § 1º);</li>
         <li>coletamos só o necessário e explicamos tudo em linguagem simples (LGPD, art. 14, § 6º);</li>
+        <li>conteúdo com criança com menos de {MIN_AGE} anos nunca é monetizado nem impulsionado;</li>
         <li>de {MIN_AGE} a {LINK_AGE - 1} anos, o responsável exerce os direitos do titular junto com o adolescente e pode, a qualquer momento, encerrar a conta;</li>
         <li>se descobrirmos dados de alguém com menos de {MIN_AGE} anos, eles são excluídos.</li>
       </ul>
@@ -270,7 +281,8 @@ export function LegalContent() {
         <li><strong>Resend:</strong> envio de e-mails, como os códigos e os pedidos de autorização ao responsável;</li>
         <li><strong>LiveKit:</strong> transmissão de áudio das salas ao vivo;</li>
         <li><strong>Google (Gemini):</strong> geração de sugestões com inteligência artificial, sem envio do seu e-mail, senha, data de nascimento ou imagens de verificação;</li>
-        <li>provedores de hospedagem e o serviço de notificações push do seu navegador.</li>
+        <li>provedores de hospedagem e o serviço de notificações push do seu navegador;</li>
+        <li>instituição de pagamento e bancos que fazem os repasses do Programa de Monetização, e a Receita Federal, nas obrigações fiscais.</li>
       </ul>
       <p>Também compartilhamos dados quando a lei ou uma ordem judicial exige, nas comunicações obrigatórias do ECA Digital (art. 27) e com Google, Discord, Twitch ou Spotify quando você escolhe se conectar a eles.</p>
     </Section>
@@ -286,6 +298,7 @@ export function LegalContent() {
         <li><strong>Registros de acesso:</strong> 6 meses (Marco Civil, art. 15).</li>
         <li><strong>Imagens de documentos e selfies:</strong> apagadas assim que a análise termina. Fica só o resultado.</li>
         <li><strong>Bloqueio de recadastro:</strong> 6 meses, e depois apagado.</li>
+        <li><strong>Registros fiscais e de pagamentos da monetização:</strong> pelo prazo da legislação tributária, em regra 5 anos (Código Tributário Nacional, arts. 173 e 174), mesmo depois do encerramento da conta.</li>
         <li><strong>Conteúdo denunciado às autoridades:</strong> pelo prazo exigido pela lei ou pela autoridade (ECA Digital, art. 27, § 2º).</li>
         <li><strong>Depois do encerramento da conta:</strong> os dados são eliminados ou anonimizados em até 30 dias. Só guardamos o que a lei manda ou o que for necessário para exercer direitos em processos (LGPD, art. 16).</li>
         <li><strong>Conta recusada pelo responsável ou de quem tem menos de {MIN_AGE} anos:</strong> excluída na hora.</li>
@@ -324,6 +337,91 @@ export function LegalContent() {
 
     <Section id="contato" n="2.12" title="Fale com a gente">
       <p>Dúvidas, pedidos sobre seus dados, contestações e denúncias: {mail}. Autoridade Nacional de Proteção de Dados: <a href="https://www.gov.br/anpd" target="_blank" rel="noreferrer">gov.br/anpd</a>.</p>
+    </Section>
+
+<h2 id="regras" className="legal-part"><span>Parte 3</span>Regras da Comunidade</h2>
+    <p className="legal-lead">Estas regras valem para tudo no Apollux: perfis, publicações, comentários, mensagens, salas ao vivo e conteúdo monetizado. Elas fazem parte dos Termos de Uso. Quando a conduta também for crime, ela é tratada como crime, e cooperamos com as autoridades.</p>
+
+    <Section id="r-principios" n="3.1" title="Princípios">
+      <ul>
+        <li><strong>Respeito:</strong> critique obras, ideias e opiniões, não pessoas.</li>
+        <li><strong>Proteção:</strong> crianças e adolescentes têm prioridade absoluta (Constituição Federal, art. 227).</li>
+        <li><strong>Autenticidade:</strong> seja você, com uma conta, sem fingir ser outra pessoa.</li>
+        <li><strong>Liberdade com responsabilidade:</strong> a liberdade de expressão é garantida, e você responde pelo que publica (Marco Civil, art. 2º; Constituição Federal, art. 5º, IV e V).</li>
+      </ul>
+    </Section>
+
+    <Section id="r-menores" n="3.2" title="Proteção de crianças e adolescentes (tolerância zero)">
+      <p>As condutas abaixo levam a <strong>banimento imediato</strong>, preservação de provas e comunicação às autoridades (ECA Digital, art. 27):</p>
+      <ul>
+        <li>qualquer conteúdo sexual, erotizado ou de nudez envolvendo menores de 18 anos, inclusive desenhos, montagens e conteúdo gerado por IA (ECA, arts. 240 e 241-A a 241-E);</li>
+        <li>aliciar, assediar ou constranger crianças e adolescentes, inclusive pedir fotos, dados pessoais, contato fora do Apollux ou encontros presenciais (ECA, art. 241-D);</li>
+        <li>adultos insistirem em contato privado com adolescentes desconhecidos, oferecerem presentes, dinheiro ou vantagens a eles, ou pedirem segredo;</li>
+        <li>expor crianças e adolescentes a situações vexatórias, de risco ou humilhantes (ECA, arts. 17, 18 e 232).</li>
+      </ul>
+      <p>Se você é adolescente e alguém fizer algo assim, use o botão Denunciar, fale com seu responsável e, se puder, guarde prints. Você também pode ligar para o Disque 100.</p>
+    </Section>
+
+    <Section id="r-odio" n="3.3" title="Ódio e discriminação">
+      <p>É proibido atacar, desumanizar, ameaçar ou incitar violência ou discriminação contra pessoas ou grupos por raça, cor, etnia, religião, procedência nacional, gênero, orientação sexual, identidade de gênero, deficiência ou idade. Racismo e injúria racial são crimes (Lei nº 7.716/1989), e o STF equiparou a LGBTfobia ao racismo (ADO 26). Símbolos e apologia de regimes e grupos de ódio também são proibidos.</p>
+    </Section>
+
+    <Section id="r-assedio" n="3.4" title="Assédio, ameaças e bullying">
+      <p>É proibido intimidar, humilhar, perseguir ou ameaçar alguém, organizar ataques em massa, criar perfis para zoar uma pessoa e insistir em contato com quem já pediu para parar. Bullying e cyberbullying são crimes (Código Penal, art. 146-A, incluído pela Lei nº 14.811/2024), assim como a perseguição (art. 147-A) e a ameaça (art. 147).</p>
+    </Section>
+
+    <Section id="r-sexual" n="3.5" title="Conteúdo sexual e nudez">
+      <p>O Apollux não permite pornografia, nudez explícita nem conteúdo sexual. Divulgar imagens íntimas de alguém sem consentimento, inclusive montagens e deepfakes, é crime (Código Penal, art. 218-C). Esse conteúdo é removido a pedido da pessoa exposta, sem precisar de ordem judicial (Marco Civil, art. 21).</p>
+    </Section>
+
+    <Section id="r-violencia" n="3.6" title="Violência, autolesão e desafios perigosos">
+      <p>É proibido publicar violência gráfica real, fazer apologia de crimes ou de ataques e incentivar automutilação, suicídio, transtornos alimentares ou desafios perigosos (ECA Digital, art. 6º). Falar sobre saúde mental com respeito é permitido e importante. Se você estiver passando por um momento difícil, ligue para o CVV no 188, de graça, a qualquer hora.</p>
+    </Section>
+
+    <Section id="r-golpes" n="3.7" title="Golpes, spam e comércio proibido">
+      <p>É proibido aplicar golpes, pedir dados bancários ou senhas, divulgar pirâmides financeiras, fazer spam ou espalhar links maliciosos. Também é proibido vender ou divulgar drogas, armas, produtos falsificados, documentos e contas, além de apostas e jogos de azar não autorizados (Lei nº 14.790/2023). Publicidade de apostas nunca pode ser dirigida a menores de 18 anos.</p>
+    </Section>
+
+    <Section id="r-autenticidade" n="3.8" title="Autenticidade e inteligência artificial">
+      <ul>
+        <li>Uma pessoa, uma conta pessoal. É proibido criar contas para fugir de punição.</li>
+        <li>É proibido se passar por outra pessoa, marca ou instituição. Paródias e fã-clubes precisam deixar isso claro no perfil.</li>
+        <li>É proibido usar robôs, comprar ou trocar seguidores, curtidas e visualizações.</li>
+        <li>Conteúdo gerado ou alterado por IA que pareça real, como rostos, vozes ou situações que não aconteceram, precisa ser identificado. Deepfakes que enganem, humilhem ou sexualizem pessoas são proibidos.</li>
+      </ul>
+    </Section>
+
+    <Section id="r-privacidade" n="3.9" title="Privacidade de terceiros">
+      <p>Não publique dados pessoais de ninguém sem autorização: endereço, telefone, documentos, escola, local de trabalho, fotos privadas ou conversas privadas (doxxing). Não grave nem divulgue a voz de pessoas das salas sem autorização delas. Isso protege todo mundo e segue a LGPD.</p>
+    </Section>
+
+    <Section id="r-autoral" n="3.10" title="Direitos autorais">
+      <p>Publique só o que você criou ou tem direito de usar. Trechos curtos para crítica, comentário ou estudo, com indicação da fonte, são permitidos (Lei nº 9.610/1998, art. 46). Transmitir filmes, jogos, músicas ou lives de outras pessoas sem licença não é. Quem é titular de direitos pode pedir a remoção pelo {mail}.</p>
+    </Section>
+
+    <Section id="r-desinformacao" n="3.11" title="Desinformação perigosa">
+      <p>É proibido publicar informação falsa que possa causar dano real, como curas falsas, golpes de saúde e alarmes falsos de emergência. Em período eleitoral, também é proibido publicar conteúdo fabricado ou manipulado para enganar eleitores, incluindo deepfakes (Resolução TSE nº 23.610/2019).</p>
+    </Section>
+
+    <Section id="r-salas" n="3.12" title="Salas ao vivo">
+      <ul>
+        <li>Para entrar no palco, é preciso ter a idade comprovada (item 1.5). Contas de artista mirim não entram no palco.</li>
+        <li>Quem cria a sala é responsável por moderá-la: deve silenciar ou remover quem quebrar as regras e encerrar a sala se ela sair do controle.</li>
+        <li>Nenhuma gravação ou retransmissão sem autorização de quem fala.</li>
+        <li>Adultos não podem usar salas para atrair adolescentes para conversas privadas ou para fora do Apollux.</li>
+        <li>Salas podem ser encerradas pela equipe a qualquer momento se houver risco a alguém.</li>
+      </ul>
+    </Section>
+
+    <Section id="r-punicoes" n="3.13" title="Punições e contestação">
+      <p>As punições são proporcionais à gravidade e à repetição (ECA Digital, art. 33, § 1º):</p>
+      <div className="legal-table" role="table" aria-label="Escala de punições">
+        <div role="row" className="legal-row is-head"><span role="columnheader">Gravidade</span><span role="columnheader">O que acontece</span></div>
+        <div role="row" className="legal-row"><span role="cell">Leve (spam, ofensa pontual, conteúdo fora do tema)</span><span role="cell">Remoção e aviso. Avisos valem por 90 dias.</span></div>
+        <div role="row" className="legal-row"><span role="cell">Grave (assédio, ódio, golpe, desinformação perigosa) ou 3 avisos em 90 dias</span><span role="cell">Restrição de funções por 7 dias. Se repetir, suspensão de 30 dias e perda da monetização no período.</span></div>
+        <div role="row" className="legal-row"><span role="cell">Gravíssima (item 3.2, fraude de idade, ameaça grave, venda de drogas ou armas)</span><span role="cell">Banimento imediato e, quando for o caso, comunicação às autoridades e bloqueio de recadastro (item 1.5).</span></div>
+      </div>
+      <p>Toda punição vem com aviso do motivo, da regra violada e de se a análise foi humana ou automatizada. Você pode contestar pelo {mail}. A revisão é humana e a resposta sai em até 15 dias (ECA Digital, art. 30). Denunciar alguém de má-fé também é violação (ECA Digital, arts. 32 e 33).</p>
     </Section>
 
     <p className="legal-version">Versão {TERMS_VERSION} · atualizada em {TERMS_UPDATED}</p>

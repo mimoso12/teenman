@@ -27,7 +27,7 @@ export default function KindFields({id, value, onChange, disabled}: {id: string;
     {value.kind !== 'personal' && <div className="age-guardian">
       <p className="age-note">{value.kind === 'business'
         ? <>Conta de <strong>empresa</strong>: criada e operada por um adulto que representa a empresa. A conta fica em análise até conferirmos o CNPJ e o documento de quem a opera.</>
-        : <>Conta de <strong>artista mirim</strong>: fica no nome do responsável legal, que opera 100% da conta. O artista não recebe a senha e não entra no palco ao vivo. A conta fica em análise até conferirmos os documentos e o alvará judicial (ECA, art. 149).</>}</p>
+        : <>Conta de <strong>artista mirim</strong>: fica no nome do responsável legal, que opera 100% da conta. O artista não recebe a senha e não entra no palco ao vivo. Abaixo de 13 anos, a conta nunca é monetizada. A conta fica em análise até conferirmos os documentos e o alvará judicial (ECA, art. 149).</>}</p>
       {value.kind === 'business' ? <>
         <label htmlFor={id + '-company'}>Razão social ou nome da empresa</label>
         <input id={id + '-company'} value={value.companyName} onChange={e => set({companyName: e.target.value})} maxLength={120} autoComplete="organization" disabled={disabled} required/>
